@@ -9,6 +9,7 @@ import {
     PanResponder,
     ImageBackground,
     TouchableOpacity,
+    Dimensions,
 } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import Svg, { Line } from 'react-native-svg'
@@ -21,43 +22,52 @@ import { BlurView } from 'expo-blur'
 const imagesInfo = [
     {
         id: 1,
-        src: require('../../assets/Actimg/Act1-Naranja.png'),
+        src: require('../../../assets/Actimg/Act1-Naranja.png'),
         matchedId: 2,
         coords: { x: 30, y: 10, width: 50, height: 50 },
     },
     {
         id: 2,
-        src: require('../../assets/Actimg/Act1-Naranja.png'),
+        src: require('../../../assets/Actimg/Act1-Naranja.png'),
         matchedId: 1,
         coords: { x: 530, y: 230, width: 50, height: 50 },
     },
     {
         id: 3,
-        src: require('../../assets/Actimg/Act1-Silla.png'),
+        src: require('../../../assets/Actimg/Act1-Silla.png'),
         matchedId: 4,
         coords: { x: 30, y: 230, width: 100, height: 100 },
     },
     {
         id: 4,
-        src: require('../../assets/Actimg/Act1-Silla.png'),
+        src: require('../../../assets/Actimg/Act1-Silla.png'),
         matchedId: 3,
         coords: { x: 530, y: 120, width: 100, height: 100 },
     },
     {
         id: 5,
-        src: require('../../assets/Actimg/Act2-Pollito.png'),
+        src: require('../../../assets/Actimg/Act2-Pollito.png'),
         matchedId: 6,
         coords: { x: 30, y: 130, width: 100, height: 100 },
     },
     {
         id: 6,
-        src: require('../../assets/Actimg/Act2-Pollito.png'),
+        src: require('../../../assets/Actimg/Act2-Pollito.png'),
         matchedId: 5,
         coords: { x: 530, y: 10, width: 100, height: 100 },
     },
 ]
 
 const Act1A = ({ navigation }) => {
+    const screenWidth = Dimensions.get('window').width
+    const containerRef = useRef(null)
+    const [lineCoords, setLineCoords] = useState(null)
+    const [startImage, setStartImage] = useState(null)
+    const [score, setScore] = useState(0)
+    const [showCongrats, setShowCongrats] = useState(false)
+    const [pairsCompleted, setPairsCompleted] = useState(0)
+    const [visibleImages, setVisibleImages] = useState(imagesInfo?.map(() => true))
+
     /*const speak = (text) => {
         Speech.speak(text, {
             language: 'es-ES',
@@ -69,41 +79,38 @@ const Act1A = ({ navigation }) => {
         speak('Une los objetos que son iguales');
     }, 1000);*/
 
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
+    const ResponsiveText = ({ children }) => {
+        const fontSize = screenWidth < 350 ? 16 : 17 // Ajusta los valores según sea necesario
+        return <Text style={[styles.txtpuntaje, { fontSize }]}>{children}</Text>
     }
-
-    const containerRef = useRef(null)
-    const [lineCoords, setLineCoords] = useState(null)
-    const [startImage, setStartImage] = useState(null)
-    const [visibleImages, setVisibleImages] = useState(imagesInfo.map(() => true))
-    const [pairsCompleted, setPairsCompleted] = useState(0)
-    const [score, setScore] = useState(0)
-    const [showCongrats, setShowCongrats] = useState(false)
 
     useEffect(() => {
         //console.log('Showcontra: ', showCongrats)
         //console.log('Score actualizado: ', score)
-        if (score === 3) {
-            setShowCongrats(true)
-        }
-
         navigation.setOptions({
             headerShown: false,
         })
         // Bloquear la orientación a horizontal al entrar en la pantalla
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
 
-        // Desbloquear la orientación al salir de la pantalla
-        return () => {
-            ScreenOrientation.unlockAsync()
+        if (score === 3) {
+            setShowCongrats(true)
         }
+
+        // Desbloquear la orientación al salir de la pantalla
+        /* return () => {
+            ScreenOrientation.unlockAsync()
+        } */
     }, [score])
+
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
+    })
+
+    if (!fontsLoaded) {
+        return null
+    }
 
     const panResponder = PanResponder.create({
         onStartShouldSetPanResponder: () => true,
@@ -125,8 +132,9 @@ const Act1A = ({ navigation }) => {
             })
         },
         onPanResponderMove: (evt, gestureState) => {
-            if (!startImage || !lineCoords) return
-
+            if (!startImage || !lineCoords) {
+                return
+            }
             containerRef.current.measure((fx, fy, width, height, px, py) => {
                 setLineCoords(prev => ({
                     ...prev,
@@ -174,10 +182,6 @@ const Act1A = ({ navigation }) => {
     })
 
     const findImage = (x, y) => {
-        //console.log(`Toque en: x=${x}, y=${y}`);
-        /* imagesInfo.forEach(img => {
-            console.log(`Imagen ${img.id}: x=${img.coords.x} a ${img.coords.x + img.coords.width}, y=${img.coords.y} a ${img.coords.y + img.coords.height}`);
-        }); */
         return imagesInfo.find(
             image =>
                 x >= image.coords.x &&
@@ -195,7 +199,7 @@ const Act1A = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../assets/Actfondos/wallpaper3.png')}
+            source={require('../../../assets/Actfondos/wallpaper3.png')}
             style={styles.container}
             resizeMode='stretch'
         >
@@ -259,7 +263,8 @@ const Act1A = ({ navigation }) => {
                     }}
                 >
                     <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        <ResponsiveText>PUNTAJE</ResponsiveText>
+                        {/* <Text style={styles.txtpuntaje}>PUNTAJE</Text> */}
                     </View>
                     <View
                         style={{
@@ -269,7 +274,7 @@ const Act1A = ({ navigation }) => {
                             borderRadius: 20,
                         }}
                     >
-                        <Text style={{ fontSize: 40 }}>{score}</Text>
+                        <Text style={{ fontSize: 40 }}>0</Text>
                     </View>
                     <View style={{ flexDirection: 'row' }}>
                         <View>
@@ -279,7 +284,7 @@ const Act1A = ({ navigation }) => {
                                 easing='linear'
                                 iterationCount='infinite'
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -313,7 +318,7 @@ const Act1A = ({ navigation }) => {
                                 easing='linear'
                                 iterationCount='infinite'
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -347,7 +352,7 @@ const Act1A = ({ navigation }) => {
                                 easing='linear'
                                 iterationCount='infinite'
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View
@@ -376,7 +381,7 @@ const Act1A = ({ navigation }) => {
                 </BlurView>
             </View>
 
-            {showCongrats && (
+            {/* {showCongrats && (
                 <TouchableOpacity
                     style={styles.congratsContainer}
                     onPress={() => navigation.navigate('Actividad2')}
@@ -385,12 +390,12 @@ const Act1A = ({ navigation }) => {
                         Felicidades, ganaste Hernesto!!
                     </Text>
                 </TouchableOpacity>
-            )}
+            )} */}
             <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad2')
+                        navigation.navigate('Actividad2A')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>

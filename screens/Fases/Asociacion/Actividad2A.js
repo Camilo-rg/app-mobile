@@ -64,7 +64,7 @@ const DragAndDropImage = ({ imageUrl }) => {
     )
 }
 
-const Act2 = ({ navigation }) => {
+const Act2A = ({ navigation }) => {
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
@@ -77,8 +77,8 @@ const Act2 = ({ navigation }) => {
     }, [])
 
     const [fontsLoaded] = useFonts({
-        Akaju: require('../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../assets/fonts/SuperOcean.ttf'),
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
     })
 
     if (!fontsLoaded) {
@@ -86,14 +86,14 @@ const Act2 = ({ navigation }) => {
     }
 
     const imageUrls = [
-        require('../../assets/Actimg/Act2-Cereza.png'), //0
-        require('../../assets/Actimg/Act2-Flamenco.png'), //1
-        require('../../assets/Actimg/Act2-Fresa.png'), //2
-        require('../../assets/Actimg/Act2-Guacamaya.png'), //3
-        require('../../assets/Actimg/Act2-Mora.png'), //4
-        require('../../assets/Actimg/Act2-Pelicano.png'), //5
-        require('../../assets/Actimg/Act2-Tucan.png'),
-        require('../../assets/Actimg/Act2-Uva.png'),
+        require('../../../assets/Actimg/Act2-Cereza.png'), //0
+        require('../../../assets/Actimg/Act2-Flamenco.png'), //1
+        require('../../../assets/Actimg/Act2-Fresa.png'), //2
+        require('../../../assets/Actimg/Act2-Guacamaya.png'), //3
+        require('../../../assets/Actimg/Act2-Mora.png'), //4
+        require('../../../assets/Actimg/Act2-Pelicano.png'), //5
+        require('../../../assets/Actimg/Act2-Tucan.png'),
+        require('../../../assets/Actimg/Act2-Uva.png'),
         // ... Add more img
     ]
 
@@ -107,7 +107,7 @@ const Act2 = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../assets/Actfondos/wallpaper7.png')}
+            source={require('../../../assets/Actfondos/wallpaper7.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -126,7 +126,7 @@ const Act2 = ({ navigation }) => {
                                 {''}
                             </Text>
                             <Image
-                                source={require('../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></Image>
                         </View>
@@ -157,13 +157,13 @@ const Act2 = ({ navigation }) => {
                         <View style={styles.containerChocoViews}>
                             <View style={styles.containerChoco}>
                                 <Image
-                                    source={require('../../assets/Actimg/Act2-Pollito.png')}
+                                    source={require('../../../assets/Actimg/Act2-Pollito.png')}
                                     style={styles.image}
                                 ></Image>
                             </View>
                             <View style={styles.containerChoco}>
                                 <Image
-                                    source={require('../../assets/Actimg/Act2-Sandia.png')}
+                                    source={require('../../../assets/Actimg/Act2-Sandia.png')}
                                     style={styles.image}
                                 ></Image>
                             </View>
@@ -201,7 +201,7 @@ const Act2 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -216,7 +216,7 @@ const Act2 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -231,7 +231,7 @@ const Act2 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View
@@ -391,4 +391,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default Act2
+export default Act2A

@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
-import * as Animatable from 'react-native-animatable';
+import React, { useEffect } from 'react'
+import { StyleSheet, TouchableOpacity } from 'react-native'
+import * as Animatable from 'react-native-animatable'
 
 const CapibaraScreen = ({ navigation }) => {
     // Siguiente pantalla después de un delay
@@ -12,16 +12,21 @@ const CapibaraScreen = ({ navigation }) => {
       return () => clearTimeout(timer); // Limpieza al salir de la pantalla
     }, [navigation]);*/
 
-
     return (
-        <TouchableOpacity style={styles.container}
-            onPress={() => navigation.navigate('Actividad1A')}
+        <TouchableOpacity
+            style={styles.container}
+            onPress={() => navigation.navigate('Fases')}
             activeOpacity={0.7}
         >
-        <Animatable.Image animation="bounceInLeft" duration={2000}  source={require('../../assets/capibara.png')} style={styles.avatar} />
+            <Animatable.Image
+                animation='bounceInLeft'
+                duration={2000}
+                source={require('../../assets/capibara.png')}
+                style={styles.avatar}
+            />
         </TouchableOpacity>
-    );
-};
+    )
+}
 
 const styles = StyleSheet.create({
     container: {
@@ -31,14 +36,14 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFF',
     },
     avatar: {
-        width: 300, 
+        width: 300,
         height: 200,
-        resizeMode: 'contain'
+        resizeMode: 'contain',
     },
     greetingText: {
         marginTop: 20,
         fontSize: 24,
     },
-});
+})
 
-export default CapibaraScreen;
+export default CapibaraScreen
