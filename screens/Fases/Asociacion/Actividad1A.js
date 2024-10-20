@@ -1,107 +1,80 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import {
     View,
-    Text,
     StyleSheet,
-    Image,
-    StatusBar,
-    Alert,
     PanResponder,
+    Animated,
+    Image,
+    Text,
     ImageBackground,
     TouchableOpacity,
-    Dimensions,
 } from 'react-native'
-import * as Animatable from 'react-native-animatable'
-import Svg, { Line } from 'react-native-svg'
 import * as ScreenOrientation from 'expo-screen-orientation'
-import * as Font from 'expo-font'
 import { useFonts } from 'expo-font'
-import * as Speech from 'expo-speech'
 import { BlurView } from 'expo-blur'
+import * as Animatable from 'react-native-animatable'
 
-const imagesInfo = [
-    {
-        id: 1,
-        src: require('../../../assets/Actimg/Act1-Naranja.png'),
-        matchedId: 2,
-        coords: { x: 30, y: 10, width: 50, height: 50 },
-    },
-    {
-        id: 2,
-        src: require('../../../assets/Actimg/Act1-Naranja.png'),
-        matchedId: 1,
-        coords: { x: 530, y: 230, width: 50, height: 50 },
-    },
-    {
-        id: 3,
-        src: require('../../../assets/Actimg/Act1-Silla.png'),
-        matchedId: 4,
-        coords: { x: 30, y: 230, width: 100, height: 100 },
-    },
-    {
-        id: 4,
-        src: require('../../../assets/Actimg/Act1-Silla.png'),
-        matchedId: 3,
-        coords: { x: 530, y: 120, width: 100, height: 100 },
-    },
-    {
-        id: 5,
-        src: require('../../../assets/Actimg/Act2-Pollito.png'),
-        matchedId: 6,
-        coords: { x: 30, y: 130, width: 100, height: 100 },
-    },
-    {
-        id: 6,
-        src: require('../../../assets/Actimg/Act2-Pollito.png'),
-        matchedId: 5,
-        coords: { x: 530, y: 10, width: 100, height: 100 },
-    },
-]
+const DragAndDropImage = ({ imageUrl }) => {
+    const position = useRef(new Animated.ValueXY()).current
+    const [dragging, setDragging] = useState(false)
+
+    //La magia
+    const panResponder = useRef(
+        PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onMoveShouldSetPanResponder: () => true,
+            onPanResponderGrant: () => {
+                position.setOffset({
+                    x: position.x._value,
+                    y: position.y._value,
+                })
+                position.setValue({ x: 0, y: 0 })
+                setDragging(true)
+            },
+            onPanResponderMove: Animated.event(
+                [
+                    null,
+                    {
+                        dx: position.x,
+                        dy: position.y,
+                    },
+                ],
+                { useNativeDriver: false }
+            ),
+            onPanResponderRelease: () => {
+                position.flattenOffset()
+                setDragging(false)
+            },
+        })
+    ).current
+
+    return (
+        <Animated.View
+            style={[
+                styles.imageContainer,
+                {
+                    transform: position.getTranslateTransform(),
+                    opacity: dragging ? 0.6 : 3,
+                },
+            ]}
+            {...panResponder.panHandlers}
+        >
+            <Image style={styles.image} source={imageUrl} />
+        </Animated.View>
+    )
+}
 
 const Act1A = ({ navigation }) => {
-    const screenWidth = Dimensions.get('window').width
-    const containerRef = useRef(null)
-    const [lineCoords, setLineCoords] = useState(null)
-    const [startImage, setStartImage] = useState(null)
-    const [score, setScore] = useState(0)
-    const [showCongrats, setShowCongrats] = useState(false)
-    const [pairsCompleted, setPairsCompleted] = useState(0)
-    const [visibleImages, setVisibleImages] = useState(imagesInfo?.map(() => true))
-
-    /*const speak = (text) => {
-        Speech.speak(text, {
-            language: 'es-ES',
-            voice: 'es-es-x-eed-local'
-        });
-    }; 
-
-    setTimeout(() => { 
-        speak('Une los objetos que son iguales');
-    }, 1000);*/
-
-    const ResponsiveText = ({ children }) => {
-        const fontSize = screenWidth < 350 ? 16 : 17 // Ajusta los valores según sea necesario
-        return <Text style={[styles.txtpuntaje, { fontSize }]}>{children}</Text>
-    }
-
     useEffect(() => {
-        //console.log('Showcontra: ', showCongrats)
-        //console.log('Score actualizado: ', score)
         navigation.setOptions({
             headerShown: false,
         })
-        // Bloquear la orientación a horizontal al entrar en la pantalla
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
 
-        if (score === 3) {
-            setShowCongrats(true)
-        }
-
-        // Desbloquear la orientación al salir de la pantalla
-        /* return () => {
+        return () => {
             ScreenOrientation.unlockAsync()
-        } */
-    }, [score])
+        }
+    }, [])
 
     const [fontsLoaded] = useFonts({
         Akaju: require('../../../assets/fonts/Akaju.otf'),
@@ -112,177 +85,121 @@ const Act1A = ({ navigation }) => {
         return null
     }
 
-    const panResponder = PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderGrant: (evt, gestureState) => {
-            containerRef.current.measure((fx, fy, width, height, px, py) => {
-                const startImage = findImage(
-                    gestureState.x0 - px,
-                    gestureState.y0 - py
-                )
-                if (startImage) {
-                    setStartImage(startImage)
-                    setLineCoords({
-                        x1: gestureState.x0 - px,
-                        y1: gestureState.y0 - py,
-                        x2: gestureState.x0 - px,
-                        y2: gestureState.y0 - py,
-                    })
-                }
-            })
-        },
-        onPanResponderMove: (evt, gestureState) => {
-            if (!startImage || !lineCoords) {
-                return
-            }
-            containerRef.current.measure((fx, fy, width, height, px, py) => {
-                setLineCoords(prev => ({
-                    ...prev,
-                    x2: gestureState.moveX - px,
-                    y2: gestureState.moveY - py,
-                }))
-            })
-        },
-        onPanResponderRelease: (evt, gestureState) => {
-            if (!startImage || !lineCoords) return
+    const imageUrls = [
+        require('../../../assets/Actimg/Act2-Cereza.png'), //0
+        require('../../../assets/Actimg/Act2-Flamenco.png'), //1
+        require('../../../assets/Actimg/Act2-Fresa.png'), //2
+        require('../../../assets/Actimg/Act2-Guacamaya.png'), //3
+        require('../../../assets/Actimg/Act2-Mora.png'), //4
+        require('../../../assets/Actimg/Act2-Pelicano.png'), //5
+        require('../../../assets/Actimg/Act2-Tucan.png'),
+        require('../../../assets/Actimg/Act2-Uva.png'),
+        // ... Add more img
+    ]
 
-            const finalX = evt.nativeEvent.pageX
-            const finalY = evt.nativeEvent.pageY
-
-            containerRef.current.measure((fx, fy, width, height, px, py) => {
-                const endImageX = finalX - px
-                const endImageY = finalY - py
-                const endImage = findImage(endImageX, endImageY)
-
-                if (endImage && startImage.id === endImage.matchedId) {
-                    Alert.alert('Correcto', '¡Has conectado un par correctamente!')
-
-                    const newScore = score + 1
-                    //console.log("Incrementando score a: ", newScore);
-                    setScore(prev => prev + 1)
-
-                    if (newScore % 3 === 0) setPairsCompleted(pairsCompleted + 1)
-
-                    const newVisibleImages = [...visibleImages]
-                    newVisibleImages[
-                        imagesInfo.findIndex(img => img.id === startImage.id)
-                    ] = false
-                    newVisibleImages[
-                        imagesInfo.findIndex(img => img.id === endImage.id)
-                    ] = false
-                    setVisibleImages(newVisibleImages)
-
-                    //setScore(score => score + 1);
-                } else {
-                    Alert.alert('Intenta de nuevo ', 'No es un par correcto.')
-                }
-                resetDrawing()
-            })
-        },
-    })
-
-    const findImage = (x, y) => {
-        return imagesInfo.find(
-            image =>
-                x >= image.coords.x &&
-                x <= image.coords.x + image.coords.width &&
-                y >= image.coords.y &&
-                y <= image.coords.y + image.coords.height
-        )
-    }
-
-    const resetDrawing = () => {
-        setLineCoords(null)
-        setStartImage(null)
+    const animaciones = {
+        animation: 'rotate',
+        duration: 3000,
+        easing: 'linear',
+        iterationCount: 'infinite',
     }
 
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../assets/Actfondos/wallpaper3.png')}
+            source={require('../../../assets/Actfondos/wallpaper7.png')}
             style={styles.container}
-            resizeMode='stretch'
         >
-            <StatusBar hidden={true} />
-            <View style={{ marginLeft: 40, alignSelf: 'flex-start', flex: 1 }}>
-                <Text style={styles.instructions1}>Actividad 1: Parejitas</Text>
+            <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
+                <Text style={styles.instructions1}>
+                    Actividad 1: ¡Encuentra el par!
+                </Text>
             </View>
 
-            <View
-                style={{
-                    flexDirection: 'row',
-                    flex: 6,
-                    width: '90%',
-                    justifyContent: 'space-between',
-                }}
-            >
-                <View
-                    ref={containerRef}
-                    style={styles.container2}
-                    {...panResponder.panHandlers}
-                >
-                    <Text style={{ top: '-47%', fontWeight: 'bold' }}>
-                        Une los objetos que son iguales{' '}
-                    </Text>
-                    {lineCoords && (
-                        <Svg style={StyleSheet.absoluteFill}>
-                            <Line
-                                x1={lineCoords.x1.toString()}
-                                y1={lineCoords.y1.toString()}
-                                x2={lineCoords.x2.toString()}
-                                y2={lineCoords.y2.toString()}
-                                stroke='black'
-                                strokeWidth='2'
-                            />
-                        </Svg>
-                    )}
-                    {imagesInfo.map(
-                        (image, index) =>
-                            visibleImages[index] && (
-                                <View
-                                    key={image.id}
-                                    style={{
-                                        position: 'absolute',
-                                        left: image.coords.x,
-                                        top: image.coords.y,
-                                    }}
-                                >
-                                    <Image source={image.src} style={styles.image} />
-                                </View>
-                            )
-                    )}
+            <View style={styles.innerContainer}>
+                <View id='Contenedor actividad' style={styles.contenedorActividad}>
+                    <View id='cont izquierdo externo' style={{ flex: 1 }}>
+                        <View style={styles.viewInstru2}>
+                            <Text>
+                                Selecciona el objeto y desliza hasta que encuentres
+                                el par correcto
+                                {''}
+                            </Text>
+                            <Image
+                                source={require('../../../assets/bocina.png')}
+                                style={styles.imageBocina}
+                            ></Image>
+                        </View>
+                        <View
+                            id='Contenedor izquierdo interno <-'
+                            style={styles.contenedorIzq}
+                        >
+                            <View style={styles.filaDeImagenes}>
+                                {imageUrls.slice(0, 4).map((imageUrl, index) => (
+                                    <DragAndDropImage
+                                        key={index}
+                                        imageUrl={imageUrl}
+                                    />
+                                ))}
+                            </View>
+                            <View style={styles.filaDeImagenes}>
+                                {imageUrls.slice(4, 8).map((imageUrl, index) => (
+                                    <DragAndDropImage
+                                        key={index}
+                                        imageUrl={imageUrl}
+                                    />
+                                ))}
+                            </View>
+                        </View>
+                    </View>
+
+                    <View id='Contenedor derecho ->' style={styles.contenedorDer}>
+                        <View style={styles.containerChocoViews}>
+                            <View style={styles.containerChoco}>
+                                <Image
+                                    source={require('../../../assets/Actimg/Act2-Pollito.png')}
+                                    style={styles.image}
+                                ></Image>
+                            </View>
+                            <View style={styles.containerChoco}>
+                                <Image
+                                    source={require('../../../assets/Actimg/Act2-Sandia.png')}
+                                    style={styles.image}
+                                ></Image>
+                            </View>
+                        </View>
+
+                        <View style={styles.containerChocoViews}>
+                            <View style={styles.containerChoco}></View>
+                            <View style={styles.containerChoco}></View>
+                        </View>
+
+                        <View style={styles.containerChocoViews}>
+                            <View style={styles.containerChoco}></View>
+                            <View style={styles.containerChoco}></View>
+                        </View>
+                        <View style={styles.containerChocoViews}>
+                            <View style={styles.containerChoco}></View>
+                            <View style={styles.containerChoco}></View>
+                        </View>
+                        <View style={styles.containerChocoViews}>
+                            <View style={styles.containerChoco}></View>
+                            <View style={styles.containerChoco}></View>
+                        </View>
+                    </View>
                 </View>
 
-                <BlurView
-                    intensity={200}
-                    style={{
-                        flex: 0.18,
-                        overflow: 'hidden',
-                        borderRadius: 30,
-                        alignItems: 'center',
-                    }}
-                >
+                <BlurView intensity={200} style={styles.blurPuntaje}>
                     <View>
-                        <ResponsiveText>PUNTAJE</ResponsiveText>
-                        {/* <Text style={styles.txtpuntaje}>PUNTAJE</Text> */}
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
                     </View>
-                    <View
-                        style={{
-                            alignItems: 'center',
-                            borderWidth: 2,
-                            width: '50%',
-                            borderRadius: 20,
-                        }}
-                    >
+                    <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>
                     </View>
                     <View style={{ flexDirection: 'row' }}>
                         <View>
                             <Animatable.Image
-                                animation='rotate'
-                                duration={3000}
-                                easing='linear'
-                                iterationCount='infinite'
+                                {...animaciones}
                                 style={styles.estampillas}
                                 source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
@@ -290,33 +207,14 @@ const Act1A = ({ navigation }) => {
                         <View
                             style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
                         >
-                            <Text
-                                style={{
-                                    fontSize: 30,
-                                    fontWeight: 'bold',
-                                    color: '#06AED5',
-                                }}
-                            >
-                                x{' '}
-                            </Text>
-                            <Text
-                                style={{
-                                    fontSize: 30,
-                                    fontWeight: 'bold',
-                                    color: '#06AED5',
-                                }}
-                            >
-                                {pairsCompleted}
-                            </Text>
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
                         </View>
                     </View>
                     <View style={{ flexDirection: 'row' }}>
                         <View>
                             <Animatable.Image
-                                animation='rotate'
-                                duration={3000}
-                                easing='linear'
-                                iterationCount='infinite'
+                                {...animaciones}
                                 style={styles.estampillas}
                                 source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
@@ -324,33 +222,14 @@ const Act1A = ({ navigation }) => {
                         <View
                             style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
                         >
-                            <Text
-                                style={{
-                                    fontSize: 30,
-                                    fontWeight: 'bold',
-                                    color: '#06AED5',
-                                }}
-                            >
-                                x{' '}
-                            </Text>
-                            <Text
-                                style={{
-                                    fontSize: 30,
-                                    fontWeight: 'bold',
-                                    color: '#06AED5',
-                                }}
-                            >
-                                0
-                            </Text>
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
                         </View>
                     </View>
                     <View style={{ flexDirection: 'row' }}>
                         <View>
                             <Animatable.Image
-                                animation='rotate'
-                                duration={3000}
-                                easing='linear'
-                                iterationCount='infinite'
+                                {...animaciones}
                                 style={styles.estampillas}
                                 source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
@@ -358,39 +237,12 @@ const Act1A = ({ navigation }) => {
                         <View
                             style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
                         >
-                            <Text
-                                style={{
-                                    fontSize: 30,
-                                    fontWeight: 'bold',
-                                    color: '#06AED5',
-                                }}
-                            >
-                                x{' '}
-                            </Text>
-                            <Text
-                                style={{
-                                    fontSize: 30,
-                                    fontWeight: 'bold',
-                                    color: '#06AED5',
-                                }}
-                            >
-                                0
-                            </Text>
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
                         </View>
                     </View>
                 </BlurView>
             </View>
-
-            {/* {showCongrats && (
-                <TouchableOpacity
-                    style={styles.congratsContainer}
-                    onPress={() => navigation.navigate('Actividad2')}
-                >
-                    <Text style={styles.congratsText}>
-                        Felicidades, ganaste Hernesto!!
-                    </Text>
-                </TouchableOpacity>
-            )} */}
             <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
@@ -411,33 +263,103 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    container2: {
-        flex: 0.8,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    innerContainer: {
+        //backgroundColor: 'pink',
+        //backgroundColor: 'rgba(255, 255, 255, 0)',
+        flex: 0.96,
+        /* borderTopWidth: 2,
+        borderRightWidth: 2,
+        borderLeftWidth: 2,
+        borderBottomWidth: 2,
+        borderStyle: 'dashed', */
+        //borderColor: '#5f9ea0',
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+        width: '90%',
+    },
+    contenedorActividad: {
+        flexDirection: 'row',
+        flex: 0.78,
+        //justifyContent: 'space-between',
+        //backgroundColor: 'pink',
+        backgroundColor: 'rgba(255, 255, 255, 0.85)',
         borderRadius: 30,
+        alignContent: 'space-between',
         /* borderStyle: 'dashed',
-        borderWidth: 2,
+        borderWidth: 3,
         borderColor: '#5f9ea0', */
     },
-    image: {
-        width: 70,
-        height: 70,
-        borderRadius: 20,
-        resizeMode: 'stretch',
-        borderColor: 'black',
-        borderWidth: 2,
+    contenedorIzq: {
+        flex: 1,
     },
-    estampillas: {
-        width: 55,
-        height: 55,
-        resizeMode: 'stretch',
+    contenedorDer: {
+        flex: 0.5,
+        alignItems: 'center',
+    },
+    containerChoco: {
+        flex: 0.5,
+        borderWidth: 2,
+        borderColor: '#ffd700',
+        height: 60,
+        alignItems: 'center',
+    },
+    containerChocoViews: {
+        flexDirection: 'row',
+        height: '20%',
+        width: '62%',
+        alignItems: 'center',
+    },
+    filaDeImagenes: {
+        flexDirection: 'row',
+        marginTop: 30,
+    },
+    imageContainer: {
+        width: 100,
+        height: 100,
+        //justifyContent: 'flex-start',
+        alignItems: 'center',
+        //marginLeft: -7,
+        marginTop: 10,
+    },
+    image: {
+        width: 50,
+        height: 50,
+        borderRadius: 8,
+        resizeMode: 'contain',
+        borderWidth: 2,
+        borderColor: '#b8860b',
+        marginTop: 4,
+    },
+    imageBocina: {
+        width: 30,
+        height: 30,
+        resizeMode: 'contain',
+        marginTop: 4,
     },
     instructions1: {
-        fontSize: 40,
+        fontSize: 30,
         fontFamily: 'Akaju',
-        color: '#06AED5',
+        color: '#fafad2',
+        textAlign: 'left',
+    },
+    instructions2: {},
+    viewInstru2: {
+        flexDirection: 'row',
+        //backgroundColor: 'green',
+        //alignItems: 'center',
+        marginLeft: 20,
+    },
+    blurPuntaje: {
+        flex: 0.2,
+        overflow: 'hidden',
+        borderRadius: 30,
+        alignItems: 'center',
+    },
+    viewScore: {
+        alignItems: 'center',
+        borderWidth: 2,
+        width: '50%',
+        borderRadius: 20,
     },
     txtpuntaje: {
         fontSize: 24,
@@ -445,8 +367,18 @@ const styles = StyleSheet.create({
         color: '#06AED5',
         margin: 20,
     },
+    estampillas: {
+        width: 55,
+        height: 55,
+        resizeMode: 'stretch',
+    },
+    txtPuntajeInterno: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: '#06AED5',
+    },
     cajaBoton: {
-        backgroundColor: '#525FE1',
+        backgroundColor: '#00bfff',
         borderRadius: 30,
         paddingVertical: 1,
         width: 50,
@@ -456,19 +388,6 @@ const styles = StyleSheet.create({
         color: 'white',
         fontWeight: 'bold',
         fontSize: 20,
-    },
-    congratsContainer: {
-        position: 'absolute',
-        width: '100%',
-        height: '100%',
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.8)', // Hacer el fondo ligeramente opaco
-    },
-    congratsText: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#06AED5',
     },
 })
 

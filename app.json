@@ -11,10 +11,12 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": ["**/*"], 
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "fonts": [
       "./assets/fonts/"
-    ],   
+    ],
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": true
@@ -35,7 +37,8 @@
           "initialOrientation": "DEFAULT"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-build-properties"
     ]
   }
 }

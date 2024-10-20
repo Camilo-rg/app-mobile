@@ -37,8 +37,8 @@ const Act3 = ({ navigation }) => {
     }, [])
 
     const [fontsLoaded] = useFonts({
-        Akaju: require('../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../assets/fonts/SuperOcean.ttf'),
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
     })
 
     if (!fontsLoaded) {
@@ -55,7 +55,7 @@ const Act3 = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../assets/Actfondos/wallpaper1.png')}
+            source={require('../../../assets/Actfondos/wallpaper1.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -80,7 +80,7 @@ const Act3 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -95,7 +95,7 @@ const Act3 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -110,7 +110,7 @@ const Act3 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

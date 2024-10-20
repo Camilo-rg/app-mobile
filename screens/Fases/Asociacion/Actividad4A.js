@@ -65,7 +65,7 @@ const DragAndDropImage = ({ imageUrl }) => {
     )
 }
 
-const Act9 = ({ navigation }) => {
+const Act4A = ({ navigation }) => {
     // Siguiente pantalla después de un delay
     /*useEffect(() => {
       const timer = setTimeout(() => {
@@ -118,7 +118,7 @@ const Act9 = ({ navigation }) => {
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
                 <Text style={styles.instructions1}>
-                    Actividad 9: Experiencias Coloridas
+                    Actividad 4: Experiencias Coloridas
                 </Text>
             </View>
             <View style={styles.innerContainer}>
@@ -234,7 +234,7 @@ const Act9 = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad3')
+                        navigation.navigate('Actividad5A')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
@@ -361,4 +361,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default Act9
+export default Act4A

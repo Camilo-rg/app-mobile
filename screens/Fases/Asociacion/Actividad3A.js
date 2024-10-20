@@ -15,7 +15,7 @@ import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 
-const Act3 = ({ navigation }) => {
+const Act3A = ({ navigation }) => {
     // Siguiente pantalla después de un delay
     /*useEffect(() => {
       const timer = setTimeout(() => {
@@ -52,20 +52,33 @@ const Act3 = ({ navigation }) => {
         iterationCount: 'infinite',
     }
 
+    const imageUrls2 = [
+        require('../../../assets/Actimg/ojocolor.png'), //0
+        require('../../../assets/Actimg/cara1.png'), //1
+        require('../../../assets/Actimg/lugar1.png'), //2
+        require('../../../assets/Actimg/1.png'), //3
+        require('../../../assets/Actimg/vehiculo2.png'), //4
+        // ... Add more img
+    ]
+
     const imageUrls = [
-        require('../../../assets/Actimg/Act2-Cereza.png'), //0
-        require('../../../assets/Actimg/Act2-Flamenco.png'), //1
-        require('../../../assets/Actimg/Act2-Fresa.png'), //2
-        require('../../../assets/Actimg/Act2-Guacamaya.png'), //3
-        require('../../../assets/Actimg/Act2-Mora.png'), //4
-        require('../../../assets/Actimg/Act2-Pelicano.png'), //5
-        require('../../../assets/Actimg/Act2-Tucan.png'),
-        require('../../../assets/Actimg/Act2-Uva.png'),
-        require('../../../assets/Actimg/Act2-Pollito.png'),
-        require('../../../assets/Actimg/Act2-Sandia.png'),
-        require('../../../assets/Actimg/Act1-Zapato.png'),
-        require('../../../assets/Actimg/Act1-Silla.png'),
-        require('../../../assets/Actimg/Act1-Naranja.png'),
+        require('../../../assets/Actimg/manocolor.png'),
+        require('../../../assets/Actimg/2.png'),
+        require('../../../assets/Actimg/cara2.png'),
+        require('../../../assets/Actimg/lugar2.png'),
+        require('../../../assets/Actimg/vehiculo1.png'),
+        require('../../../assets/Actimg/orejacolor.png'),
+        require('../../../assets/Actimg/3.png'),
+        require('../../../assets/Actimg/bocacolor.png'),
+        require('../../../assets/Actimg/cara3.png'),
+        require('../../../assets/Actimg/lugar3.png'),
+        require('../../../assets/Actimg/4.png'),
+        require('../../../assets/Actimg/lugar4.png'),
+        require('../../../assets/Actimg/vehiculo4.png'),
+        require('../../../assets/Actimg/cara4.png'),
+        require('../../../assets/Actimg/narizcolor.png'),
+        require('../../../assets/Actimg/vehiculo3.png'),
+
         // ... Add more img
     ]
 
@@ -107,7 +120,7 @@ const Act3 = ({ navigation }) => {
                             }}
                         >
                             <View id='img1' style={styles.styContenedorImg}>
-                                {imageUrls.slice(0, 3).map((imageUrl, index) => (
+                                {imageUrls2.slice(0, 2).map((imageUrl, index) => (
                                     <Image
                                         key={index}
                                         source={imageUrl}
@@ -116,7 +129,7 @@ const Act3 = ({ navigation }) => {
                                 ))}
                             </View>
                             <View id='img2' style={styles.styContenedorImg}>
-                                {imageUrls.slice(3, 5).map((imageUrl, index) => (
+                                {imageUrls2.slice(2, 5).map((imageUrl, index) => (
                                     <Image
                                         key={index}
                                         source={imageUrl}
@@ -135,11 +148,11 @@ const Act3 = ({ navigation }) => {
                             }}
                         >
                             <View id='img2' style={styles.styContenedorImg2}>
-                                {imageUrls.slice(0, 13).map((imageUrl, index) => (
+                                {imageUrls.slice(0, 16).map((imageUrl, index) => (
                                     <Image
                                         key={index}
                                         source={imageUrl}
-                                        style={styles.image}
+                                        style={styles.image2}
                                     />
                                 ))}
                             </View>
@@ -147,7 +160,7 @@ const Act3 = ({ navigation }) => {
                     </View>
                 </View>
 
-                <BlurView intensity={200} style={styles.blurPuntaje}>
+                <BlurView intensity={150} style={styles.blurPuntaje}>
                     <View>
                         <Text style={styles.txtpuntaje}>PUNTAJE</Text>
                     </View>
@@ -205,7 +218,7 @@ const Act3 = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad4')
+                        navigation.navigate('Actividad4A')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
@@ -239,7 +252,7 @@ const styles = StyleSheet.create({
     contenedorActividad: {
         flexDirection: 'row',
         flex: 0.78,
-        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        backgroundColor: 'rgba(255, 255, 255, 0.7)',
         borderRadius: 30,
         alignContent: 'space-between',
         /* borderStyle: 'dashed',
@@ -308,16 +321,23 @@ const styles = StyleSheet.create({
         //alignItems: 'center',
     },
     image: {
-        width: 50,
-        height: 50,
+        width: 60,
+        height: 60,
         resizeMode: 'contain',
         //borderRadius: 8,
         //borderWidth: 2,
         //borderColor: '#b8860b',
-        marginTop: 50,
-        marginLeft: 15,
+        //marginTop: 50,
+        //marginLeft: 15,
         //justifyContent: 'center',
         //alignContent: 'center',
+    },
+    image2: {
+        width: 60,
+        height: 60,
+        resizeMode: 'contain',
+        marginTop: 20,
+        marginLeft: 15,
     },
     styContenedorImg: {
         flexDirection: 'row',
@@ -326,10 +346,10 @@ const styles = StyleSheet.create({
     },
     styContenedorImg2: {
         flexDirection: 'row',
-        justifyContent: 'center',
+        justifyContent: 'space-between',
         flexWrap: 'wrap',
         width: '86%',
     },
 })
 
-export default Act3
+export default Act3A

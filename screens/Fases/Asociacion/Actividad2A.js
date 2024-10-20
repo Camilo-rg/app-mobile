@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react'
 import {
     View,
     StyleSheet,
+    StatusBar,
     PanResponder,
     Animated,
     Image,
@@ -9,71 +10,37 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { useFonts } from 'expo-font'
+import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-
-const DragAndDropImage = ({ imageUrl }) => {
-    const position = useRef(new Animated.ValueXY()).current
-    const [dragging, setDragging] = useState(false)
-
-    //La magia
-    const panResponder = useRef(
-        PanResponder.create({
-            onStartShouldSetPanResponder: () => true,
-            onMoveShouldSetPanResponder: () => true,
-            onPanResponderGrant: () => {
-                position.setOffset({
-                    x: position.x._value,
-                    y: position.y._value,
-                })
-                position.setValue({ x: 0, y: 0 })
-                setDragging(true)
-            },
-            onPanResponderMove: Animated.event(
-                [
-                    null,
-                    {
-                        dx: position.x,
-                        dy: position.y,
-                    },
-                ],
-                { useNativeDriver: false }
-            ),
-            onPanResponderRelease: () => {
-                position.flattenOffset()
-                setDragging(false)
-            },
-        })
-    ).current
-
-    return (
-        <Animated.View
-            style={[
-                styles.imageContainer,
-                {
-                    transform: position.getTranslateTransform(),
-                    opacity: dragging ? 0.6 : 3,
-                },
-            ]}
-            {...panResponder.panHandlers}
-        >
-            <Image style={styles.image} source={imageUrl} />
-        </Animated.View>
-    )
-}
+import { LinearGradient } from 'expo-linear-gradient'
 
 const Act2A = ({ navigation }) => {
+    // Siguiente pantalla después de un delay
+    /*useEffect(() => {
+      const timer = setTimeout(() => {
+        navigation.navigate('Actividad1A');
+      }, 3000);
+  
+      return () => clearTimeout(timer); // Limpieza al salir de la pantalla
+    }, [navigation]);*/
+
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
         })
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+        ScreenOrientation.getOrientationAsync().then(orientation => {
+            if (orientation !== ScreenOrientation.Orientation.LANDSCAPE) {
+                ScreenOrientation.lockAsync(
+                    ScreenOrientation.OrientationLock.LANDSCAPE
+                )
+            }
+        })
 
-        return () => {
+        /* return () => {
             ScreenOrientation.unlockAsync()
-        }
+        } */
     }, [])
 
     const [fontsLoaded] = useFonts({
@@ -85,18 +52,6 @@ const Act2A = ({ navigation }) => {
         return null
     }
 
-    const imageUrls = [
-        require('../../../assets/Actimg/Act2-Cereza.png'), //0
-        require('../../../assets/Actimg/Act2-Flamenco.png'), //1
-        require('../../../assets/Actimg/Act2-Fresa.png'), //2
-        require('../../../assets/Actimg/Act2-Guacamaya.png'), //3
-        require('../../../assets/Actimg/Act2-Mora.png'), //4
-        require('../../../assets/Actimg/Act2-Pelicano.png'), //5
-        require('../../../assets/Actimg/Act2-Tucan.png'),
-        require('../../../assets/Actimg/Act2-Uva.png'),
-        // ... Add more img
-    ]
-
     const animaciones = {
         animation: 'rotate',
         duration: 3000,
@@ -107,88 +62,69 @@ const Act2A = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../assets/Actfondos/wallpaper7.png')}
+            source={require('../../../assets/Actfondos/wallpaper3.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
                 <Text style={styles.instructions1}>
-                    Actividad 2: Rellenando Chocolatinas
+                    Actividad 2: La gran conexion
                 </Text>
             </View>
-
             <View style={styles.innerContainer}>
                 <View id='Contenedor actividad' style={styles.contenedorActividad}>
-                    <View id='cont izquierdo externo' style={{ flex: 1 }}>
-                        <View style={styles.viewInstru2}>
-                            <Text>
-                                Organiza en el cuadro las imágenes que sean iguales o
-                                similares a las que se presentan en la primera fila
-                                {''}
+                    <View style={styles.viewInstru2}>
+                        <View style={{ flex: 1.4 }}>
+                            <Text style={{ fontSize: 15 }}>
+                                Identifica las partes del cuerpo en color y junta con
+                                sus correspondientes en escala de grises.
                             </Text>
-                            <Image
+                        </View>
+                        <View style={{ flex: 0.2 }}>
+                            <ImageBackground
                                 source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
-                            ></Image>
-                        </View>
-                        <View
-                            id='Contenedor izquierdo interno <-'
-                            style={styles.contenedorIzq}
-                        >
-                            <View style={styles.filaDeImagenes}>
-                                {imageUrls.slice(0, 4).map((imageUrl, index) => (
-                                    <DragAndDropImage
-                                        key={index}
-                                        imageUrl={imageUrl}
-                                    />
-                                ))}
-                            </View>
-                            <View style={styles.filaDeImagenes}>
-                                {imageUrls.slice(4, 8).map((imageUrl, index) => (
-                                    <DragAndDropImage
-                                        key={index}
-                                        imageUrl={imageUrl}
-                                    />
-                                ))}
-                            </View>
+                            ></ImageBackground>
                         </View>
                     </View>
-
-                    <View id='Contenedor derecho ->' style={styles.contenedorDer}>
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}>
-                                <Image
-                                    source={require('../../../assets/Actimg/Act2-Pollito.png')}
-                                    style={styles.image}
-                                ></Image>
-                            </View>
-                            <View style={styles.containerChoco}>
-                                <Image
-                                    source={require('../../../assets/Actimg/Act2-Sandia.png')}
-                                    style={styles.image}
-                                ></Image>
-                            </View>
+                    <View style={styles.viewJuego}>
+                        <View id='imgb&w' style={styles.ViewimgBW}>
+                            <Image
+                                source={require('../../../assets/Actimg/orejaBN.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                            <Image
+                                source={require('../../../assets/Actimg/narizBN.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                            <Image
+                                source={require('../../../assets/Actimg/ojoBN.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                            <Image
+                                source={require('../../../assets/Actimg/manoBN.png')}
+                                style={styles.imagActivi}
+                            ></Image>
                         </View>
-
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View>
-
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View>
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View>
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
+                        <View id='imgColor' style={styles.ViewimgColor}>
+                            <Image
+                                source={require('../../../assets/Actimg/manocolor.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                            <Image
+                                source={require('../../../assets/Actimg/ojocolor.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                            <Image
+                                source={require('../../../assets/Actimg/narizcolor.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                            <Image
+                                source={require('../../../assets/Actimg/orejacolor.png')}
+                                style={styles.imagActivi}
+                            ></Image>
                         </View>
                     </View>
                 </View>
-
                 <BlurView intensity={200} style={styles.blurPuntaje}>
                     <View>
                         <Text style={styles.txtpuntaje}>PUNTAJE</Text>
@@ -247,7 +183,7 @@ const Act2A = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad3')
+                        navigation.navigate('Actividad3A')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
@@ -257,97 +193,38 @@ const Act2A = ({ navigation }) => {
     )
 }
 
+//region STYLES
 const styles = StyleSheet.create({
     container: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: '#FFF',
+    },
+    instructions1: {
+        fontSize: 30,
+        fontFamily: 'Akaju',
+        color: '#32cd32',
+        textAlign: 'left',
+        textShadowColor: 'rgba(0, 0, 0, 0.2)',
+        textShadowOffset: { width: 1, height: 2 },
+        textShadowRadius: 10,
     },
     innerContainer: {
-        //backgroundColor: 'pink',
-        //backgroundColor: 'rgba(255, 255, 255, 0)',
+        //backgroundColor: 'gray',
         flex: 0.96,
-        /* borderTopWidth: 2,
-        borderRightWidth: 2,
-        borderLeftWidth: 2,
-        borderBottomWidth: 2,
-        borderStyle: 'dashed', */
-        //borderColor: '#5f9ea0',
         justifyContent: 'space-between',
         flexDirection: 'row',
         width: '90%',
     },
     contenedorActividad: {
-        flexDirection: 'row',
+        //flexDirection: 'row',
         flex: 0.78,
-        //justifyContent: 'space-between',
-        //backgroundColor: 'pink',
-        backgroundColor: 'rgba(255, 255, 255, 0.85)',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
         borderRadius: 30,
         alignContent: 'space-between',
-        /* borderStyle: 'dashed',
-        borderWidth: 3,
+        /* borderWidth: 2,
         borderColor: '#5f9ea0', */
-    },
-    contenedorIzq: {
-        flex: 1,
-    },
-    contenedorDer: {
-        flex: 0.5,
-        alignItems: 'center',
-    },
-    containerChoco: {
-        flex: 0.5,
-        borderWidth: 2,
-        borderColor: '#ffd700',
-        height: 60,
-        alignItems: 'center',
-    },
-    containerChocoViews: {
-        flexDirection: 'row',
-        height: '20%',
-        width: '62%',
-        alignItems: 'center',
-    },
-    filaDeImagenes: {
-        flexDirection: 'row',
-        marginTop: 30,
-    },
-    imageContainer: {
-        width: 100,
-        height: 100,
-        //justifyContent: 'flex-start',
-        alignItems: 'center',
-        //marginLeft: -7,
-        marginTop: 10,
-    },
-    image: {
-        width: 50,
-        height: 50,
-        borderRadius: 8,
-        resizeMode: 'contain',
-        borderWidth: 2,
-        borderColor: '#b8860b',
-        marginTop: 4,
-    },
-    imageBocina: {
-        width: 30,
-        height: 30,
-        resizeMode: 'contain',
-        marginTop: 4,
-    },
-    instructions1: {
-        fontSize: 30,
-        fontFamily: 'Akaju',
-        color: '#f5f5dc',
-        textAlign: 'left',
-    },
-    instructions2: {},
-    viewInstru2: {
-        flexDirection: 'row',
-        //backgroundColor: 'green',
-        //alignItems: 'center',
-        marginLeft: 20,
     },
     blurPuntaje: {
         flex: 0.2,
@@ -361,12 +238,6 @@ const styles = StyleSheet.create({
         width: '50%',
         borderRadius: 20,
     },
-    txtpuntaje: {
-        fontSize: 24,
-        fontFamily: 'Ocean',
-        color: '#06AED5',
-        margin: 20,
-    },
     estampillas: {
         width: 55,
         height: 55,
@@ -376,6 +247,12 @@ const styles = StyleSheet.create({
         fontSize: 30,
         fontWeight: 'bold',
         color: '#06AED5',
+    },
+    txtpuntaje: {
+        fontSize: 24,
+        fontFamily: 'Ocean',
+        color: '#06AED5',
+        margin: 20,
     },
     cajaBoton: {
         backgroundColor: '#00bfff',
@@ -388,6 +265,47 @@ const styles = StyleSheet.create({
         color: 'white',
         fontWeight: 'bold',
         fontSize: 20,
+    },
+    viewInstru2: {
+        flex: 0.3,
+        flexDirection: 'row',
+        alignItems: 'center',
+        //borderWidth: 1,
+        marginLeft: 10,
+    },
+    viewJuego: {
+        flex: 1,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignContent: 'space-around',
+        //borderWidth: 1,
+    },
+    imageBocina: {
+        width: 40,
+        height: 40,
+        resizeMode: 'contain',
+        //borderWidth: 1,
+    },
+    imagActivi: {
+        width: 60,
+        height: 60,
+        resizeMode: 'contain',
+    },
+    ViewimgBW: {
+        flex: 1,
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignContent: 'space-around',
+        margin: 40,
+    },
+    ViewimgColor: {
+        flex: 1,
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignContent: 'space-around',
+        borderLeftWidth: 1,
+        borderColor: 'gray',
     },
 })
 

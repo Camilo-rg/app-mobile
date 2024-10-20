@@ -22,7 +22,7 @@ const Fases = ({ navigation }) => {
     useEffect(() => {
         const lockOrientation = async () => {
             await ScreenOrientation.lockAsync(
-                ScreenOrientation.OrientationLock.PORTRAIT_UP
+                ScreenOrientation.OrientationLock.PORTRAIT
             )
         }
 
