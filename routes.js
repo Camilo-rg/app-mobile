@@ -1,19 +1,17 @@
-import Login from './screens/Login/Login'
-import Registro from './screens/Login/Registro'
-import RegistroJugador from './screens/Login/RegistroJugador'
-import Act1A from './screens/Fases/Asociacion/Actividad1A'
-import Act2A from './screens/Fases/Asociacion/Actividad2A'
-import Act3A from './screens/Fases/Asociacion/Actividad3A'
-import Act4A from './screens/Fases/Asociacion/Actividad4A'
-import Act5A from './screens/Fases/Asociacion/Actividad5A'
-import Act6 from './screens/Fases/Asociacion/Actividad6'
-import Act7 from './screens/Fases/Asociacion/Actividad7'
-import Act8 from './screens/Fases/Asociacion/Actividad8'
-import Act9 from './screens/Fases/Asociacion/Actividad4A'
-import Act1S from './screens/Fases/Seleccion/Actividad1S'
-import CapibaraScreen from './screens/Fases/capi'
-import Fases from './screens/Fases/Fases'
-import Products from './src/views/Products'
+import Login from './src/views/Login/Login'
+import Registro from './src/views/Login/Registro'
+import RegistroJugador from './src/views/Login/RegistroJugador'
+import Act1A from './src/views/Fases/Asociacion/Actividad1A'
+import Act2A from './src/views/Fases/Asociacion/Actividad1a2'
+import Act3A from './src/views/Fases/Asociacion/Actividad3A'
+import Act4A from './src/views/Fases/Asociacion/Actividad4A'
+import Act5A from './src/views/Fases/Asociacion/Actividad5A'
+import Act6 from './src/views/Fases/Asociacion/Actividad6'
+import Act7 from './src/views/Fases/Asociacion/Actividad7'
+import Act8 from './src/views/Fases/Asociacion/Actividad8'
+import Act1S from './src/views/Fases/Seleccion/Actividad1S'
+import CapibaraScreen from './src/views/Fases/capi'
+import Fases from './src/views/Fases/Fases'
 
 export const options = [
     { name: 'Login', component: Login, title: 'LOGIN' },
@@ -27,7 +25,6 @@ export const options = [
     { name: 'Actividad6', component: Act6, title: '' },
     { name: 'Actividad7', component: Act7, title: '' },
     { name: 'Actividad8', component: Act8, title: '' },
-    { name: 'Actividad9', component: Act9, title: '' },
     { name: 'Actividad1S', component: Act1S, title: '' },
     { name: 'RegistroJugador', component: RegistroJugador, title: 'JUGADOR' },
     { name: 'Registro', component: Registro, title: 'Registrar' },

@@ -3,6 +3,8 @@ import { NavigationContainer } from '@react-navigation/native'
 import { AlertNotificationRoot } from 'react-native-alert-notification'
 import { createStackNavigator } from '@react-navigation/stack'
 import 'react-native-gesture-handler'
+import { Provider } from 'react-redux'
+import store from './src/store/Store'
 
 import { options } from './routes'
 
@@ -10,7 +12,7 @@ export default function App() {
     const Stack = createStackNavigator()
 
     return (
-        <>
+        <Provider store={store}>
             <NavigationContainer>
                 <Stack.Navigator>
                     {options.map(({ component, name, title }, id) => (
@@ -28,7 +30,7 @@ export default function App() {
                     ))}
                 </Stack.Navigator>
             </NavigationContainer>
-        </>
+        </Provider>
     )
 }
 
