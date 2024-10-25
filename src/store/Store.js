@@ -16,6 +16,5 @@ export const Store = configureStore({
     middleware: getDefaultMiddleware => getDefaultMiddleware().concat(middleware),
 })
 
-export default Store
-
 sagaMiddleware.run(rootSaga)
+export default Store

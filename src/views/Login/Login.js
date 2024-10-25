@@ -20,13 +20,13 @@ const Login = ({ navigation }) => {
             <View style={styles.tarjeta}>
                 <View style={styles.cajaTexto}>
                     <TextInput
-                        placeholder='correo@mail.com'
+                        placeholder='correo@email.com'
                         style={{ paddingHorizontal: 15 }}
                     />
                 </View>
                 <View style={styles.cajaTexto}>
                     <TextInput
-                        placeholder='constraseñaaa'
+                        placeholder='constraseña'
                         style={{ paddingHorizontal: 15 }}
                         secureTextEntry={true}
                     />

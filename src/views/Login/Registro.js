@@ -11,16 +11,21 @@ import {
 import { Formik } from 'formik'
 import { useDispatch } from 'react-redux'
 import { login } from '../../services/Auth/auth.slice'
+import useAuth from '../../hooks/useAuth'
 
 const Registro = ({ navigation }) => {
+    const { authentication, user, token } = useAuth()
     const dispatch = useDispatch()
     const onFinish = values => {
-        dispatch(login({ ...values, device: 'Mobile' }))
+        console.log('=======================================')
         console.log(values)
+        console.log('AUTHENTICATIONS ', authentication, user, token)
+        console.log('=======================================')
+        dispatch(login({ ...values, device: 'Mobile' }))
     }
 
     return (
-        <Formik initialValues={{ email: '', contrasena: '' }} onSubmit={onFinish}>
+        <Formik initialValues={{ username: '', password: '' }} onSubmit={onFinish}>
             {({ handleChange, handleBlur, handleSubmit, values }) => (
                 <View style={styles.container}>
                     <View>
@@ -31,17 +36,17 @@ const Registro = ({ navigation }) => {
                     </View>
                     <View style={styles.tarjeta}>
                         <TextInput
-                            onChangeText={handleChange('email')}
-                            onBlur={handleBlur('email')}
+                            onChangeText={handleChange('username')}
+                            onBlur={handleBlur('username')}
                             placeholder='correo@mail.com'
-                            value={values.email}
+                            value={values.username}
                             style={styles.cajaTexto}
                         />
                         <TextInput
-                            onChangeText={handleChange('contrasena')}
-                            onBlur={handleBlur('contrasena')}
-                            placeholder='contrasena'
-                            value={values.contrasena}
+                            onChangeText={handleChange('password')}
+                            onBlur={handleBlur('password')}
+                            placeholder='contraseña'
+                            value={values.password}
                             style={styles.cajaTexto}
                         />
                         <View style={styles.contenedorBoton}>
