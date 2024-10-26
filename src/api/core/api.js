@@ -6,7 +6,7 @@ import { MAX_TIME_FETCH } from '../../utils/constants/environment.constants'
 
 const Query = async ({ url, params }) => {
     const newUrl = getUrl({ url, params })
-
+    console.warn(newUrl)
     return fetch(newUrl, { method: 'GET', ...getHeader(GetItem({})) })
         .then(async res => {
             if (res.status === 401) {
@@ -21,7 +21,7 @@ const Query = async ({ url, params }) => {
 
 const Mutation = async ({ url, body, params, method }) => {
     const newUrl = getUrl({ url, params })
-
+    console.warn(newUrl)
     return Promise.race([
         fetch(newUrl, {
             method,

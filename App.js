@@ -1,35 +1,40 @@
-import { StatusBar } from 'expo-status-bar'
+import { I18nextProvider } from 'react-i18next'
+
 import { NavigationContainer } from '@react-navigation/native'
-import { AlertNotificationRoot } from 'react-native-alert-notification'
 import { createStackNavigator } from '@react-navigation/stack'
 import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
 import store from './src/store/Store'
 
 import { options } from './routes'
+import { SelectLanguage } from './src/component/SelectLanguage/SelectLanguage'
+import i18n from './src/i18n/config'
 
 export default function App() {
     const Stack = createStackNavigator()
 
     return (
         <Provider store={store}>
-            <NavigationContainer>
-                <Stack.Navigator>
-                    {options.map(({ component, name, title }, id) => (
-                        <Stack.Screen
-                            key={id}
-                            name={name}
-                            component={component}
-                            options={{
-                                title,
-                                headerTintColor: 'white',
-                                headerTitleAlign: 'center',
-                                headerStyle: { backgroundColor: '#525FE1' },
-                            }}
-                        />
-                    ))}
-                </Stack.Navigator>
-            </NavigationContainer>
+            <I18nextProvider i18n={i18n}>
+                <NavigationContainer>
+                    <SelectLanguage />
+                    <Stack.Navigator>
+                        {options.map(({ component, name, title }, id) => (
+                            <Stack.Screen
+                                key={id}
+                                name={name}
+                                component={component}
+                                options={{
+                                    title,
+                                    headerTintColor: 'white',
+                                    headerTitleAlign: 'center',
+                                    headerStyle: { backgroundColor: '#525FE1' },
+                                }}
+                            />
+                        ))}
+                    </Stack.Navigator>
+                </NavigationContainer>
+            </I18nextProvider>
         </Provider>
     )
 }

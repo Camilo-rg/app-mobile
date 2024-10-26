@@ -21,9 +21,11 @@ export const AuthSlice = createSlice({
             error: false,
             loading: true,
             user: payload.username,
+            authentication: false,
         }),
         loginFailed: (state, { payload }) => ({
             ...state,
+            authentication: false,
             error: payload.error,
             success: false,
             loading: false,

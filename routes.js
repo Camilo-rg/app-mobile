@@ -1,4 +1,4 @@
-import Login from './src/views/Login/Login'
+import Login from './src/views/public/Login'
 import Registro from './src/views/Login/Registro'
 import RegistroJugador from './src/views/Login/RegistroJugador'
 import Act1A from './src/views/Fases/Asociacion/Actividad1A'
