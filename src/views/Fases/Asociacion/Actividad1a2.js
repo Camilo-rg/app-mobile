@@ -22,37 +22,37 @@ import { BlurView } from 'expo-blur'
 const imagesInfo = [
     {
         id: 1,
-        src: require('../../../../assets/Actimg/Act1-Naranja.png'),
+        src: require('../../../../assets/ActImg/Act1-Naranja.png'),
         matchedId: 2,
         coords: { x: 30, y: 10, width: 50, height: 50 },
     },
     {
         id: 2,
-        src: require('../../../../assets/Actimg/Act1-Naranja.png'),
+        src: require('../../../../assets/ActImg/Act1-Naranja.png'),
         matchedId: 1,
         coords: { x: 530, y: 230, width: 50, height: 50 },
     },
     {
         id: 3,
-        src: require('../../../../assets/Actimg/Act1-Silla.png'),
+        src: require('../../../../assets/ActImg/Act1-Silla.png'),
         matchedId: 4,
         coords: { x: 30, y: 230, width: 100, height: 100 },
     },
     {
         id: 4,
-        src: require('../../../../assets/Actimg/Act1-Silla.png'),
+        src: require('../../../../assets/ActImg/Act1-Silla.png'),
         matchedId: 3,
         coords: { x: 530, y: 120, width: 100, height: 100 },
     },
     {
         id: 5,
-        src: require('../../../../assets/Actimg/Act2-Pollito.png'),
+        src: require('../../../../assets/ActImg/Act2-Pollito.png'),
         matchedId: 6,
         coords: { x: 30, y: 130, width: 100, height: 100 },
     },
     {
         id: 6,
-        src: require('../../../../assets/Actimg/Act2-Pollito.png'),
+        src: require('../../../../assets/ActImg/Act2-Pollito.png'),
         matchedId: 5,
         coords: { x: 530, y: 10, width: 100, height: 100 },
     },
@@ -118,7 +118,7 @@ const Act1A = ({ navigation }) => {
             containerRef.current.measure((fx, fy, width, height, px, py) => {
                 const startImage = findImage(
                     gestureState.x0 - px,
-                    gestureState.y0 - py
+                    gestureState.y0 - py,
                 )
                 if (startImage) {
                     setStartImage(startImage)
@@ -187,7 +187,7 @@ const Act1A = ({ navigation }) => {
                 x >= image.coords.x &&
                 x <= image.coords.x + image.coords.width &&
                 y >= image.coords.y &&
-                y <= image.coords.y + image.coords.height
+                y <= image.coords.y + image.coords.height,
         )
     }
 
@@ -249,7 +249,7 @@ const Act1A = ({ navigation }) => {
                                 >
                                     <Image source={image.src} style={styles.image} />
                                 </View>
-                            )
+                            ),
                     )}
                 </View>
 

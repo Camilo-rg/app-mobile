@@ -21,187 +21,187 @@ import LottieView from 'lottie-react-native'
 import explo from '../../../component/Celebration.json'
 
 const imageUrls = [
-    require('../../../../assets/Actimg/CajaSala.png'), //0** estrella1
-    require('../../../../assets/Actimg/CajaEmilio.png'), //1**estrella2
-    require('../../../../assets/Actimg/CajaPapa.png'), //2**estrella3
-    require('../../../../assets/Actimg/CajaBaño.png'), //3**estrella4
-    require('../../../../assets/Actimg/CajaComedor.png'), //***/
-    require('../../../../assets/Actimg/CajaAtico.png'), //3**
-    require('../../../../assets/Actimg/CajaHabPapas.png'), //3**
-    require('../../../../assets/Actimg/CajaJuguetes.png'), //3** estrella5
-    require('../../../../assets/Actimg/CajaMama.png'), //3**
-    require('../../../../assets/Actimg/CajaSotano.png'), //3** estrella6
-    require('../../../../assets/Actimg/CajaCocina.png'), //3**
-    require('../../../../assets/Actimg/CajaEscritorio.png'), //3**
+    require('../../../../assets/ActImg/CajaSala.png'), //0** estrella1
+    require('../../../../assets/ActImg/CajaEmilio.png'), //1**estrella2
+    require('../../../../assets/ActImg/CajaPapa.png'), //2**estrella3
+    require('../../../../assets/ActImg/CajaBaño.png'), //3**estrella4
+    require('../../../../assets/ActImg/CajaComedor.png'), //***/
+    require('../../../../assets/ActImg/CajaAtico.png'), //3**
+    require('../../../../assets/ActImg/CajaHabPapas.png'), //3**
+    require('../../../../assets/ActImg/CajaJuguetes.png'), //3** estrella5
+    require('../../../../assets/ActImg/CajaMama.png'), //3**
+    require('../../../../assets/ActImg/CajaSotano.png'), //3** estrella6
+    require('../../../../assets/ActImg/CajaCocina.png'), //3**
+    require('../../../../assets/ActImg/CajaEscritorio.png'), //3**
     // ... Add more img
 ]
 
 const imageCategories = {
     Sala: [
         {
-            source: require('../../../../assets/Actimg/sala_obj1.png'),
+            source: require('../../../../assets/ActImg/sala_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/sala_obj2.png'),
+            source: require('../../../../assets/ActImg/sala_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/fragmentoBrazoIzquierdo.png'),
+            source: require('../../../../assets/ActImg/fragmentoBrazoIzquierdo.png'),
             fragment: true,
         },
     ],
     Emilio: [
         {
-            source: require('../../../../assets/Actimg/emilio_obj1.png'),
+            source: require('../../../../assets/ActImg/emilio_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/emilio_obj2.png'),
+            source: require('../../../../assets/ActImg/emilio_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/fragmentoPiernaIzquierda.png'),
+            source: require('../../../../assets/ActImg/fragmentoPiernaIzquierda.png'),
             fragment: true,
         },
     ],
     Papa: [
         {
-            source: require('../../../../assets/Actimg/papa_obj1.png'),
+            source: require('../../../../assets/ActImg/papa_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/papa_obj2.png'),
+            source: require('../../../../assets/ActImg/papa_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/fragmentoCabeza.png'),
+            source: require('../../../../assets/ActImg/fragmentoCabeza.png'),
             fragment: true,
         },
     ],
     Bano: [
         {
-            source: require('../../../../assets/Actimg/baño_obj1.png'),
+            source: require('../../../../assets/ActImg/baño_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/baño_obj2.png'),
+            source: require('../../../../assets/ActImg/baño_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/fragmentoBrazoDerecho.png'),
+            source: require('../../../../assets/ActImg/fragmentoBrazoDerecho.png'),
             fragment: true,
         },
     ],
     Juguetes: [
         {
-            source: require('../../../../assets/Actimg/juguetes_obj1.png'),
+            source: require('../../../../assets/ActImg/juguetes_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/juguetes_obj2.png'),
+            source: require('../../../../assets/ActImg/juguetes_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/fragmentoPiernaDerecha.png'),
+            source: require('../../../../assets/ActImg/fragmentoPiernaDerecha.png'),
             fragment: true,
         },
     ],
     Sotano: [
         {
-            source: require('../../../../assets/Actimg/sotano_obj1.png'),
+            source: require('../../../../assets/ActImg/sotano_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/sotano_obj2.png'),
+            source: require('../../../../assets/ActImg/sotano_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/fragmentoCuerpo.png'),
+            source: require('../../../../assets/ActImg/fragmentoCuerpo.png'),
             fragment: true,
         },
     ],
     Atico: [
         {
-            source: require('../../../../assets/Actimg/atico_obj1.png'),
+            source: require('../../../../assets/ActImg/atico_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/atico_obj2.png'),
+            source: require('../../../../assets/ActImg/atico_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/atico_obj2.png'),
+            source: require('../../../../assets/ActImg/atico_obj2.png'),
             fragment: false,
         },
     ],
     Cocina: [
         {
-            source: require('../../../../assets/Actimg/cocina_obj1.png'),
+            source: require('../../../../assets/ActImg/cocina_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/cocina_obj2.png'),
+            source: require('../../../../assets/ActImg/cocina_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/cocina_obj3.png'),
+            source: require('../../../../assets/ActImg/cocina_obj3.png'),
             fragment: false,
         },
     ],
     Comedor: [
         {
-            source: require('../../../../assets/Actimg/comedor_obj1.png'),
+            source: require('../../../../assets/ActImg/comedor_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/comedor_obj2.png'),
+            source: require('../../../../assets/ActImg/comedor_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/comedor_obj3.png'),
+            source: require('../../../../assets/ActImg/comedor_obj3.png'),
             fragment: false,
         },
     ],
     Escritorio: [
         {
-            source: require('../../../../assets/Actimg/escri_obj1.png'),
+            source: require('../../../../assets/ActImg/escri_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/escri_obj2.png'),
+            source: require('../../../../assets/ActImg/escri_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/escri_obj3.png'),
+            source: require('../../../../assets/ActImg/escri_obj3.png'),
             fragment: false,
         },
     ],
     Habpapas: [
         {
-            source: require('../../../../assets/Actimg/habpapas_obj1.png'),
+            source: require('../../../../assets/ActImg/habpapas_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/habpapas_obj2.png'),
+            source: require('../../../../assets/ActImg/habpapas_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/habpapas_obj3.png'),
+            source: require('../../../../assets/ActImg/habpapas_obj3.png'),
             fragment: false,
         },
     ],
     Mama: [
         {
-            source: require('../../../../assets/Actimg/mama_obj1.png'),
+            source: require('../../../../assets/ActImg/mama_obj1.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/mama_obj2.png'),
+            source: require('../../../../assets/ActImg/mama_obj2.png'),
             fragment: false,
         },
         {
-            source: require('../../../../assets/Actimg/mama_obj3.png'),
+            source: require('../../../../assets/ActImg/mama_obj3.png'),
             fragment: false,
         },
     ],
@@ -264,29 +264,29 @@ const Act5A = ({ navigation }) => {
 
     const obtenerCategoria = selectedImage => {
         switch (selectedImage) {
-            case require('../../../../assets/Actimg/CajaSala.png'):
+            case require('../../../../assets/ActImg/CajaSala.png'):
                 return 'Sala'
-            case require('../../../../assets/Actimg/CajaEmilio.png'):
+            case require('../../../../assets/ActImg/CajaEmilio.png'):
                 return 'Emilio'
-            case require('../../../../assets/Actimg/CajaPapa.png'):
+            case require('../../../../assets/ActImg/CajaPapa.png'):
                 return 'Papa'
-            case require('../../../../assets/Actimg/CajaBaño.png'):
+            case require('../../../../assets/ActImg/CajaBaño.png'):
                 return 'Bano'
-            case require('../../../../assets/Actimg/CajaJuguetes.png'):
+            case require('../../../../assets/ActImg/CajaJuguetes.png'):
                 return 'Juguetes'
-            case require('../../../../assets/Actimg/CajaSotano.png'):
+            case require('../../../../assets/ActImg/CajaSotano.png'):
                 return 'Sotano'
-            case require('../../../../assets/Actimg/CajaAtico.png'):
+            case require('../../../../assets/ActImg/CajaAtico.png'):
                 return 'Atico'
-            case require('../../../../assets/Actimg/CajaCocina.png'):
+            case require('../../../../assets/ActImg/CajaCocina.png'):
                 return 'Cocina'
-            case require('../../../../assets/Actimg/CajaComedor.png'):
+            case require('../../../../assets/ActImg/CajaComedor.png'):
                 return 'Comedor'
-            case require('../../../../assets/Actimg/CajaEscritorio.png'):
+            case require('../../../../assets/ActImg/CajaEscritorio.png'):
                 return 'Escritorio'
-            case require('../../../../assets/Actimg/CajaHabPapas.png'):
+            case require('../../../../assets/ActImg/CajaHabPapas.png'):
                 return 'Habpapas'
-            case require('../../../../assets/Actimg/CajaMama.png'):
+            case require('../../../../assets/ActImg/CajaMama.png'):
                 return 'Mama'
             // Agregar más casos según las categorías...
             default:
@@ -327,17 +327,17 @@ const Act5A = ({ navigation }) => {
 
     const obtenerFragmento = imageSource => {
         switch (imageSource) {
-            case require('../../../../assets/Actimg/fragmentoCabeza.png'):
+            case require('../../../../assets/ActImg/fragmentoCabeza.png'):
                 return 'head'
-            case require('../../../../assets/Actimg/fragmentoBrazoIzquierdo.png'):
+            case require('../../../../assets/ActImg/fragmentoBrazoIzquierdo.png'):
                 return 'left-arm'
-            case require('../../../../assets/Actimg/fragmentoBrazoDerecho.png'):
+            case require('../../../../assets/ActImg/fragmentoBrazoDerecho.png'):
                 return 'right-arm'
-            case require('../../../../assets/Actimg/fragmentoCuerpo.png'):
+            case require('../../../../assets/ActImg/fragmentoCuerpo.png'):
                 return 'body'
-            case require('../../../../assets/Actimg/fragmentoPiernaIzquierda.png'):
+            case require('../../../../assets/ActImg/fragmentoPiernaIzquierda.png'):
                 return 'left-leg'
-            case require('../../../../assets/Actimg/fragmentoPiernaDerecha.png'):
+            case require('../../../../assets/ActImg/fragmentoPiernaDerecha.png'):
                 return 'right-leg'
             default:
                 return null

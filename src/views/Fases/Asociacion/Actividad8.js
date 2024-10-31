@@ -65,35 +65,35 @@ const Act8 = ({ navigation }) => {
                 <View style={styles.contenedorActividad}>
                     <View style={{ flex: 1 }}>
                         <Image
-                            source={require('../../../../assets/Actimg/pincel.png')}
+                            source={require('../../../../assets/ActImg/pincel.png')}
                             style={styles.imagActivi2}
                         ></Image>
                         <Image
-                            source={require('../../../../assets/Actimg/medicoHerramienta1.png')}
+                            source={require('../../../../assets/ActImg/medicoHerramienta1.png')}
                             style={styles.imagActivi2}
                         ></Image>
                         <Image
-                            source={require('../../../../assets/Actimg/medicoHerramienta2.png')}
+                            source={require('../../../../assets/ActImg/medicoHerramienta2.png')}
                             style={styles.imagActivi2}
                         ></Image>
                     </View>
                     <View style={{ flex: 1 }}>
                         <Image
-                            source={require('../../../../assets/Actimg/medico.png')}
+                            source={require('../../../../assets/ActImg/medico.png')}
                             style={styles.imagActivi}
                         ></Image>
                     </View>
                     <View style={{ flex: 1 }}>
                         <Image
-                            source={require('../../../../assets/Actimg/medicoHerramienta3.png')}
+                            source={require('../../../../assets/ActImg/medicoHerramienta3.png')}
                             style={styles.imagActivi2}
                         />
                         <Image
-                            source={require('../../../../assets/Actimg/hoja.png')}
+                            source={require('../../../../assets/ActImg/hoja.png')}
                             style={styles.imagActivi2}
                         />
                         <Image
-                            source={require('../../../../assets/Actimg/medicoHerramienta4.png')}
+                            source={require('../../../../assets/ActImg/medicoHerramienta4.png')}
                             style={styles.imagActivi2}
                         />
                     </View>

@@ -22,7 +22,7 @@ const Fases = ({ navigation }) => {
     useEffect(() => {
         const lockOrientation = async () => {
             await ScreenOrientation.lockAsync(
-                ScreenOrientation.OrientationLock.PORTRAIT
+                ScreenOrientation.OrientationLock.PORTRAIT,
             )
         }
 
@@ -63,7 +63,7 @@ const Fases = ({ navigation }) => {
                 <View style={styles.headerContent}>
                     <Image
                         style={styles.avatar}
-                        source={require('../../../assets/Actimg/cocodrilo.png')}
+                        source={require('../../../assets/ActImg/cocodrilo.png')}
                     />
 
                     <Text style={styles.name}>FASES</Text>

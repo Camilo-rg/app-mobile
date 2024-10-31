@@ -39,13 +39,13 @@ const DragAndDropImage = ({ imageUrl }) => {
                         dy: position.y,
                     },
                 ],
-                { useNativeDriver: false }
+                { useNativeDriver: false },
             ),
             onPanResponderRelease: () => {
                 position.flattenOffset()
                 setDragging(false)
             },
-        })
+        }),
     ).current
 
     return (
@@ -86,14 +86,14 @@ const Act1A = ({ navigation }) => {
     }
 
     const imageUrls = [
-        require('../../../../assets/Actimg/Act2-Cereza.png'), //0
-        require('../../../../assets/Actimg/Act2-Flamenco.png'), //1
-        require('../../../../assets/Actimg/Act2-Fresa.png'), //2
-        require('../../../../assets/Actimg/Act2-Guacamaya.png'), //3
-        require('../../../../assets/Actimg/Act2-Mora.png'), //4
-        require('../../../../assets/Actimg/Act2-Uva.png'),
-        require('../../../../assets/Actimg/Act2-Pelicano.png'), //5
-        require('../../../../assets/Actimg/Act2-Tucan.png'),
+        require('../../../../assets/ActImg/Act2-Cereza.png'), //0
+        require('../../../../assets/ActImg/Act2-Flamenco.png'), //1
+        require('../../../../assets/ActImg/Act2-Fresa.png'), //2
+        require('../../../../assets/ActImg/Act2-Guacamaya.png'), //3
+        require('../../../../assets/ActImg/Act2-Mora.png'), //4
+        require('../../../../assets/ActImg/Act2-Uva.png'),
+        require('../../../../assets/ActImg/Act2-Pelicano.png'), //5
+        require('../../../../assets/ActImg/Act2-Tucan.png'),
         // ... Add more img
     ]
 
@@ -157,13 +157,13 @@ const Act1A = ({ navigation }) => {
                         <View style={styles.containerChocoViews}>
                             <View style={styles.containerChoco}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act2-Pollito.png')}
+                                    source={require('../../../../assets/ActImg/Act2-Pollito.png')}
                                     style={styles.image}
                                 ></Image>
                             </View>
                             <View style={styles.containerChoco}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act2-Sandia.png')}
+                                    source={require('../../../../assets/ActImg/Act2-Sandia.png')}
                                     style={styles.image}
                                 ></Image>
                             </View>

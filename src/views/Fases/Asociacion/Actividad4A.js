@@ -40,13 +40,13 @@ const DragAndDropImage = ({ imageUrl }) => {
                         dy: position.y,
                     },
                 ],
-                { useNativeDriver: false }
+                { useNativeDriver: false },
             ),
             onPanResponderRelease: () => {
                 position.flattenOffset()
                 setDragging(false)
             },
-        })
+        }),
     ).current
 
     return (
@@ -102,11 +102,11 @@ const Act4A = ({ navigation }) => {
         iterationCount: 'infinite',
     }
     const imageUrls = [
-        require('../../../../assets/Actimg/Act9-gris.png'), //0
-        require('../../../../assets/Actimg/Act9-morado.png'), //1
-        require('../../../../assets/Actimg/Act9-naranja.png'), //2
-        require('../../../../assets/Actimg/Act9-rosa.png'), //3
-        require('../../../../assets/Actimg/Act9-verde.png'), //4
+        require('../../../../assets/ActImg/Act9-gris.png'), //0
+        require('../../../../assets/ActImg/Act9-morado.png'), //1
+        require('../../../../assets/ActImg/Act9-naranja.png'), //2
+        require('../../../../assets/ActImg/Act9-rosa.png'), //3
+        require('../../../../assets/ActImg/Act9-verde.png'), //4
         // ... Add more img
     ]
 
@@ -141,31 +141,31 @@ const Act4A = ({ navigation }) => {
                     <View style={{ flex: 1 }}>
                         <View style={styles.viewImgs}>
                             <Image
-                                source={require('../../../../assets/Actimg/rojoamarillo.png')}
+                                source={require('../../../../assets/ActImg/rojoamarillo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View style={styles.viewImgs}>
                             <Image
-                                source={require('../../../../assets/Actimg/blancorojo.png')}
+                                source={require('../../../../assets/ActImg/blancorojo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View style={styles.viewImgs}>
                             <Image
-                                source={require('../../../../assets/Actimg/negroblanco.png')}
+                                source={require('../../../../assets/ActImg/negroblanco.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View style={styles.viewImgs}>
                             <Image
-                                source={require('../../../../assets/Actimg/azulrojo.png')}
+                                source={require('../../../../assets/ActImg/azulrojo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View style={styles.viewImgs}>
                             <Image
-                                source={require('../../../../assets/Actimg/azulamarillo.png')}
+                                source={require('../../../../assets/ActImg/azulamarillo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>

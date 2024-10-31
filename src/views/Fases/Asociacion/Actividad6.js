@@ -81,32 +81,32 @@ const Act6 = ({ navigation }) => {
                     <View style={styles.viewJuego}>
                         <View style={styles.viewImg1}>
                             <Image
-                                source={require('../../../../assets/Actimg/Act6-conejo.png')}
+                                source={require('../../../../assets/ActImg/Act6-conejo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View style={styles.viewImg2}>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-pollospar.png')}
+                                    source={require('../../../../assets/ActImg/Act6-pollospar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-pezpar.png')}
+                                    source={require('../../../../assets/ActImg/Act6-pezpar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-conejospar.png')}
+                                    source={require('../../../../assets/ActImg/Act6-conejospar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-caballospar.png')}
+                                    source={require('../../../../assets/ActImg/Act6-caballospar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>

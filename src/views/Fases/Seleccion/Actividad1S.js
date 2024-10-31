@@ -16,27 +16,27 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 
 const imageUrls = [
-    require('../../../../assets/Actimg/Act2-Cereza.png'), //0
-    require('../../../../assets/Actimg/Act2-Flamenco.png'), //1
-    require('../../../../assets/Actimg/Act2-Fresa.png'), //2
-    require('../../../../assets/Actimg/libro.png'), //3
-    require('../../../../assets/Actimg/Act7-tomate.png'), //4
-    require('../../../../assets/Actimg/cocodrilo.png'), //5
-    require('../../../../assets/Actimg/lapiz.png'),
-    require('../../../../assets/Actimg/arandano.png'),
-    require('../../../../assets/Actimg/Act2-Pollito.png'),
-    require('../../../../assets/Actimg/Act2-Sandia.png'),
-    require('../../../../assets/Actimg/vaca.png'),
-    require('../../../../assets/Actimg/cactus.png'),
-    require('../../../../assets/Actimg/Act1-Naranja.png'),
-    require('../../../../assets/Actimg/Act4-pajaroAmarillo.png'),
-    require('../../../../assets/Actimg/hoja.png'),
-    require('../../../../assets/Actimg/delfin.png'),
-    require('../../../../assets/Actimg/rosa.png'),
-    require('../../../../assets/Actimg/sol.png'),
-    require('../../../../assets/Actimg/Act6-pez1.png'),
-    require('../../../../assets/Actimg/Act6-gallo.png'),
-    require('../../../../assets/Actimg/Act6-conejo.png'),
+    require('../../../../assets/ActImg/Act2-Cereza.png'), //0
+    require('../../../../assets/ActImg/Act2-Flamenco.png'), //1
+    require('../../../../assets/ActImg/Act2-Fresa.png'), //2
+    require('../../../../assets/ActImg/libro.png'), //3
+    require('../../../../assets/ActImg/Act7-tomate.png'), //4
+    require('../../../../assets/ActImg/cocodrilo.png'), //5
+    require('../../../../assets/ActImg/lapiz.png'),
+    require('../../../../assets/ActImg/arandano.png'),
+    require('../../../../assets/ActImg/Act2-Pollito.png'),
+    require('../../../../assets/ActImg/Act2-Sandia.png'),
+    require('../../../../assets/ActImg/vaca.png'),
+    require('../../../../assets/ActImg/cactus.png'),
+    require('../../../../assets/ActImg/Act1-Naranja.png'),
+    require('../../../../assets/ActImg/Act4-pajaroAmarillo.png'),
+    require('../../../../assets/ActImg/hoja.png'),
+    require('../../../../assets/ActImg/delfin.png'),
+    require('../../../../assets/ActImg/rosa.png'),
+    require('../../../../assets/ActImg/sol.png'),
+    require('../../../../assets/ActImg/Act6-pez1.png'),
+    require('../../../../assets/ActImg/Act6-gallo.png'),
+    require('../../../../assets/ActImg/Act6-conejo.png'),
     // ... Add more img
 ]
 

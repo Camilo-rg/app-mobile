@@ -6,7 +6,7 @@ import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
 import store from './src/store/Store'
 
-import { options } from './routes'
+import { options } from './src/routes'
 import { SelectLanguage } from './src/component/SelectLanguage/SelectLanguage'
 import i18n from './src/i18n/config'
 
