@@ -6,8 +6,8 @@ import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
 import store from './src/store/Store'
 
-import { options } from './src/routes'
-import { SelectLanguage } from './src/component/SelectLanguage/SelectLanguage'
+import { routes } from './src/routes'
+import { SelectLanguage } from './src/components/SelectLanguage'
 import i18n from './src/i18n/config'
 
 export default function App() {
@@ -17,9 +17,9 @@ export default function App() {
         <Provider store={store}>
             <I18nextProvider i18n={i18n}>
                 <NavigationContainer>
-                    <SelectLanguage />
+                    {/*  <SelectLanguage /> */}
                     <Stack.Navigator>
-                        {options.map(({ component, name, title }, id) => (
+                        {routes.map(({ component, name, title }, id) => (
                             <Stack.Screen
                                 key={id}
                                 name={name}

@@ -1,1 +1,1 @@
-export { options } from './routes'
+export { routes, default } from './routes'

@@ -16,27 +16,27 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 
 const imageUrls = [
-    require('../../../../assets/ActImg/Act2-Cereza.png'), //0
-    require('../../../../assets/ActImg/Act2-Flamenco.png'), //1
-    require('../../../../assets/ActImg/Act2-Fresa.png'), //2
-    require('../../../../assets/ActImg/libro.png'), //3
-    require('../../../../assets/ActImg/Act7-tomate.png'), //4
-    require('../../../../assets/ActImg/cocodrilo.png'), //5
-    require('../../../../assets/ActImg/lapiz.png'),
-    require('../../../../assets/ActImg/arandano.png'),
-    require('../../../../assets/ActImg/Act2-Pollito.png'),
-    require('../../../../assets/ActImg/Act2-Sandia.png'),
-    require('../../../../assets/ActImg/vaca.png'),
-    require('../../../../assets/ActImg/cactus.png'),
-    require('../../../../assets/ActImg/Act1-Naranja.png'),
-    require('../../../../assets/ActImg/Act4-pajaroAmarillo.png'),
-    require('../../../../assets/ActImg/hoja.png'),
-    require('../../../../assets/ActImg/delfin.png'),
-    require('../../../../assets/ActImg/rosa.png'),
-    require('../../../../assets/ActImg/sol.png'),
-    require('../../../../assets/ActImg/Act6-pez1.png'),
-    require('../../../../assets/ActImg/Act6-gallo.png'),
-    require('../../../../assets/ActImg/Act6-conejo.png'),
+    require('../../../assets/ActImg/Act2-Cereza.png'), //0
+    require('../../../assets/ActImg/Act2-Flamenco.png'), //1
+    require('../../../assets/ActImg/Act2-Fresa.png'), //2
+    require('../../../assets/ActImg/libro.png'), //3
+    require('../../../assets/ActImg/Act7-tomate.png'), //4
+    require('../../../assets/ActImg/cocodrilo.png'), //5
+    require('../../../assets/ActImg/lapiz.png'),
+    require('../../../assets/ActImg/arandano.png'),
+    require('../../../assets/ActImg/Act2-Pollito.png'),
+    require('../../../assets/ActImg/Act2-Sandia.png'),
+    require('../../../assets/ActImg/vaca.png'),
+    require('../../../assets/ActImg/cactus.png'),
+    require('../../../assets/ActImg/Act1-Naranja.png'),
+    require('../../../assets/ActImg/Act4-pajaroAmarillo.png'),
+    require('../../../assets/ActImg/hoja.png'),
+    require('../../../assets/ActImg/delfin.png'),
+    require('../../../assets/ActImg/rosa.png'),
+    require('../../../assets/ActImg/sol.png'),
+    require('../../../assets/ActImg/Act6-pez1.png'),
+    require('../../../assets/ActImg/Act6-gallo.png'),
+    require('../../../assets/ActImg/Act6-conejo.png'),
     // ... Add more img
 ]
 
@@ -62,8 +62,8 @@ const Act1S = ({ navigation }) => {
     const [shuffledImages, setShuffledImages] = useState([])
 
     const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
     })
 
     if (!fontsLoaded) {
@@ -93,7 +93,7 @@ const Act1S = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper2.png')}
+            source={require('../../../assets/Actfondos/wallpaper2.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -107,7 +107,7 @@ const Act1S = ({ navigation }) => {
                         </View>
                         <View style={{ flex: 0.2 }}>
                             <ImageBackground
-                                source={require('../../../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></ImageBackground>
                         </View>
@@ -144,7 +144,7 @@ const Act1S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -159,7 +159,7 @@ const Act1S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -174,7 +174,7 @@ const Act1S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

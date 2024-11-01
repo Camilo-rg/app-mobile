@@ -13,7 +13,7 @@ const Login = ({ navigation }) => {
         <View style={styles.container}>
             <View>
                 <Image
-                    source={require('../../../assets/logo-login.png')}
+                    source={require('../../assets/logo-login.png')}
                     style={styles.profile}
                 />
             </View>

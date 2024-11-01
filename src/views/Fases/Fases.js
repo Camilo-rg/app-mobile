@@ -45,8 +45,8 @@ const Fases = ({ navigation }) => {
     }, [isFocused])
 
     const [fontsLoaded] = useFonts({
-        Akaju: require('../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
+        Akaju: require('../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../assets/fonts/SuperOcean.ttf'),
     })
 
     if (!fontsLoaded) {
@@ -55,7 +55,7 @@ const Fases = ({ navigation }) => {
 
     return (
         <ImageBackground
-            source={require('../../../assets/Actfondos/fases2.png')}
+            source={require('../../assets/Actfondos/fases2.png')}
             style={styles.container}
         >
             <StatusBar hidden={true} />
@@ -63,7 +63,7 @@ const Fases = ({ navigation }) => {
                 <View style={styles.headerContent}>
                     <Image
                         style={styles.avatar}
-                        source={require('../../../assets/ActImg/cocodrilo.png')}
+                        source={require('../../assets/ActImg/cocodrilo.png')}
                     />
 
                     <Text style={styles.name}>FASES</Text>
@@ -78,7 +78,7 @@ const Fases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/asociacion.png')}
+                                source={require('../../assets/fases/asociacion.png')}
                             />
                             <Text style={styles.info}>Asociación</Text>
                         </View>
@@ -89,7 +89,7 @@ const Fases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/seleccion.png')}
+                                source={require('../../assets/fases/seleccion.png')}
                             />
                             <Text style={styles.info}>Selección</Text>
                         </View>
@@ -99,7 +99,7 @@ const Fases = ({ navigation }) => {
                     <View style={styles.menuBox}>
                         <Image
                             style={styles.icon}
-                            source={require('../../../assets/fases/clasificacion.png')}
+                            source={require('../../assets/fases/clasificacion.png')}
                         />
                         <Text style={styles.info}>Clasificación</Text>
                     </View>
@@ -108,14 +108,14 @@ const Fases = ({ navigation }) => {
                     <View style={styles.menuBox}>
                         <Image
                             style={styles.icon}
-                            source={require('../../../assets/fases/denominacion.png')}
+                            source={require('../../assets/fases/denominacion.png')}
                         />
                         <Text style={styles.info}>Denominacion</Text>
                     </View>
                     <View style={styles.menuBox}>
                         <Image
                             style={styles.icon}
-                            source={require('../../../assets/fases/generalizacion.png')}
+                            source={require('../../assets/fases/generalizacion.png')}
                         />
                         <Text style={styles.info}>Generalización</Text>
                     </View>

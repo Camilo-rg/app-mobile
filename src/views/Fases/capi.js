@@ -21,7 +21,7 @@ const CapibaraScreen = ({ navigation }) => {
             <Animatable.Image
                 animation='bounceInLeft'
                 duration={2000}
-                source={require('../../../assets/capibara.png')}
+                source={require('../../assets/capibara.png')}
                 style={styles.avatar}
             />
         </TouchableOpacity>
