@@ -365,9 +365,9 @@ const Act5A = ({ navigation }) => {
         iterationCount: 'infinite',
     }
 
-    const addFragment = fragment => {
+    /*  const addFragment = fragment => {
         setFoundFragments([...foundFragments, fragment])
-    }
+    } */
 
     //region PANTALLA
     return (

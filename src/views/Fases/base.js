@@ -15,7 +15,7 @@ import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 
-const Act3 = ({ navigation }) => {
+const ActN = ({ navigation }) => {
     // Siguiente pantalla después de un delay
     /*useEffect(() => {
       const timer = setTimeout(() => {
@@ -212,4 +212,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default Act3
+export default ActN

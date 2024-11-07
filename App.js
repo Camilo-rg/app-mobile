@@ -5,7 +5,6 @@ import { createStackNavigator } from '@react-navigation/stack'
 import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
 import store from './src/store/Store'
-
 import { options } from './routes'
 
 export default function App() {

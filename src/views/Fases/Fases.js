@@ -96,22 +96,30 @@ const Fases = ({ navigation }) => {
                     </TouchableOpacity>
                 </View>
                 <View style={styles.viewPosi}>
-                    <View style={styles.menuBox}>
-                        <Image
-                            style={styles.icon}
-                            source={require('../../../assets/fases/clasificacion.png')}
-                        />
-                        <Text style={styles.info}>Clasificación</Text>
-                    </View>
+                    <TouchableOpacity
+                        onPress={() => navigation.navigate('Actividad3C')}
+                    >
+                        <View style={styles.menuBox}>
+                            <Image
+                                style={styles.icon}
+                                source={require('../../../assets/fases/clasificacion.png')}
+                            />
+                            <Text style={styles.info}>Clasificación</Text>
+                        </View>
+                    </TouchableOpacity>
                 </View>
                 <View style={styles.viewPosi}>
-                    <View style={styles.menuBox}>
-                        <Image
-                            style={styles.icon}
-                            source={require('../../../assets/fases/denominacion.png')}
-                        />
-                        <Text style={styles.info}>Denominacion</Text>
-                    </View>
+                    <TouchableOpacity
+                        onPress={() => navigation.navigate('Actividad1D')}
+                    >
+                        <View style={styles.menuBox}>
+                            <Image
+                                style={styles.icon}
+                                source={require('../../../assets/fases/denominacion.png')}
+                            />
+                            <Text style={styles.info}>Denominacion</Text>
+                        </View>
+                    </TouchableOpacity>
                     <View style={styles.menuBox}>
                         <Image
                             style={styles.icon}
