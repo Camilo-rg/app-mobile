@@ -25,7 +25,7 @@ const allAnimals = [
         name: 'Cerdo',
         sound: require('../../../../assets/sounds/cerdo.mp3'),
         characteristics: ['Es rosado', 'Come mucho'],
-        image: require('../../../../assets/Actimg/cerdo.png'),
+        image: require('../../../../assets/Actimg/cerdo.jpg'),
     },
     {
         name: 'Vaca',
