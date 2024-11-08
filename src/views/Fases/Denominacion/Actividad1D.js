@@ -388,6 +388,15 @@ const Act1D = ({ navigation }) => {
 
             <View style={styles.overlay}>
                 <View style={styles.childOverlay}>
+                    <TouchableOpacity
+                        onPress={() => {
+                            navigation.navigate('Actividad5D')
+                        }}
+                    >
+                        <View>
+                            <Text>PRECIONA</Text>
+                        </View>
+                    </TouchableOpacity>
                     <Image
                         source={
                             animalCorrect <= 4 || level <= 2
@@ -479,7 +488,7 @@ const Act1D = ({ navigation }) => {
                             style={styles.closeButton}
                             onPress={() => {
                                 setModalState(false)
-                                navigation.navigate('Fases')
+                                navigation.navigate('Actividad5D')
                             }}
                         >
                             <Text style={styles.closeButtonText}>Aceptar</Text>

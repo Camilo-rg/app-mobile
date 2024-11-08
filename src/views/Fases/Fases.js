@@ -20,19 +20,23 @@ const Fases = ({ navigation }) => {
     const isFocused = useIsFocused()
 
     useEffect(() => {
-        const lockOrientation = async () => {
+        /* const lockOrientation = async () => {
             await ScreenOrientation.lockAsync(
                 ScreenOrientation.OrientationLock.PORTRAIT
             )
-        }
+        } */
+        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
 
-        if (isFocused) {
+        /* if (isFocused) {
             lockOrientation()
-        }
+        } */
 
         navigation.setOptions({
             headerShown: false,
         })
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
 
         // Opcional: Limpiar la orientación cuando el componente se desmonte
         /* return () => {
@@ -42,7 +46,7 @@ const Fases = ({ navigation }) => {
 
             unlockOrientation()
         } */
-    }, [isFocused])
+    }, [])
 
     const [fontsLoaded] = useFonts({
         Akaju: require('../../../assets/fonts/Akaju.otf'),
@@ -73,7 +77,7 @@ const Fases = ({ navigation }) => {
             <View style={styles.body}>
                 <View style={styles.viewPosi}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1A')}
+                    /* onPress={() => navigation.navigate('Actividad1A')} */
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -120,13 +124,15 @@ const Fases = ({ navigation }) => {
                             <Text style={styles.info}>Denominacion</Text>
                         </View>
                     </TouchableOpacity>
-                    <View style={styles.menuBox}>
-                        <Image
-                            style={styles.icon}
-                            source={require('../../../assets/fases/generalizacion.png')}
-                        />
-                        <Text style={styles.info}>Generalización</Text>
-                    </View>
+                    <TouchableOpacity>
+                        <View style={styles.menuBox}>
+                            <Image
+                                style={styles.icon}
+                                source={require('../../../assets/fases/generalizacion.png')}
+                            />
+                            <Text style={styles.info}>Generalización</Text>
+                        </View>
+                    </TouchableOpacity>
                 </View>
             </View>
         </ImageBackground>

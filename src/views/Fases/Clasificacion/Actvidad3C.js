@@ -33,7 +33,7 @@ const frutasInitialList = [
 
 // region COMPONENTE
 const Act3C = ({ navigation }) => {
-    const [nivel, setNivel] = useState(3)
+    const [nivel, setNivel] = useState(1)
     const frutasPorBolsa = useRef(3)
     const [puntaje, setPuntaje] = useState(0)
     const [errores, setErrores] = useState(0)
@@ -126,12 +126,20 @@ const Act3C = ({ navigation }) => {
     const obtenerFrutas = (frutas, cantidad, minX, maxX, minY, maxY) => {
         let idCounter = 0
         return frutas.flatMap(fruta =>
-            Array.from({ length: cantidad }, () => ({
-                ...fruta,
+            Array.from({ length: cantidad }, () => {
+                const x = Math.floor(Math.random() * (maxX - minX + 1)) + minX || 0
+                const y = Math.floor(Math.random() * (maxY - minY + 1)) + minY || 0
+                return {
+                    ...fruta,
+                    id: idCounter++,
+                    x: x,
+                    y: y,
+                }
+                /* ...fruta,
                 id: idCounter++,
                 x: Math.floor(Math.random() * (maxX - minX + 1)) + minX,
-                y: Math.floor(Math.random() * (maxY - minY + 1)) + minY,
-            }))
+                y: Math.floor(Math.random() * (maxY - minY + 1)) + minY, */
+            })
         )
     }
 
@@ -251,8 +259,8 @@ const Act3C = ({ navigation }) => {
                                         item={fruta}
                                         style={[
                                             styles.frutasDragZone,
-                                            { top: `${fruta.y}%` },
-                                            { left: `${fruta.x}%` },
+                                            { top: `${fruta.y || 0}%` },
+                                            { left: `${fruta.x || 0}%` },
                                         ]}
                                         onDrop={handleDrop}
                                     >

@@ -1,4 +1,4 @@
-export const setDropZoneValues = (event, type) => {
+export const setDropZoneValues = (event, type, setDropZones) => {
     const layout = event.nativeEvent.layout
     console.log(`Drop Zone for ${type}`, layout) // Verificar coordenadas del cuadro de destino
     setDropZones(prev => ({

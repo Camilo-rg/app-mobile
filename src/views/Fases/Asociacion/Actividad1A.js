@@ -34,7 +34,8 @@ const DragAndDropImage = ({ img, dropZone, type, onCorrectDrop }) => {
             draggedY >= zoneY &&
             draggedY <= zoneY + zoneHeight
 
-        if (isInCorrectZone && type === img.type) {
+        console.log('Moviendo: ', type, isInCorrectZone)
+        if (isInCorrectZone && type === 'ave') {
             console.log(`Imagen correctamente soltada en la zona de ${type}`)
             setIsDroppedCorrectly(true)
             onCorrectDrop(type)
@@ -230,7 +231,11 @@ const Act1A = ({ navigation }) => {
                                     }
                                     style={styles.dropZoneContainer}
                                     onLayout={nativeEvent => {
-                                        setDropZoneValues(nativeEvent, img.type)
+                                        setDropZoneValues(
+                                            nativeEvent,
+                                            img.type,
+                                            setDropZones
+                                        )
                                     }}
                                 >
                                     <View style={styles.dropZone}>
