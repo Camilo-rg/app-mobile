@@ -16,7 +16,7 @@ const RegistroJugador = ({ navigation }) => {
         console.log(`Jugador registrado: ${vives}`)
         console.log(`Sabe leer?: ${isLeerChecked}`)
         console.log(`Sabe Escribir?: ${isEscriChecked}`)
-        navigation.navigate('capi')
+        navigation.navigate('Fases')
     }
 
     return (

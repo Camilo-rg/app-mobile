@@ -390,7 +390,7 @@ const Act1D = ({ navigation }) => {
                 <View style={styles.childOverlay}>
                     <TouchableOpacity
                         onPress={() => {
-                            navigation.navigate('Actividad5D')
+                            navigation.navigate('Actividad2D')
                         }}
                     >
                         <View>
@@ -488,7 +488,7 @@ const Act1D = ({ navigation }) => {
                             style={styles.closeButton}
                             onPress={() => {
                                 setModalState(false)
-                                navigation.navigate('Actividad5D')
+                                navigation.navigate('Actividad2D')
                             }}
                         >
                             <Text style={styles.closeButtonText}>Aceptar</Text>

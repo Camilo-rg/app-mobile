@@ -2,99 +2,80 @@ import React, { useRef, useState, useEffect } from 'react'
 import {
     View,
     StyleSheet,
-    PanResponder,
-    Animated,
     Image,
     Text,
     ImageBackground,
     TouchableOpacity,
-    findNodeHandle,
+    Animated,
+    PanResponder,
 } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useFonts } from 'expo-font'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-import { setDropZoneValues } from '../../../utils/functions/setDropZonesValues'
+import { PanGestureHandler } from 'react-native-gesture-handler'
 
-const DragAndDropImage = ({ img, dropZone, type, onCorrectDrop }) => {
+const DragAndDropImage = ({ img, onDrop }) => {
     const position = useRef(new Animated.ValueXY()).current
-    const [isDroppedCorrectly, setIsDroppedCorrectly] = useState(false)
+    const [dragging, setDragging] = useState(false)
 
-    const handleDrop = () => {
-        if (!dropZone) return
-
-        const { x: zoneX, y: zoneY, width: zoneWidth, height: zoneHeight } = dropZone
-        const draggedX = position.x._value
-        const draggedY = position.y._value
-
-        // Verificar si cae en el área de la zona de destino y si es el tipo correcto
-        const isInCorrectZone =
-            draggedX >= zoneX &&
-            draggedX <= zoneX + zoneWidth &&
-            draggedY >= zoneY &&
-            draggedY <= zoneY + zoneHeight
-
-        console.log('Moviendo: ', type, isInCorrectZone)
-        if (isInCorrectZone && type === 'ave') {
-            console.log(`Imagen correctamente soltada en la zona de ${type}`)
-            setIsDroppedCorrectly(true)
-            onCorrectDrop(type)
-            // Acción cuando es correcto (se queda en el cuadro)
-            position.setOffset({
-                x: dropZone.x - draggedX,
-                y: dropZone.y - draggedY,
-            })
-            position.setValue({ x: 0, y: 0 })
-        } else {
-            console.log(`Imagen de tipo incorrecto en zona de ${type}`)
-            // Acción cuando es incorrecto (reestablecer la posición)
-            position.setValue({ x: 0, y: 0 })
-        }
-    }
-
-    const panResponder = PanResponder.create({
-        onStartShouldSetPanResponder: () => !isDroppedCorrectly,
-        onPanResponderGrant: () => {
-            if (!isDroppedCorrectly) {
+    const panResponder = useRef(
+        PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onMoveShouldSetPanResponder: () => true,
+            onPanResponderGrant: () => {
                 position.setOffset({
                     x: position.x._value,
                     y: position.y._value,
                 })
                 position.setValue({ x: 0, y: 0 })
-            }
-        },
-        onPanResponderMove: Animated.event(
-            [null, { dx: position.x, dy: position.y }],
-            { useNativeDriver: false }
-        ),
-        onPanResponderRelease: () => {
-            position.flattenOffset()
-            handleDrop()
-        },
-    })
+                setDragging(true)
+            },
+            onPanResponderMove: Animated.event(
+                [
+                    null,
+                    {
+                        dx: position.x,
+                        dy: position.y,
+                    },
+                ],
+                { useNativeDriver: false }
+            ),
+            onPanResponderRelease: (evt, gestureState) => {
+                position.flattenOffset()
+                setDragging(false)
+
+                // Llama a la función de soltar y pasa la posición final
+                onDrop(img, {
+                    x: gestureState.moveX,
+                    y: gestureState.moveY,
+                })
+            },
+        })
+    ).current
 
     return (
         <Animated.View
-            key={img.id}
             style={[
                 styles.imageContainer,
                 {
                     transform: position.getTranslateTransform(),
-                    // opacity: isDroppedCorrectly ? 1 : 0.6,
+                    opacity: dragging ? 0.5 : 3,
                 },
             ]}
-            {...panResponder.panHandlers}
         >
-            <Image source={img} style={styles.image} />
+            <Image
+                style={styles.image}
+                source={img.src}
+                {...panResponder.panHandlers}
+            />
         </Animated.View>
     )
 }
 
 const Act1A = ({ navigation }) => {
-    const [level, setLevel] = useState(1)
-    const [dropZones, setDropZones] = useState({})
-    const [correctDrops, setCorrectDrops] = useState({})
-    const dropZoneRefs = useRef({})
+    const [dropZones, setDropZones] = useState([])
+    const [droppedItems, setDroppedItems] = useState({})
 
     useEffect(() => {
         navigation.setOptions({
@@ -129,7 +110,7 @@ const Act1A = ({ navigation }) => {
         },
     ]
 
-    const targetImages = [
+    const dragImages = [
         {
             id: 3,
             src: require('../../../../assets/Actimg/Act2-Guacamaya.png'),
@@ -142,29 +123,28 @@ const Act1A = ({ navigation }) => {
         },
     ]
 
-    const handleCorrectDrop = type => {
-        setCorrectDrops(prev => ({
-            ...prev,
-            [type]: true,
-        }))
+    const handleDrop = (draggedItem, dropPosition) => {
+        console.log('inciio handleDrop')
+        dropZones.forEach(zone => {
+            const { x, y, width, height, id, type } = zone
+
+            // Verifica si la posición del drop está dentro de la zona
+            if (
+                dropPosition.x >= x &&
+                dropPosition.x <= x + width &&
+                dropPosition.y >= y &&
+                dropPosition.y <= y + height
+            ) {
+                // Verifica si los tipos coinciden
+                if (draggedItem.type === type) {
+                    setDroppedItems(prev => ({
+                        ...prev,
+                        [id]: draggedItem,
+                    }))
+                }
+            }
+        })
     }
-
-    // Verificar si dropZones tiene datos después de renderizar
-    useEffect(() => {
-        console.log('Estado de dropZones:', dropZones)
-    }, [dropZones])
-
-    const imageUrls = [
-        require('../../../../assets/Actimg/Act2-Cereza.png'), //0
-        require('../../../../assets/Actimg/Act2-Flamenco.png'), //1
-        require('../../../../assets/Actimg/Act2-Fresa.png'), //2
-        require('../../../../assets/Actimg/Act2-Guacamaya.png'), //3
-        require('../../../../assets/Actimg/Act2-Mora.png'), //4
-        require('../../../../assets/Actimg/Act2-Uva.png'),
-        require('../../../../assets/Actimg/Act2-Pelicano.png'), //5
-        require('../../../../assets/Actimg/Act2-Tucan.png'),
-        // ... Add more img
-    ]
 
     const animaciones = {
         animation: 'rotate',
@@ -204,13 +184,11 @@ const Act1A = ({ navigation }) => {
                             style={styles.contenedorIzq}
                         >
                             <View style={styles.filaDeImagenes}>
-                                {targetImages.map(img => (
+                                {dragImages.map((img, index) => (
                                     <DragAndDropImage
-                                        key={img.id}
-                                        img={img.src}
-                                        dropZone={dropZones[img.type]}
-                                        type={img.type}
-                                        onCorrectDrop={handleCorrectDrop}
+                                        key={index}
+                                        img={img}
+                                        onDrop={handleDrop}
                                     />
                                 ))}
                             </View>
@@ -218,38 +196,26 @@ const Act1A = ({ navigation }) => {
                     </View>
 
                     <View id='Contenedor derecho ->' style={styles.contenedorDer}>
-                        {sampleImages.map(img => (
-                            <View key={img.id} style={styles.sampleSlot}>
-                                {/* <Text>{`Renderizando cuadro de tipo: ${img.type}`}</Text> */}
-                                {/* Verificar si se renderiza */}
-                                {/* Imagen de muestra */}
+                        {sampleImages.map((img, index) => (
+                            <View
+                                key={img.id}
+                                style={styles.dropZoneContainer}
+                                onLayout={event => {
+                                    const layout = event.nativeEvent.layout
+                                    setDropZones(prev => [
+                                        ...prev.filter(dz => dz.id !== img.id),
+                                        { id: img.id, type: img.type, ...layout },
+                                    ])
+                                }}
+                            >
                                 <Image source={img.src} style={styles.image} />
-                                {/* Envolver dropZone en un contenedor adicional */}
-                                <View
-                                    ref={ref =>
-                                        (dropZoneRefs.current[img.type] = ref)
-                                    }
-                                    style={styles.dropZoneContainer}
-                                    onLayout={nativeEvent => {
-                                        setDropZoneValues(
-                                            nativeEvent,
-                                            img.type,
-                                            setDropZones
-                                        )
-                                    }}
-                                >
-                                    <View style={styles.dropZone}>
-                                        {correctDrops[img.type] && (
-                                            <Image
-                                                source={
-                                                    targetImages.find(
-                                                        t => t.type === img.type
-                                                    ).src
-                                                }
-                                                style={styles.image}
-                                            />
-                                        )}
-                                    </View>
+                                <View style={styles.dropZone}>
+                                    {droppedItems[img.id] && (
+                                        <Image
+                                            source={droppedItems[img.id].src}
+                                            style={styles.image}
+                                        />
+                                    )}
                                 </View>
                             </View>
                         ))}
@@ -346,6 +312,8 @@ const styles = StyleSheet.create({
     contenedorIzq: {
         flex: 1,
         borderWidth: 1,
+        zIndex: 2,
+        position: 'relative',
     },
     contenedorDer: {
         flex: 0.5,
@@ -353,20 +321,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         flexWrap: 'wrap',
         alignContent: 'space-around',
-    },
-    containerChoco: {
-        flex: 0.5,
-        borderWidth: 2,
-        borderColor: '#ffd700',
-        height: 60,
-        alignItems: 'center',
-    },
-    containerChocoViews: {
-        flexDirection: 'row',
-        height: '20%',
-        width: '62%',
-        alignItems: 'center',
-        borderWidth: 1,
+        pointerEvents: 'box-none',
     },
     filaDeImagenes: {
         flexDirection: 'row',
@@ -450,8 +405,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     dropZoneContainer: {
-        backgroundColor: 'transparent',
+        //backgroundColor: 'transparent',
         padding: 10,
+        borderWidth: 1,
+        pointerEvents: 'box-none',
     },
     dropZone: {
         width: 50,
@@ -465,51 +422,3 @@ const styles = StyleSheet.create({
 })
 
 export default Act1A
-
-{
-    /* <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}>
-                                <Image
-                                    source={require('../../../../assets/Actimg/Act2-Pollito.png')}
-                                    style={styles.image}
-                                ></Image>
-                            </View>
-                            <View style={styles.containerChoco}>
-                                <Image
-                                    source={require('../../../../assets/Actimg/Act2-Sandia.png')}
-                                    style={styles.image}
-                                ></Image>
-                            </View>
-                        </View> */
-}
-
-{
-    /* <View style={styles.filaDeImagenes}>
-                                {imageUrls.slice(4, 8).map((imageUrl, index) => (
-                                    <DragAndDropImage
-                                        key={index}
-                                        imageUrl={imageUrl}
-                                    />
-                                ))}
-                            </View> */
-}
-
-{
-    /* <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View>
-
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View>
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View>
-                        <View style={styles.containerChocoViews}>
-                            <View style={styles.containerChoco}></View>
-                            <View style={styles.containerChoco}></View>
-                        </View> */
-}

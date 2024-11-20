@@ -27,7 +27,6 @@ const fresas = require('../../../../assets/Actimg/Act2-Fresa.png')
 const casa = require('../../../../assets/Actimg/lugar1.png')
 const purina = require('../../../../assets/Actimg/purina.png')
 const auto = require('../../../../assets/Actimg/vehiculo3.png')
-//NIVELES
 const dog = require('../../../../assets/Actimg//doghungry.png')
 const girlcold = require('../../../../assets/Actimg//girlcold.png')
 const kid = require('../../../../assets/Actimg//kid.png')
@@ -78,7 +77,7 @@ const Act1S = ({ navigation }) => {
 
     const textData = {
         1: [{ text: 'La niña tiene frio', image: girlcold }],
-        2: [{ text: 'El perrito tiene hambre', image: dog }],
+        2: [{ text: 'El perro tiene hambre', image: dog }],
         3: [{ text: 'El niño quiere jugar', image: kid }],
         4: [{ text: 'La familia quiere dar un paseo', image: familia }],
     }
@@ -204,7 +203,7 @@ const Act1S = ({ navigation }) => {
                     <View style={StyleSheet.absoluteFill}>
                         <TouchableOpacity
                             style={StyleSheet.absoluteFill}
-                            onPress={() => navigation.navigate('Fases')}
+                            onPress={() => navigation.navigate('Actividad2S')}
                         >
                             <BlurView
                                 intensity={100}

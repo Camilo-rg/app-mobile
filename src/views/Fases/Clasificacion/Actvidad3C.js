@@ -376,7 +376,7 @@ const Act3C = ({ navigation }) => {
                     style={styles.cajaBoton}
                     onPress={() => {
                         setNivel(1)
-                        navigation.navigate('Actividad5cL1')
+                        navigation.navigate('Actividad4C')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>

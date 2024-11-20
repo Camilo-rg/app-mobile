@@ -14,29 +14,19 @@ import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useIsFocused } from '@react-navigation/native'
 import { RFPercentage, RFValue } from 'react-native-responsive-fontsize'
-import * as Animatable from 'react-native-animatable'
 
 const Fases = ({ navigation }) => {
     const isFocused = useIsFocused()
 
     useEffect(() => {
-        /* const lockOrientation = async () => {
-            await ScreenOrientation.lockAsync(
-                ScreenOrientation.OrientationLock.PORTRAIT
-            )
-        } */
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
-
-        /* if (isFocused) {
-            lockOrientation()
-        } */
-
         navigation.setOptions({
             headerShown: false,
         })
-        return () => {
+        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT)
+
+        /* return () => {
             ScreenOrientation.unlockAsync()
-        }
+        } */
 
         // Opcional: Limpiar la orientación cuando el componente se desmonte
         /* return () => {
@@ -77,7 +67,7 @@ const Fases = ({ navigation }) => {
             <View style={styles.body}>
                 <View style={styles.viewPosi}>
                     <TouchableOpacity
-                    /* onPress={() => navigation.navigate('Actividad1A')} */
+                        onPress={() => navigation.navigate('Actividad1A')}
                     >
                         <View style={styles.menuBox}>
                             <Image

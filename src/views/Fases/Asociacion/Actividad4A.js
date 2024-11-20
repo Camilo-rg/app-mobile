@@ -19,7 +19,6 @@ const DragAndDropImage = ({ imageUrl }) => {
     const position = useRef(new Animated.ValueXY()).current
     const [dragging, setDragging] = useState(false)
 
-    //La magia
     const panResponder = useRef(
         PanResponder.create({
             onStartShouldSetPanResponder: () => true,
@@ -66,15 +65,6 @@ const DragAndDropImage = ({ imageUrl }) => {
 }
 
 const Act4A = ({ navigation }) => {
-    // Siguiente pantalla después de un delay
-    /*useEffect(() => {
-      const timer = setTimeout(() => {
-        navigation.navigate('Actividad1A');
-      }, 3000);
-  
-      return () => clearTimeout(timer); // Limpieza al salir de la pantalla
-    }, [navigation]);*/
-
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
@@ -263,13 +253,7 @@ const styles = StyleSheet.create({
     },
     viewInstru2: {
         flex: 0.5,
-        //flexDirection: 'row',
-        //backgroundColor: 'red',
         alignItems: 'center',
-        //marginLeft: 10,
-
-        //borderColor: 'red',
-        //justifyContent: 'space-between',
     },
     imageBocina: {
         width: 40,
@@ -278,7 +262,6 @@ const styles = StyleSheet.create({
         marginStart: 10,
     },
     innerContainer: {
-        //backgroundColor: 'gray',
         flex: 0.96,
         justifyContent: 'space-between',
         flexDirection: 'row',
@@ -290,18 +273,12 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255, 255, 255, 0.85)',
         borderRadius: 30,
         alignContent: 'space-between',
-        /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
     },
     blurPuntaje: {
         flex: 0.2,
         overflow: 'hidden',
         borderRadius: 30,
         alignItems: 'center',
-        /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
     },
     viewScore: {
         alignItems: 'center',
