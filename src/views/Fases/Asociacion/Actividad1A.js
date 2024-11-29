@@ -123,10 +123,15 @@ const Act1A = ({ navigation }) => {
         },
     ]
 
+    const dropZonesRef = useRef([])
+
     const handleDrop = (draggedItem, dropPosition) => {
-        console.log('inciio handleDrop')
-        dropZones.forEach(zone => {
+        console.log('Inicio handleDrop')
+        console.log('dropPosition:', dropPosition)
+        console.log('dropZones en handleDrop:', dropZonesRef.current)
+        dropZonesRef.current.forEach(zone => {
             const { x, y, width, height, id, type } = zone
+            console.log('Revisando zona:', zone) // Para confirmar que el bucle corre
 
             // Verifica si la posición del drop está dentro de la zona
             if (
@@ -135,15 +140,42 @@ const Act1A = ({ navigation }) => {
                 dropPosition.y >= y &&
                 dropPosition.y <= y + height
             ) {
+                console.log(
+                    `dropPosition dentro de los límites de la zona con id ${id}`
+                )
                 // Verifica si los tipos coinciden
-                if (draggedItem.type === type) {
+                if (draggedItem.type.toLowerCase() === type.toLowerCase()) {
+                    console.log('entrando a validacion type')
+
                     setDroppedItems(prev => ({
                         ...prev,
                         [id]: draggedItem,
                     }))
+                } else {
+                    console.log(
+                        `Tipos no coinciden: draggedItem.type (${draggedItem.type}) !== zone.type (${type})`
+                    )
                 }
+            } else {
+                console.log(
+                    `dropPosition fuera de los límites de la zona con id ${id}`
+                )
             }
         })
+    }
+
+    const onDropZoneLayout = (event, img) => {
+        const layout = event.nativeEvent.layout
+        console.log('Zona de soltar registrada:', {
+            id: img.id,
+            type: img.type,
+            ...layout,
+        })
+
+        dropZonesRef.current = [
+            ...dropZonesRef.current.filter(dz => dz.id !== img.id),
+            { id: img.id, type: img.type, ...layout },
+        ]
     }
 
     const animaciones = {
@@ -200,13 +232,7 @@ const Act1A = ({ navigation }) => {
                             <View
                                 key={img.id}
                                 style={styles.dropZoneContainer}
-                                onLayout={event => {
-                                    const layout = event.nativeEvent.layout
-                                    setDropZones(prev => [
-                                        ...prev.filter(dz => dz.id !== img.id),
-                                        { id: img.id, type: img.type, ...layout },
-                                    ])
-                                }}
+                                onLayout={event => onDropZoneLayout(event, img)}
                             >
                                 <Image source={img.src} style={styles.image} />
                                 <View style={styles.dropZone}>
@@ -418,6 +444,7 @@ const styles = StyleSheet.create({
         borderColor: '#b8860b',
         marginTop: 4,
         marginRight: 10,
+        backgroundColor: 'rgba(255,0,0,0.3)',
     },
 })
 

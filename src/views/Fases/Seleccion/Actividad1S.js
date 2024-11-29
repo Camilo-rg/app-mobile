@@ -12,6 +12,8 @@ import * as Speech from 'expo-speech'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
+import * as Animatable from 'react-native-animatable'
+import { useFonts } from 'expo-font'
 
 const bear = require('../../../../assets/Actimg/bear.png')
 const sueter = require('../../../../assets/Actimg/sueter.png')
@@ -162,66 +164,145 @@ const Act1S = ({ navigation }) => {
         }
     }
 
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+    })
+
+    if (!fontsLoaded) {
+        return null
+    }
+
+    const animaciones = {
+        animation: 'rotate',
+        duration: 3000,
+        easing: 'linear',
+        iterationCount: 'infinite',
+    }
+
     return (
         <ImageBackground source={fondo} style={styles.container}>
-            <View style={styles.innerContainer}>
-                <Text style={styles.header}>
-                    Decide y escoge el objeto que consideres correcto.
+            <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
+                <Text style={styles.instructions1}>
+                    Actividad 1 : Decisiones divertidas
                 </Text>
-                <View style={styles.levelContainer}>
-                    <Text style={styles.levelText}>Nivel: {level}</Text>
-                </View>
-                <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>Errores: {errors}</Text>
-                </View>
-                <InteractiveImage level={level} textData={textData} />
-                <View style={styles.optionsContainer}>
-                    {levelsData[level].map((option, index) => (
-                        <TouchableOpacity
-                            key={index}
-                            style={[
-                                styles.option,
-                                incorrectSelection === index &&
-                                    styles.incorrectOption,
-                                correctSelection === index && styles.correctOption,
-                            ]}
-                            onPress={() => handleSelection(option.correct, index)}
-                        >
-                            {option.image ? (
-                                <Image
-                                    source={option.image}
-                                    style={styles.optionImage}
-                                />
-                            ) : (
-                                <Text>{option.name}</Text>
-                            )}
-                        </TouchableOpacity>
-                    ))}
-                </View>
-
-                {showCelebration && (
-                    <View style={StyleSheet.absoluteFill}>
-                        <TouchableOpacity
-                            style={StyleSheet.absoluteFill}
-                            onPress={() => navigation.navigate('Actividad2S')}
-                        >
-                            <BlurView
-                                intensity={100}
-                                style={StyleSheet.absoluteFill}
-                            >
-                                <LottieView
-                                    source={require('../../../../src/component/Celebration.json')}
-                                    autoPlay
-                                    loop
-                                    style={styles.lottie}
-                                />
-                                <Text style={styles.floatingText}>
-                                    ¡Felicidades! Lo lograste!
-                                </Text>
-                            </BlurView>
-                        </TouchableOpacity>
+            </View>
+            <View style={styles.innerContainer}>
+                <View style={styles.activityContainer}>
+                    <Text style={styles.header}>
+                        Decide y escoge el objeto que consideres correcto.
+                    </Text>
+                    <View style={styles.levelContainer}>
+                        <Text style={styles.levelText}>Nivel: {level}</Text>
                     </View>
-                )}
+                    <View style={styles.errorContainer}>
+                        <Text style={styles.errorText}>Errores: {errors}</Text>
+                    </View>
+                    <InteractiveImage level={level} textData={textData} />
+                    <View style={styles.optionsContainer}>
+                        {levelsData[level].map((option, index) => (
+                            <TouchableOpacity
+                                key={index}
+                                style={[
+                                    styles.option,
+                                    incorrectSelection === index &&
+                                        styles.incorrectOption,
+                                    correctSelection === index &&
+                                        styles.correctOption,
+                                ]}
+                                onPress={() =>
+                                    handleSelection(option.correct, index)
+                                }
+                            >
+                                {option.image ? (
+                                    <Image
+                                        source={option.image}
+                                        style={styles.optionImage}
+                                    />
+                                ) : (
+                                    <Text>{option.name}</Text>
+                                )}
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+
+                    {showCelebration && (
+                        <View style={StyleSheet.absoluteFill}>
+                            <TouchableOpacity
+                                style={StyleSheet.absoluteFill}
+                                onPress={() => navigation.navigate('Actividad2S')}
+                            >
+                                <BlurView
+                                    intensity={100}
+                                    style={StyleSheet.absoluteFill}
+                                >
+                                    <LottieView
+                                        source={require('../../../../src/component/Celebration.json')}
+                                        autoPlay
+                                        loop
+                                        style={styles.lottie}
+                                    />
+                                    <Text style={styles.floatingText}>
+                                        ¡Felicidades! Lo lograste!
+                                    </Text>
+                                </BlurView>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                </View>
+                <BlurView intensity={200} style={styles.blurPuntaje}>
+                    <View>
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </View>
+                    <View style={styles.viewScore}>
+                        <Text style={{ fontSize: 40 }}>0</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', marginTop: 20 }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                </BlurView>
             </View>
         </ImageBackground>
     )
@@ -251,9 +332,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     innerContainer: {
-        flex: 0.9,
-        width: '90%',
-        backgroundColor: 'rgba(255, 255, 255, 0.6)',
+        flex: 0.95,
+        width: '92%',
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+        marginBottom: 10,
+    },
+    activityContainer: {
+        //flexDirection: 'row',
+        flex: 0.95,
+        alignItems: 'center',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        borderRadius: 30,
     },
     textData: {
         fontSize: 16,
@@ -284,11 +374,13 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 15,
         left: 10,
+        marginTop: 20,
     },
     errorText: {
         fontSize: 16,
         fontWeight: 'bold',
         color: 'red',
+        marginTop: 20,
     },
     levelText: {
         fontSize: 18,
@@ -306,22 +398,26 @@ const styles = StyleSheet.create({
         height: 180,
     },
     optionsContainer: {
+        //flex: 1,
         flexDirection: 'row',
-        justifyContent: 'space-evenly',
+        //justifyContent: 'space-between',
+        //alignContent: 'space-between',
         marginTop: 10,
     },
     option: {
-        padding: 5,
-        marginVertical: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
+        //padding: 5,
+        //marginVertical: 10,
+        //alignItems: 'center',
+        //justifyContent: 'space-between',
         borderWidth: 1,
-        borderRadius: 5,
-        backgroundColor: '#FFF',
+        borderRadius: 10,
+        //backgroundColor: '#FFF',
+        marginLeft: 20,
     },
     optionImage: {
-        width: 50,
-        height: 50,
+        width: 80,
+        height: 80,
+        resizeMode: 'contain',
     },
     incorrectOption: {
         shadowColor: 'red',
@@ -338,6 +434,46 @@ const styles = StyleSheet.create({
         shadowRadius: 5,
         borderColor: 'green',
         borderWidth: 2,
+    },
+    blurPuntaje: {
+        //flex: 0.5,
+        overflow: 'hidden',
+        borderRadius: 30,
+        alignItems: 'center',
+        /* borderStyle: 'dashed',
+        borderWidth: 2,
+        borderColor: '#5f9ea0', */
+    },
+    viewScore: {
+        alignItems: 'center',
+        borderWidth: 2,
+        width: '50%',
+        borderRadius: 20,
+    },
+    estampillas: {
+        width: 55,
+        height: 55,
+        resizeMode: 'stretch',
+    },
+    txtPuntajeInterno: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: '#06AED5',
+    },
+    txtpuntaje: {
+        fontSize: 25,
+        fontFamily: 'Ocean',
+        color: '#06AED5',
+        margin: 20,
+    },
+    instructions1: {
+        fontSize: 28,
+        fontFamily: 'Akaju',
+        color: '#00bfff',
+        textAlign: 'left',
+        textShadowColor: 'rgba(0, 0, 0, 0.2)',
+        textShadowOffset: { width: 1, height: 2 },
+        textShadowRadius: 10,
     },
 })
 

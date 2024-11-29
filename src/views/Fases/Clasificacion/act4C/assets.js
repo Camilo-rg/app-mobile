@@ -1,5 +1,5 @@
 export const imagenes = {
-    fondo: require('../../../../../assets/Actfondos/wallpaper1.png'),
+    fondo: require('../../../../../assets/Actfondos/wallpaper7.png'),
     fondoEscena: require('../../../../../assets/Actfondos/act4Cfondo.png'),
     estampillaAmarilla: require('../../../../../assets/estampillas/estampillaAmarilla.png'),
     estampillaAzul: require('../../../../../assets/estampillas/estampillaAzul.png'),

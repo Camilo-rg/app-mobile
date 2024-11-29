@@ -67,7 +67,7 @@ const Fases = ({ navigation }) => {
             <View style={styles.body}>
                 <View style={styles.viewPosi}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1A')}
+                        onPress={() => navigation.navigate('Actividad4A')}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -91,7 +91,7 @@ const Fases = ({ navigation }) => {
                 </View>
                 <View style={styles.viewPosi}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad3C')}
+                        onPress={() => navigation.navigate('Actividad2C')}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -114,7 +114,9 @@ const Fases = ({ navigation }) => {
                             <Text style={styles.info}>Denominacion</Text>
                         </View>
                     </TouchableOpacity>
-                    <TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={() => navigation.navigate('Actividad1G')}
+                    >
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}

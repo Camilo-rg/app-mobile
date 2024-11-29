@@ -12,6 +12,8 @@ import {
 import * as Speech from 'expo-speech'
 import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
+import { BlurView } from 'expo-blur'
+import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 
 const allAnimals = [
@@ -54,7 +56,7 @@ const allAnimals = [
     {
         name: 'Caballo',
         sound: require('../../../../assets/sounds/caballo.mp3'),
-        characteristics: ['Tiene pelo largo en su cuello'],
+        characteristics: ['Tiene melena'],
         image: require('../../../../assets/Actimg/caballo.png'),
     },
     {
@@ -267,236 +269,342 @@ const Act1D = ({ navigation }) => {
             setModalVisible(false)
         }
     }
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+    })
 
+    if (!fontsLoaded) {
+        return null
+    }
+
+    const animaciones = {
+        animation: 'rotate',
+        duration: 3000,
+        easing: 'linear',
+        iterationCount: 'infinite',
+    }
+    //region PANTALLA
     return (
-        <View style={styles.container}>
-            <StatusBar hidden={true} />
-
-            <Image
-                source={require('../../../../assets/fondo.png')}
-                style={styles.backgroundImage}
-            />
-
-            <Modal
-                animationType='slide'
-                transparent={true}
-                visible={modalVisible}
-                statusBarTranslucent={true}
+        <ImageBackground
+            source={require('../../../../assets/Actfondos/wallpaper4.png')}
+            style={styles.container}
+        >
+            <View
+                style={{
+                    marginLeft: 40,
+                    alignSelf: 'flex-start',
+                    marginBottom: -20,
+                }}
             >
-                <View style={styles.modalContainer}>
-                    <Animatable.View
-                        animation='fadeInUp'
-                        style={styles.modalContentAnimal}
-                    >
-                        <Animatable.Text
-                            style={styles.titleStyle}
-                            animation='fadeInDown'
-                            duration={1000}
-                        >
-                            La Granja y sus Animales
-                        </Animatable.Text>
-
-                        <Animatable.View
-                            style={styles.borderStyle}
-                            animation='bounceIn'
-                            duration={1000}
-                        />
-
-                        <Animatable.Text
-                            style={styles.messageStyle}
-                            animation='fadeInUp'
-                            duration={1000}
-                        >
-                            Presiona los audios que se encuentran en la bolsa 1 por 1
-                            y selecciona a qué animal pertenece la característica.
-                        </Animatable.Text>
-
-                        <ImageBackground
-                            source={require('../../../../assets/fondoModal.png')}
-                            style={styles.background}
-                        >
-                            <View style={styles.animalModalImg}>
-                                <View>
-                                    {arrowModal && (
-                                        <Animatable.View
-                                            iterationCount='infinite'
-                                            direction='alternate'
-                                            animation={{
-                                                0: { translateY: 0 },
-                                                0.5: { translateY: -30 },
-                                                1: { translateY: 0 },
-                                            }}
-                                        >
-                                            <Image
-                                                source={require('../../../../assets/flecha.png')}
-                                                style={[
-                                                    styles.soundImageModal,
-                                                    { transform: [{ scaleX: -1 }] },
-                                                    { marginLeft: 30 },
-                                                ]}
-                                            />
-                                        </Animatable.View>
-                                    )}
-                                    <TouchableOpacity onPress={() => startGame()}>
-                                        <Image
-                                            source={require('../../../../assets/Actimg/perro.png')}
-                                            style={{ width: 90, height: 90 }}
-                                        />
-                                    </TouchableOpacity>
-                                </View>
-
-                                <View>
-                                    {!arrowModal && (
-                                        <Animatable.View
-                                            iterationCount='infinite'
-                                            direction='alternate'
-                                            animation={{
-                                                0: { translateY: 0 },
-                                                0.5: { translateY: -30 },
-                                                1: { translateY: 0 },
-                                            }}
-                                        >
-                                            <Image
-                                                source={require('../../../../assets/flecha.png')}
-                                                style={styles.soundImageModal}
-                                            />
-                                        </Animatable.View>
-                                    )}
-
-                                    <TouchableOpacity
-                                        style={styles.containerBocinaModal}
-                                        onPress={() => arrowPress()}
-                                    >
-                                        <Image
-                                            source={require('../../../../assets/bocina.png')}
-                                            style={styles.soundImageModal}
-                                        />
-                                    </TouchableOpacity>
-                                </View>
-                            </View>
-                        </ImageBackground>
-
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={() => startGame(true)}
-                        >
-                            <Text style={styles.closeButtonText}>Iniciar</Text>
-                        </TouchableOpacity>
-                    </Animatable.View>
-                </View>
-            </Modal>
-
-            <View style={styles.overlay}>
-                <View style={styles.childOverlay}>
-                    <TouchableOpacity
-                        onPress={() => {
-                            navigation.navigate('Actividad2D')
-                        }}
-                    >
-                        <View>
-                            <Text>PRECIONA</Text>
-                        </View>
-                    </TouchableOpacity>
-                    <Image
-                        source={
-                            animalCorrect <= 4 || level <= 2
-                                ? require('../../../../assets/estampillas/estampillaAmarilla.png')
-                                : animalCorrect <= 8 || level <= 4
-                                ? require('../../../../assets/estampillas/estampillaAzul.png')
-                                : require('../../../../assets/estampillas/estampillaMorada.png')
-                        }
-                        style={{ width: 70, height: 70 }}
-                    />
-                    {/* <Text>anm: {animalCorrect}</Text> */}
-                    {/* <Text>lev: {level}</Text> */}
-                    {/* <Text>Errores: {errorCount}</Text> */}
-                </View>
+                <Text style={styles.instructions1}>
+                    Actividad 1: La Granja y sus Animales
+                </Text>
             </View>
-
-            <View style={styles.animalGrid}>
-                {getGrid(currentAnimals, 4).map((row, rowIndex) => (
-                    <View key={rowIndex} style={styles.animalRow}>
-                        {row.map((animal, index) => (
-                            <View key={animal.name} style={styles.animalContainer}>
-                                <TouchableOpacity
-                                    onPress={() => handleAnimalSelection(animal)}
-                                    disabled={isPlaying || !isAnimalSelectionAllowed}
-                                    style={
-                                        !remainingSounds.includes(animal.name) && {
-                                            opacity: 0,
-                                        }
-                                    }
+            <View style={styles.innerContainer}>
+                <View style={styles.contenedorActividad}>
+                    <StatusBar hidden={true} />
+                    <Image
+                        source={require('../../../../assets/fondo.png')}
+                        style={styles.backgroundImage}
+                    />
+                    <Modal
+                        animationType='slide'
+                        transparent={true}
+                        visible={modalVisible}
+                        statusBarTranslucent={true}
+                    >
+                        <View style={styles.modalContainer}>
+                            <Animatable.View
+                                animation='fadeInUp'
+                                style={styles.modalContentAnimal}
+                            >
+                                <Animatable.Text
+                                    style={styles.titleStyle}
+                                    animation='fadeInDown'
+                                    duration={1000}
                                 >
-                                    <Image
-                                        source={animal.image}
-                                        style={styles.animalImage}
-                                    />
+                                    La Granja y sus Animales
+                                </Animatable.Text>
+
+                                <Animatable.View
+                                    style={styles.borderStyle}
+                                    animation='bounceIn'
+                                    duration={1000}
+                                />
+
+                                <Animatable.Text
+                                    style={styles.messageStyle}
+                                    animation='fadeInUp'
+                                    duration={1000}
+                                >
+                                    Presiona los audios que se encuentran en la bolsa
+                                    1 por 1 y selecciona a qué animal pertenece la
+                                    característica.
+                                </Animatable.Text>
+
+                                <ImageBackground
+                                    source={require('../../../../assets/fondoModal.png')}
+                                    style={styles.background}
+                                >
+                                    <View style={styles.animalModalImg}>
+                                        <View>
+                                            {arrowModal && (
+                                                <Animatable.View
+                                                    iterationCount='infinite'
+                                                    direction='alternate'
+                                                    animation={{
+                                                        0: { translateY: 0 },
+                                                        0.5: { translateY: -30 },
+                                                        1: { translateY: 0 },
+                                                    }}
+                                                >
+                                                    <Image
+                                                        source={require('../../../../assets/flecha.png')}
+                                                        style={[
+                                                            styles.soundImageModal,
+                                                            {
+                                                                transform: [
+                                                                    { scaleX: -1 },
+                                                                ],
+                                                            },
+                                                            { marginLeft: 30 },
+                                                        ]}
+                                                    />
+                                                </Animatable.View>
+                                            )}
+                                            <TouchableOpacity
+                                                onPress={() => startGame()}
+                                            >
+                                                <Image
+                                                    source={require('../../../../assets/Actimg/perro.png')}
+                                                    style={{ width: 90, height: 90 }}
+                                                />
+                                            </TouchableOpacity>
+                                        </View>
+
+                                        <View>
+                                            {!arrowModal && (
+                                                <Animatable.View
+                                                    iterationCount='infinite'
+                                                    direction='alternate'
+                                                    animation={{
+                                                        0: { translateY: 0 },
+                                                        0.5: { translateY: -30 },
+                                                        1: { translateY: 0 },
+                                                    }}
+                                                >
+                                                    <Image
+                                                        source={require('../../../../assets/flecha.png')}
+                                                        style={
+                                                            styles.soundImageModal
+                                                        }
+                                                    />
+                                                </Animatable.View>
+                                            )}
+
+                                            <TouchableOpacity
+                                                style={styles.containerBocinaModal}
+                                                onPress={() => arrowPress()}
+                                            >
+                                                <Image
+                                                    source={require('../../../../assets/bocina.png')}
+                                                    style={styles.soundImageModal}
+                                                />
+                                            </TouchableOpacity>
+                                        </View>
+                                    </View>
+                                </ImageBackground>
+
+                                <TouchableOpacity
+                                    style={styles.closeButton}
+                                    onPress={() => startGame(true)}
+                                >
+                                    <Text style={styles.closeButtonText}>
+                                        Iniciar
+                                    </Text>
+                                </TouchableOpacity>
+                            </Animatable.View>
+                        </View>
+                    </Modal>
+                    <View style={styles.overlay}>
+                        <View style={styles.childOverlay}>
+                            {/* <TouchableOpacity
+                                onPress={() => {
+                                    navigation.navigate('Actividad2D')
+                                }}
+                            >
+                                <View>
+                                    <Text>PRECIONA</Text>
+                                </View>
+                            </TouchableOpacity> */}
+                            <Image
+                                source={
+                                    animalCorrect <= 4 || level <= 2
+                                        ? require('../../../../assets/estampillas/estampillaAmarilla.png')
+                                        : animalCorrect <= 8 || level <= 4
+                                        ? require('../../../../assets/estampillas/estampillaAzul.png')
+                                        : require('../../../../assets/estampillas/estampillaMorada.png')
+                                }
+                                style={{ width: 70, height: 70 }}
+                            />
+                            {/* <Text>anm: {animalCorrect}</Text> */}
+                            {/* <Text>lev: {level}</Text> */}
+                            {/* <Text>Errores: {errorCount}</Text> */}
+                        </View>
+                    </View>
+
+                    <View style={styles.animalGrid}>
+                        {getGrid(currentAnimals, 4).map((row, rowIndex) => (
+                            <View key={rowIndex} style={styles.animalRow}>
+                                {row.map((animal, index) => (
+                                    <View
+                                        key={animal.name}
+                                        style={styles.animalContainer}
+                                    >
+                                        <TouchableOpacity
+                                            onPress={() =>
+                                                handleAnimalSelection(animal)
+                                            }
+                                            disabled={
+                                                isPlaying ||
+                                                !isAnimalSelectionAllowed
+                                            }
+                                            style={
+                                                !remainingSounds.includes(
+                                                    animal.name
+                                                ) && {
+                                                    opacity: 0,
+                                                }
+                                            }
+                                        >
+                                            <Image
+                                                source={animal.image}
+                                                style={styles.animalImage}
+                                            />
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </View>
+                        ))}
+                    </View>
+
+                    <View style={styles.soundButtons}>
+                        {getGrid(shuffledAnimalsForSounds, 3).map(
+                            (row, rowIndex) => (
+                                <View key={rowIndex} style={styles.animalRow}>
+                                    {row.map(animal => (
+                                        <TouchableOpacity
+                                            key={animal.name}
+                                            onPress={() => playSound(animal)}
+                                            disabled={
+                                                isPlaying ||
+                                                !remainingSounds.includes(
+                                                    animal.name
+                                                )
+                                            }
+                                            style={[
+                                                styles.soundIcon,
+                                                !remainingSounds.includes(
+                                                    animal.name
+                                                ) && {
+                                                    opacity: 0,
+                                                },
+                                            ]}
+                                        >
+                                            <Image
+                                                source={require('../../../../assets/bocina.png')}
+                                                style={{ width: 15, height: 15 }}
+                                            />
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            )
+                        )}
+                    </View>
+
+                    <Modal
+                        animationType='slide'
+                        transparent={true}
+                        visible={modalState}
+                        statusBarTranslucent={true}
+                    >
+                        <View style={styles.modalContainer}>
+                            <View style={styles.modalContent}>
+                                <Text style={styles.modalTitle}>¡Felicidades!</Text>
+                                <Text style={styles.modalMessage}>
+                                    Has completado el nivel con éxito.
+                                </Text>
+                                <TouchableOpacity
+                                    style={styles.closeButton}
+                                    onPress={() => {
+                                        setModalState(false)
+                                        navigation.navigate('Actividad2D')
+                                    }}
+                                >
+                                    <Text style={styles.closeButtonText}>
+                                        Aceptar
+                                    </Text>
                                 </TouchableOpacity>
                             </View>
-                        ))}
-                    </View>
-                ))}
-            </View>
-
-            {/* <TouchableOpacity onPress={()=> setModalState(true)}>
-          <Text>
-            XD
-          </Text>
-        </TouchableOpacity> */}
-
-            <View style={styles.soundButtons}>
-                {getGrid(shuffledAnimalsForSounds, 3).map((row, rowIndex) => (
-                    <View key={rowIndex} style={styles.animalRow}>
-                        {row.map(animal => (
-                            <TouchableOpacity
-                                key={animal.name}
-                                onPress={() => playSound(animal)}
-                                disabled={
-                                    isPlaying ||
-                                    !remainingSounds.includes(animal.name)
-                                }
-                                style={[
-                                    styles.soundIcon,
-                                    !remainingSounds.includes(animal.name) && {
-                                        opacity: 0,
-                                    },
-                                ]}
-                            >
-                                <Image
-                                    source={require('../../../../assets/bocina.png')}
-                                    style={{ width: 15, height: 15 }}
-                                />
-                            </TouchableOpacity>
-                        ))}
-                    </View>
-                ))}
-            </View>
-
-            <Modal
-                animationType='slide'
-                transparent={true}
-                visible={modalState}
-                statusBarTranslucent={true}
-            >
-                <View style={styles.modalContainer}>
-                    <View style={styles.modalContent}>
-                        <Text style={styles.modalTitle}>¡Felicidades!</Text>
-                        <Text style={styles.modalMessage}>
-                            Has completado el nivel con éxito.
-                        </Text>
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={() => {
-                                setModalState(false)
-                                navigation.navigate('Actividad2D')
-                            }}
-                        >
-                            <Text style={styles.closeButtonText}>Aceptar</Text>
-                        </TouchableOpacity>
-                    </View>
+                        </View>
+                    </Modal>
                 </View>
-            </Modal>
-        </View>
+                <BlurView intensity={160} style={styles.blurPuntaje}>
+                    <View>
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </View>
+                    <View style={styles.viewScore}>
+                        <Text style={{ fontSize: 40 }}>0</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                </BlurView>
+            </View>
+        </ImageBackground>
     )
 }
 
@@ -548,14 +656,68 @@ const styles = StyleSheet.create({
     // estilos para el content
     container: {
         flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    innerContainer: {
+        flex: 0.96,
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+        width: '90%',
+    },
+    contenedorActividad: {
+        flexDirection: 'row',
+        flex: 0.78,
+        //backgroundColor: 'rgba(255, 255, 255, 0.85)',
+        borderRadius: 30,
+        alignContent: 'space-between',
+        //borderWidth: 1,
+    },
+    blurPuntaje: {
+        flex: 0.2,
+        overflow: 'hidden',
+        borderRadius: 30,
+        alignItems: 'center',
+        margin: 15,
+    },
+    viewScore: {
+        alignItems: 'center',
+        borderWidth: 2,
+        width: '50%',
+        borderRadius: 20,
+    },
+    estampillas: {
+        width: 55,
+        height: 55,
+        resizeMode: 'stretch',
+    },
+    txtPuntajeInterno: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: '#06AED5',
+    },
+    txtpuntaje: {
+        fontSize: 22,
+        fontFamily: 'Ocean',
+        color: '#06AED5',
+        margin: 20,
     },
     backgroundImage: {
         position: 'absolute',
         width: '100%',
         height: '100%',
-        resizeMode: 'cover',
+        resizeMode: 'contain',
+        borderRadius: 30,
     },
-
+    instructions1: {
+        fontSize: 30,
+        fontFamily: 'Akaju',
+        color: '#00bfff',
+        textAlign: 'left',
+        textShadowColor: 'rgba(0, 0, 0, 0.2)',
+        textShadowOffset: { width: 1, height: 2 },
+        textShadowRadius: 10,
+    },
     // Estampillas
     overlay: {
         // width: 200,
@@ -581,25 +743,31 @@ const styles = StyleSheet.create({
 
     // Estilos de los animales
     animalGrid: {
-        marginTop: 40,
+        flex: 0.72,
+        marginTop: 70,
+        marginBottom: 20,
+        marginLeft: 10,
         flexDirection: 'column',
         flexWrap: 'wrap',
         justifyContent: 'flex-start',
+        //borderWidth: 1,
     },
-
     animalRow: {
         flexDirection: 'row',
         justifyContent: 'flex-between',
         marginVertical: 5,
+        //borderWidth: 1,
     },
     animalContainer: {
-        width: '16%',
+        width: '19%',
         alignItems: 'center',
         marginHorizontal: '1%',
+        flexWrap: 'wrap',
+        //borderWidth: 1,
     },
     animalImage: {
-        width: 100,
-        height: 100,
+        width: 70,
+        height: 70,
         resizeMode: 'contain',
     },
 
@@ -608,7 +776,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         flexDirection: 'column',
         flexWrap: 'wrap',
-        right: 40,
+        right: 20,
         gap: 5,
         bottom: 30,
     },
@@ -619,7 +787,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#D3D3D3',
         width: 38,
         height: 38,
-        marginStart: 30,
+        marginStart: 15,
         padding: 8,
         borderRadius: 100,
     },

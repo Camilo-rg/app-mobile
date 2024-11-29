@@ -6,7 +6,6 @@ import {
     Text,
     findNodeHandle,
     UIManager,
-    StyleSheet,
     StatusBar,
     Image,
     Alert,
@@ -18,7 +17,9 @@ import {
 import styles from './appStyle'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useFonts } from 'expo-font'
+import { BlurView } from 'expo-blur'
 import * as SplashScreen from 'expo-splash-screen'
+import * as Animatable from 'react-native-animatable'
 
 const Act5cL1 = ({ navigation }) => {
     const [attempts, setAttempts] = useState(6)
@@ -39,7 +40,6 @@ const Act5cL1 = ({ navigation }) => {
             pan: useRef(new Animated.ValueXY()).current,
             initialPan: { x: 0, y: 0 },
             image: require('../../../../../assets/act5Img/profesora.png'),
-            ///assets/Actividad5/profesora.png
         },
         {
             id: 'enfermera',
@@ -261,22 +261,23 @@ const Act5cL1 = ({ navigation }) => {
 
     if (!fontsLoaded) return null
 
+    const animaciones = {
+        animation: 'rotate',
+        duration: 3000,
+        easing: 'linear',
+        iterationCount: 'infinite',
+    }
+
     return (
         <View style={{ flex: 1 }} onLayout={onLayout}>
             <StatusBar />
             <SafeAreaView>
                 <ImageBackground
                     source={require('../../../../../assets/Actfondos/wallpaper1.png')}
-                    style={{
-                        zIndex: 1,
-                        width: '100%',
-                        height: '100%',
-                        overflow: 'hidden',
-                        flexWrap: 'wrap',
-                        resizeMode: 'cover',
-                    }}
+                    style={styles.container}
                 >
                     <View
+                        id='contenedor titulo+intento'
                         style={{
                             flex: 1,
                             flexDirection: 'row',
@@ -295,138 +296,197 @@ const Act5cL1 = ({ navigation }) => {
                             <Text style={styles.text}>Intentos :{attempts}</Text>
                         </View>
                     </View>
-                    <View
-                        style={{
-                            position: 'absolute',
-                            width: '90%',
-                            height: 'auto',
-                            backgroundColor: 'white',
-                            marginLeft: 10,
-                            padding: 10,
-                            marginRight: 30,
-                            marginTop: 50,
-                        }}
-                    >
-                        <View style={{ flex: 1 }}>
+                    <View style={styles.innerContainer}>
+                        <View style={styles.activityContainer}>
+                            <View style={{ flex: 1, marginBottom: 40 }}>
+                                <View
+                                    style={{
+                                        flex: 1,
+                                        alignItems: 'center',
+                                        justifyContent: 'space-evenly',
+                                        flexDirection: 'row',
+                                        zIndex: 3,
+                                        position: 'relative',
+                                    }}
+                                >
+                                    {items.map(object => (
+                                        <Animated.View
+                                            key={object.id}
+                                            style={[
+                                                object.pan.getLayout(),
+                                                {
+                                                    zIndex: 3,
+                                                    //resizeMode: 'container',
+                                                    flexWrap: 'wrap',
+                                                    //overflow: 'hidden',
+                                                    //borderWidth: 1,
+                                                },
+                                            ]}
+                                            {...createPanResponder(object)
+                                                .panHandlers}
+                                        >
+                                            <Image
+                                                source={object.image}
+                                                style={{
+                                                    width: 90,
+                                                    height: 90,
+                                                    //resizeMode: 'contain',
+                                                    //borderWidth: 1,
+                                                }}
+                                            />
+                                        </Animated.View>
+                                    ))}
+                                </View>
+                                <View
+                                    style={{
+                                        flex: 1,
+                                        position: 'relative',
+                                        zIndex: 2,
+                                        marginTop: 50,
+                                        //marginBottom: 10,
+                                    }}
+                                >
+                                    <Image
+                                        source={require('../../../../../assets/act5Img/Carretera.png')}
+                                        style={{ width: '100%', height: 90 }}
+                                    />
+                                </View>
+                            </View>
                             <View
                                 style={{
                                     flex: 1,
                                     alignItems: 'center',
-                                    justifyContent: 'space-evenly',
+                                    //justifyContent: 'center',
                                     flexDirection: 'row',
-                                    zIndex: 3,
-                                    position: 'relative',
+                                    justifyContent: 'space-evenly',
+                                    //marginTop: 15,
                                 }}
                             >
-                                {items.map(object => (
-                                    <Animated.View
-                                        key={object.id}
-                                        style={[
-                                            object.pan.getLayout(),
-                                            {
-                                                zIndex: 3,
-                                                resizeMode: 'container',
-                                                flexWrap: 'wrap',
-                                                overflow: 'hidden',
-                                            },
-                                        ]}
-                                        {...createPanResponder(object).panHandlers}
-                                    >
-                                        <Image
-                                            source={object.image}
-                                            style={{
-                                                width: 85,
-                                                height: 75,
-                                                padding: 30,
-                                            }}
-                                        />
-                                    </Animated.View>
-                                ))}
-                            </View>
-                            <View
-                                style={{
-                                    flex: 1,
-                                    position: 'relative',
-                                    zIndex: 2,
-                                    marginTop: 10,
-                                    marginBottom: 10,
-                                }}
-                            >
-                                <Image
-                                    source={require('../../../../../assets/act5Img/Carretera.png')}
-                                    style={{ width: '100%', height: 90 }}
-                                />
-                            </View>
-                        </View>
-                        <View
-                            style={{
-                                flex: 1,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexDirection: 'row',
-                                justifyContent: 'space-evenly',
-                            }}
-                        >
-                            <View
-                                ref={hospitalRef}
-                                onLayout={e => {
-                                    updateScenarioCoords('hospital', e)
-                                }}
-                                style={{ width: 120, height: 120 }}
-                            >
-                                <Image
-                                    source={require('../../../../../assets/act5Img/hospital.png')}
-                                    style={{ height: 100, width: 100 }}
-                                />
-                            </View>
-                            <View
-                                ref={classroomRef}
-                                onLayout={e => updateScenarioCoords('classroom', e)}
-                                style={{ width: 120, height: 120 }}
-                            >
-                                <Image
-                                    source={require('../../../../../assets/act5Img/school.png')}
-                                    style={{ height: 80, width: 100 }}
-                                />
-                            </View>
-                        </View>
-                    </View>
-                    {modalVisible && stamp && (
-                        <View style={styles.containerModal}>
-                            <Modal
-                                animationType='slide'
-                                transparent={true}
-                                visible={modalVisible}
-                                onRequestClose={() => setModalVisible(false)}
-                            >
-                                <View style={styles.modalOverlay}>
-                                    <View style={styles.alertContainer}>
-                                        <Image
-                                            source={getStampImage()}
-                                            style={styles.image}
-                                        />
-                                        <Button
-                                            title='Aceptar'
-                                            onPress={() => {
-                                                setModalVisible(false)
-                                                if (stamp === 'morada') {
-                                                    console.log(
-                                                        'Navegación a level2'
-                                                    )
-                                                    navigation.navigate(
-                                                        'Actividad5cL2'
-                                                    )
-                                                    resetItemsPosition()
-                                                    shuffleItems()
-                                                    setAttempts(6)
-                                                }
-                                            }}
-                                        />
-                                    </View>
+                                <View
+                                    ref={hospitalRef}
+                                    onLayout={e => {
+                                        updateScenarioCoords('hospital', e)
+                                    }}
+                                    style={{ width: 120, height: 120 }}
+                                >
+                                    <Image
+                                        source={require('../../../../../assets/act5Img/hospital.png')}
+                                        style={{ height: 100, width: 100 }}
+                                    />
                                 </View>
-                            </Modal>
+                                <View
+                                    ref={classroomRef}
+                                    onLayout={e =>
+                                        updateScenarioCoords('classroom', e)
+                                    }
+                                    style={{ width: 120, height: 120 }}
+                                >
+                                    <Image
+                                        source={require('../../../../../assets/act5Img/school.png')}
+                                        style={{ height: 80, width: 100 }}
+                                    />
+                                </View>
+                            </View>
+                            {modalVisible && stamp && (
+                                <View style={styles.containerModal}>
+                                    <Modal
+                                        animationType='slide'
+                                        transparent={true}
+                                        visible={modalVisible}
+                                        onRequestClose={() => setModalVisible(false)}
+                                    >
+                                        <View style={styles.modalOverlay}>
+                                            <View style={styles.alertContainer}>
+                                                <Image
+                                                    source={getStampImage()}
+                                                    style={styles.image}
+                                                />
+                                                <Button
+                                                    title='Aceptar'
+                                                    onPress={() => {
+                                                        setModalVisible(false)
+                                                        if (stamp === 'morada') {
+                                                            console.log(
+                                                                'Navegación a level2'
+                                                            )
+                                                            navigation.navigate(
+                                                                'Actividad5cL2'
+                                                            )
+                                                            resetItemsPosition()
+                                                            shuffleItems()
+                                                            setAttempts(6)
+                                                        }
+                                                    }}
+                                                />
+                                            </View>
+                                        </View>
+                                    </Modal>
+                                </View>
+                            )}
                         </View>
-                    )}
+                        <BlurView intensity={200} style={styles.blurPuntaje}>
+                            <View>
+                                <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                            </View>
+                            <View style={styles.viewScore}>
+                                <Text style={{ fontSize: 40 }}>0</Text>
+                            </View>
+                            <View style={{ flexDirection: 'row', marginTop: 20 }}>
+                                <View>
+                                    <Animatable.Image
+                                        {...animaciones}
+                                        style={styles.estampillas}
+                                        source={require('../../../../../assets/estampillas/estampillaAmarilla.png')}
+                                    />
+                                </View>
+                                <View
+                                    style={{
+                                        alignSelf: 'flex-end',
+                                        flexDirection: 'row',
+                                    }}
+                                >
+                                    <Text style={styles.txtPuntajeInterno}> x </Text>
+                                    <Text style={styles.txtPuntajeInterno}>0</Text>
+                                </View>
+                            </View>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View>
+                                    <Animatable.Image
+                                        {...animaciones}
+                                        style={styles.estampillas}
+                                        source={require('../../../../../assets/estampillas/estampillaAzul.png')}
+                                    />
+                                </View>
+                                <View
+                                    style={{
+                                        alignSelf: 'flex-end',
+                                        flexDirection: 'row',
+                                    }}
+                                >
+                                    <Text style={styles.txtPuntajeInterno}> x </Text>
+                                    <Text style={styles.txtPuntajeInterno}>0</Text>
+                                </View>
+                            </View>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View>
+                                    <Animatable.Image
+                                        {...animaciones}
+                                        style={styles.estampillas}
+                                        source={require('../../../../../assets/estampillas/estampillaMorada.png')}
+                                    />
+                                </View>
+                                <View
+                                    style={{
+                                        alignSelf: 'flex-end',
+                                        flexDirection: 'row',
+                                    }}
+                                >
+                                    <Text style={styles.txtPuntajeInterno}> x </Text>
+                                    <Text style={styles.txtPuntajeInterno}>0</Text>
+                                </View>
+                            </View>
+                        </BlurView>
+                    </View>
                 </ImageBackground>
             </SafeAreaView>
         </View>

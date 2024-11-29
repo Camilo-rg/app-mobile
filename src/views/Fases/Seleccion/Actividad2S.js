@@ -13,6 +13,7 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { Audio } from 'expo-av'
 import * as Speech from 'expo-speech'
+import LottieView from 'lottie-react-native'
 
 /**
  * Componente reutilizable para la construccion del juego de seleccion
@@ -32,8 +33,8 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 
     const giveWelcome = () => {
         return new Promise((resolve, reject) => {
-            const welcomeMessage = '¡Hola, niños! Bienvenidos '
-            //al juego del descubrimiento del oído, escuchen atentamente los siguientes sonidos y pulsen sobre el objeto que creen que lo esta haciendo.
+            const welcomeMessage =
+                '¡Hola, niños! Bienvenidos al juego del descubrimiento del oído, escuchen atentamente los siguientes sonidos y pulsen sobre el objeto que creen que lo esta haciendo. '
             Speech.speak(welcomeMessage, {
                 language: 'es-ES',
                 pitch: 1.0,
@@ -50,15 +51,29 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
             await sound.unloadAsync()
         }
 
-        const soundObj = config.sounds.find(s => s.id === correctId)
-        if (!soundObj) {
-            console.error('Sound not found for the correct ID:', correctId)
+        console.log('config.sounds:', config.sounds)
+        console.log('correctId:', correctId)
+
+        if (!Array.isArray(config.sounds)) {
+            console.error('config.sounds no es un array válido')
             return
         }
 
-        const { sound: newSound } = await Audio.Sound.createAsync(soundObj.sound)
-        setSound(newSound)
-        await newSound.playAsync()
+        const soundObj = config.sounds.find(s => s.id === correctId)
+
+        if (!soundObj || !soundObj.sound) {
+            console.error('Sound not found for the correct ID:', correctId)
+            return
+        }
+        console.log('Intentando reproducir sonido:', soundObj.sound)
+
+        try {
+            const { sound: newSound } = await Audio.Sound.createAsync(soundObj.sound)
+            setSound(newSound)
+            await newSound.playAsync()
+        } catch (error) {
+            console.error('Error a reproducir el sonido:', error)
+        }
     }
 
     /*Secuencia para reproducir en caso de que este habilidatado,
@@ -117,16 +132,16 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 
     useEffect(() => {
         build()
-    }, [])
+    }, [levelInfo])
 
     useEffect(() => {
-        if (correctId == 0) return
+        if (correctId === 0) return
         initialSounds()
     }, [correctId])
 
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper2.png')}
+            source={require('../../../../assets/Actfondos/wallpaper4.png')}
             style={styles.gameBackground}
         >
             <TouchableOpacity onPress={() => !isDisabled && playSound()}>
@@ -221,9 +236,9 @@ const Act2S = ({ navigation }) => {
     const giveCorrectMessage = () => {
         return new Promise((resolve, reject) => {
             const correctMessages = [
-                'Muy bien, has acertado!, pasemos a la siguiente prueba.',
-                '¡Excelente! Has acertado. Ahora vamos a la siguiente.',
-                '¡Correcto! Sigamos con la siguiente prueba.',
+                'Muy bien, pasemos a la siguiente prueba.',
+                'Has acertado. Ahora vamos a la siguiente.',
+                '¡Correcto! Sigamos con otra prueba.',
             ]
             const message =
                 correctMessages[Math.floor(Math.random() * correctMessages.length)]
@@ -264,7 +279,8 @@ const Act2S = ({ navigation }) => {
         setScore(score + 1)
         setIndex(index => {
             const newIndex = index + 1
-            if (newIndex > levels.length) {
+            console.log('Nivel actualizado:', newIndex)
+            if (newIndex >= levels.length) {
                 congratulations()
             }
             return newIndex
@@ -317,7 +333,7 @@ const Act2S = ({ navigation }) => {
             { id: 4, sound: require('../../../../assets/sounds/truck.mp3') },
             { id: 5, sound: require('../../../../assets/sounds/dog.mp3') },
             { id: 6, sound: require('../../../../assets/sounds/cat.mp3') },
-            { id: 7, soung: require('../../../../assets/sounds/bird.mp3') },
+            { id: 7, sound: require('../../../../assets/sounds/bird.mp3') },
         ],
         onSelect: handleImageSelection,
     }
@@ -344,7 +360,7 @@ const Act2S = ({ navigation }) => {
 
     const congratulations = () => {
         return new Promise((resolve, reject) => {
-            const message = 'Felicidades, has completado la fase con exito!'
+            const message = 'Felicidades, has completado la Etapa con exito!'
             Speech.speak(message, {
                 language: 'es-ES',
                 pitch: 1.0,
@@ -368,7 +384,7 @@ const Act2S = ({ navigation }) => {
         >
             <View style={styles.header}>
                 <Text style={styles.instructions1}>
-                    Actividad 3: Descubrimiento del oído
+                    Actividad 2: Descubrimiento del oído
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image
@@ -388,12 +404,35 @@ const Act2S = ({ navigation }) => {
                     >
                         {index < levels.length ? (
                             <BuildSelectionGame
+                                key={index}
                                 config={config}
                                 levelInfo={levels[index]}
                                 giveWelcomeEnable={isBegin && index == 0}
                             />
                         ) : (
-                            <Text>Felicidades [Pasar a siguiente fase]</Text>
+                            <View style={StyleSheet.absoluteFill}>
+                                <TouchableOpacity
+                                    style={StyleSheet.absoluteFill}
+                                    onPress={() =>
+                                        navigation.navigate('Actividad4S')
+                                    }
+                                >
+                                    <BlurView
+                                        intensity={100}
+                                        style={StyleSheet.absoluteFill}
+                                    >
+                                        <LottieView
+                                            source={require('../../../../src/component/Celebration.json')}
+                                            autoPlay
+                                            loop
+                                            style={styles.lottie}
+                                        />
+                                        <Text style={styles.floatingText}>
+                                            ¡Felicidades! Lo lograste!
+                                        </Text>
+                                    </BlurView>
+                                </TouchableOpacity>
+                            </View>
                         )}
                     </Animatable.View>
                 </View>
@@ -426,12 +465,12 @@ const Act2S = ({ navigation }) => {
                     ))}
                 </BlurView>
             </View>
-            <TouchableOpacity
+            {/* <TouchableOpacity
                 style={styles.cajaBoton}
                 onPress={() => navigation.navigate('Actividad4S')}
             >
                 <Text style={styles.TextoBoton}>--►</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
         </ImageBackground>
     )
 }
@@ -478,6 +517,7 @@ const styles = StyleSheet.create({
         height: '100%',
         alignItems: 'center',
         justifyContent: 'space-evenly',
+        resizeMode: 'contain',
     },
     imageContainer: {
         flexDirection: 'row',
@@ -561,6 +601,18 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         color: '#d32f2f',
+    },
+    lottie: { width: 700, height: 700 },
+    floatingText: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: 'black',
+        textAlign: 'center',
+        position: 'absolute', // Asegura que el texto se posicione sobre la animación
+        top: '40%', // Ajusta según lo necesites
+        left: '50%', // Centra horizontalmente
+        transform: [{ translateX: 150 }], // Ajusta para centrar el texto con un valor de desplazamiento
+        zIndex: 10, // Asegura que el texto esté por encima de la animación
     },
 })
 

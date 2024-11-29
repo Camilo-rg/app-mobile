@@ -548,31 +548,38 @@ const Act5A = ({ navigation }) => {
                 </BlurView>
             </View>
             <View style={{ alignSelf: 'flex-end' }}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
                         navigation.navigate('Fases')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
 
             {showCelebration && (
                 <View style={styles.celebrationContainer}>
-                    <LottieView
-                        source={explo}
-                        autoPlay
-                        loop={false}
-                        style={{ width: 500, height: 350 }}
-                    />
-                    <Animatable.Text
-                        animation='bounceIn'
-                        duration={3000}
-                        style={styles.floatingText}
+                    <TouchableOpacity
+                        style={StyleSheet.absoluteFill}
+                        onPress={() => navigation.navigate('Fases')}
                     >
-                        ¡Felicidades Lo lograste manito!
-                    </Animatable.Text>
+                        <BlurView intensity={100} style={StyleSheet.absoluteFill}>
+                            <LottieView
+                                source={explo}
+                                autoPlay
+                                loop
+                                style={{ width: 500, height: 350, left: '10%' }}
+                            />
+                            <Animatable.Text
+                                animation='bounceIn'
+                                duration={3000}
+                                style={styles.floatingText}
+                            >
+                                ¡Felicidades Lo lograste!
+                            </Animatable.Text>
+                        </BlurView>
+                    </TouchableOpacity>
                 </View>
             )}
         </ImageBackground>
@@ -708,7 +715,14 @@ const styles = StyleSheet.create({
         zIndex: 10, // Asegurarse de que se muestre por encima de otros elementos
     },
     floatingText: {
-        fontSize: 20,
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: 'black',
+        textAlign: 'center',
+        position: 'absolute', // Asegura que el texto se posicione sobre la animación
+        top: '50%', // Ajusta según lo necesites
+        left: '25%', // Centra horizontalmente
+        transform: [{ translateX: -40 }], // Ajusta para centrar el texto con un valor de desplazamiento
         zIndex: 10,
     },
 })

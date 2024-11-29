@@ -1,5 +1,12 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { View, Image, Text, ImageBackground, TouchableOpacity } from 'react-native'
+import {
+    View,
+    Image,
+    Text,
+    ImageBackground,
+    TouchableOpacity,
+    StyleSheet,
+} from 'react-native'
 import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
@@ -124,13 +131,13 @@ const Act4C = ({ navigation }) => {
         const arrayListPila1 = obtenerLibros(1)
         const arrayListPila2 = obtenerLibros(2)
 
-        console.log('arrayListPila1:', arrayListPila1)
-        console.log('arrayListPila2:', arrayListPila2)
+        /* console.log('arrayListPila1:', arrayListPila1)
+        console.log('arrayListPila2:', arrayListPila2) */
 
         setPila1(arrayListPila1.slice(0, 10))
         setPila2(arrayListPila2.slice(0, 10))
-        console.log('Estado pila1 después de set: ', pila1)
-        console.log('Estado pila2 después de set: ', pila2)
+        /* console.log('Estado pila1 después de set: ', pila1)
+        console.log('Estado pila2 después de set: ', pila2) */
     }
 
     const obtenerLibros = listaId => {
@@ -234,21 +241,26 @@ const Act4C = ({ navigation }) => {
     return (
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             {showCelebration ? (
-                <View style={styles.celebrationContainer}>
-                    <LottieView
-                        source={celebracion}
-                        autoPlay
-                        loop={false}
-                        style={{ width: 500, height: 340 }}
-                    />
-                    <Animatable.Text
-                        animation='bounceIn'
-                        duration={3000}
-                        style={styles.floatingText}
-                    >
-                        ¡Felicidades Lo lograste manito!
-                    </Animatable.Text>
-                </View>
+                <TouchableOpacity
+                    style={StyleSheet.absoluteFill}
+                    onPress={() => navigation.navigate('Actividad5cL1')}
+                >
+                    <View style={styles.celebrationContainer}>
+                        <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop={false}
+                            style={{ width: 500, height: 340 }}
+                        />
+                        <Animatable.Text
+                            animation='bounceIn'
+                            duration={3000}
+                            style={styles.floatingText}
+                        >
+                            ¡Felicidades Lo lograste manito!
+                        </Animatable.Text>
+                    </View>
+                </TouchableOpacity>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -358,10 +370,10 @@ const Act4C = ({ navigation }) => {
                                         />
                                     </Droppable>
                                     {pila1.map((libro, index) => {
-                                        console.log(
+                                        /* console.log(
                                             'Renderizando libro de pila1: ',
                                             libro
-                                        )
+                                        ) */
                                         if (index === pila1.length - 1) {
                                             return (
                                                 <Draggable
@@ -463,10 +475,10 @@ const Act4C = ({ navigation }) => {
                                     }}
                                 >
                                     {pila2.map((libro, index) => {
-                                        console.log(
+                                        /* console.log(
                                             'Renderizando libro de pila2: ',
                                             libro
-                                        )
+                                        ) */
                                         if (index === pila2.length - 1) {
                                             return (
                                                 <Draggable

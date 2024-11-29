@@ -211,26 +211,31 @@ const Act3C = ({ navigation }) => {
     return (
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             {showCelebration ? (
-                <View style={styles.celebrationContainer}>
-                    <LottieView
-                        source={celebracion}
-                        autoPlay
-                        loop={false}
-                        style={{ width: 500, height: 340 }}
-                    />
-                    <Animatable.Text
-                        animation='bounceIn'
-                        duration={3000}
-                        style={styles.floatingText}
-                    >
-                        ¡Felicidades Lo lograste manito!
-                    </Animatable.Text>
-                </View>
+                <TouchableOpacity
+                    style={StyleSheet.absoluteFill}
+                    onPress={() => navigation.navigate('Actividad4C')}
+                >
+                    <View style={styles.celebrationContainer}>
+                        <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop={false}
+                            style={{ width: 500, height: 340 }}
+                        />
+                        <Animatable.Text
+                            animation='bounceIn'
+                            duration={3000}
+                            style={styles.floatingText}
+                        >
+                            ¡Felicidades Lo lograste manito!
+                        </Animatable.Text>
+                    </View>
+                </TouchableOpacity>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
                         <Text style={styles.instructions1}>
-                            Actividad 3: Ayudando a Anita
+                            Actividad 3: Ayudando a Ana
                         </Text>
                     </View>
                     <View style={styles.innerContainer}>
@@ -371,7 +376,7 @@ const Act3C = ({ navigation }) => {
             )}
 
             {/* Botón de navegación */}
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
@@ -381,7 +386,7 @@ const Act3C = ({ navigation }) => {
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

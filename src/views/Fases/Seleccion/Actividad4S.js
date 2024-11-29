@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, TouchableOpacity, Image, Alert, StyleSheet } from 'react-native'
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    Image,
+    Alert,
+    StyleSheet,
+    ImageBackground,
+} from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import * as Speech from 'expo-speech'
 import { Ionicons } from '@expo/vector-icons'
@@ -7,14 +15,7 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import congratulationAnimation from '../../../../src/component/Celebration.json'
-
-/* export default function App() {
-    return (
-        <View style={styles.container}>
-            <FamilyActivity />
-        </View>
-    )
-} */
+import { useFonts } from 'expo-font'
 
 const Act4S = ({ navigation }) => {
     const [selectedEnunciado, setSelectedEnunciado] = useState(null)
@@ -29,7 +30,8 @@ const Act4S = ({ navigation }) => {
         })
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
         Speech.speak(
-            'Te presento a la familia de Juanita. Escucha los comandos y selecciona lo que se te pide.',
+            'Te presento ',
+            //a la familia de Juanita. Escucha los comandos y selecciona lo que se te pide.
             {
                 language: 'es-ES',
                 voice: 'es-es-x-ana#female_2-local',
@@ -215,135 +217,221 @@ const Act4S = ({ navigation }) => {
         }
     }
 
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+    })
+
+    if (!fontsLoaded) {
+        return null
+    }
+    const animaciones = {
+        animation: 'rotate',
+        duration: 3000,
+        easing: 'linear',
+        iterationCount: 'infinite',
+    }
+    //region PANTALLA
     return (
-        <View style={styles.container}>
-            <View style={styles.activityContainer}>
-                <View style={styles.familyContainer}>
-                    <Image
-                        source={require('../../../../assets/Actimg/family.png')}
-                        style={styles.familyImage}
-                    />
+        <ImageBackground
+            source={require('../../../../assets/Actfondos/wallpaper7.png')}
+            style={styles.container}
+        >
+            <View style={styles.innerContainer}>
+                <View style={styles.activityContainer}>
+                    <View style={styles.familyContainer}>
+                        <Image
+                            source={require('../../../../assets/Actimg/family.png')}
+                            style={styles.familyImage}
+                        />
 
-                    {familyMembers.map(member => (
-                        <TouchableOpacity
-                            key={member.id}
-                            style={[
-                                styles.familyMemberOverlay,
-                                member.style,
-                                correctSelections[member.id]
-                                    ? styles.correctSelection
-                                    : null,
-                                incorrectMember === member.id
-                                    ? styles.incorrectSelection
-                                    : null,
-                            ]}
-                            onPress={() => handleSelectMember(member)}
-                        >
-                            <Text style={styles.memberLabel}>{member.name}</Text>
-                        </TouchableOpacity>
-                    ))}
-                </View>
-
-                <View style={styles.enunciadosContainer}>
-                    <Text style={styles.title}>
-                        Actividad 4: La familia de Juanita
-                    </Text>
-
-                    {enunciados.map(enunciado => (
-                        <View key={enunciado.id} style={styles.enunciadoRow}>
+                        {familyMembers.map(member => (
                             <TouchableOpacity
+                                key={member.id}
                                 style={[
-                                    styles.enunciadoButton,
-                                    selectedEnunciado === enunciado.id
-                                        ? styles.selectedEnunciado
-                                        : null,
-                                    correctSelections[enunciado.id]
+                                    styles.familyMemberOverlay,
+                                    member.style,
+                                    correctSelections[member.id]
                                         ? styles.correctSelection
                                         : null,
+                                    incorrectMember === member.id
+                                        ? styles.incorrectSelection
+                                        : null,
                                 ]}
-                                onPress={() => handleSpeakCommand(enunciado)}
+                                onPress={() => handleSelectMember(member)}
                             >
-                                <Text style={styles.enunciadoText}>
-                                    {enunciado.text}
-                                </Text>
+                                <Text style={styles.memberLabel}>{member.name}</Text>
                             </TouchableOpacity>
-                            {/* Bocina */}
-                            <TouchableOpacity
-                                onPress={() =>
-                                    Speech.speak(enunciado.text, {
-                                        language: 'es-ES',
-                                        voice: 'es-es-x-ana#female_2-local',
-                                        rate: 1.5,
-                                        pitch: 1,
-                                        volume: 1,
-                                    })
-                                }
-                            >
-                                <Ionicons
-                                    name='volume-high-outline'
-                                    size={24}
-                                    color='#37A7D3'
-                                    style={styles.bocinaIcon}
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    ))}
-                </View>
+                        ))}
+                    </View>
 
-                {/* Error Counter Display */}
-                <View style={styles.errorCounter}>
-                    <Text style={styles.errorText}>Errores: {errorCount} / 10</Text>
-                </View>
+                    <View style={styles.enunciadosContainer}>
+                        <Text style={styles.title}>
+                            Actividad 4: La familia de Juanita
+                        </Text>
 
-                {showCongratulations && (
-                    <BlurView intensity={100} style={StyleSheet.absoluteFill}>
-                        <TouchableOpacity
-                            style={StyleSheet.absoluteFill}
-                            onPress={() => navigation.navigate('Fases')}
-                        >
-                            <Animatable.View
-                                animation='zoomIn'
-                                duration={1500}
-                                style={styles.congratulationsContainer}
-                            >
-                                <LottieView
-                                    source={congratulationAnimation}
-                                    autoPlay
-                                    loop
-                                    style={styles.lottieAnimation}
-                                />
-                                <Animatable.Text
-                                    animation='pulse'
-                                    iterationCount='infinite'
-                                    style={styles.congratulationsText}
+                        {enunciados.map(enunciado => (
+                            <View key={enunciado.id} style={styles.enunciadoRow}>
+                                <TouchableOpacity
+                                    style={[
+                                        styles.enunciadoButton,
+                                        selectedEnunciado === enunciado.id
+                                            ? styles.selectedEnunciado
+                                            : null,
+                                        correctSelections[enunciado.id]
+                                            ? styles.correctSelection
+                                            : null,
+                                    ]}
+                                    onPress={() => handleSpeakCommand(enunciado)}
                                 >
-                                    🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
-                                </Animatable.Text>
-                            </Animatable.View>
-                        </TouchableOpacity>
-                    </BlurView>
-                )}
+                                    <Text style={styles.enunciadoText}>
+                                        {enunciado.text}
+                                    </Text>
+                                </TouchableOpacity>
+                                {/* Bocina */}
+                                <TouchableOpacity
+                                    onPress={() =>
+                                        Speech.speak(enunciado.text, {
+                                            language: 'es-ES',
+                                            voice: 'es-es-x-ana#female_2-local',
+                                            rate: 1.5,
+                                            pitch: 1,
+                                            volume: 1,
+                                        })
+                                    }
+                                >
+                                    <Ionicons
+                                        name='volume-high-outline'
+                                        size={24}
+                                        color='#37A7D3'
+                                        style={styles.bocinaIcon}
+                                    />
+                                </TouchableOpacity>
+                            </View>
+                        ))}
+                    </View>
+
+                    {/* Error Counter Display */}
+                    <View style={styles.errorCounter}>
+                        <Text style={styles.errorText}>
+                            Errores: {errorCount} / 10
+                        </Text>
+                    </View>
+
+                    {showCongratulations && (
+                        <BlurView intensity={100} style={StyleSheet.absoluteFill}>
+                            <TouchableOpacity
+                                style={StyleSheet.absoluteFill}
+                                onPress={() => navigation.navigate('Fases')}
+                            >
+                                <Animatable.View
+                                    animation='zoomIn'
+                                    duration={1500}
+                                    style={styles.congratulationsContainer}
+                                >
+                                    <LottieView
+                                        source={congratulationAnimation}
+                                        autoPlay
+                                        loop
+                                        style={styles.lottieAnimation}
+                                    />
+                                    <Animatable.Text
+                                        animation='pulse'
+                                        iterationCount='infinite'
+                                        style={styles.congratulationsText}
+                                    >
+                                        🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                                    </Animatable.Text>
+                                </Animatable.View>
+                            </TouchableOpacity>
+                        </BlurView>
+                    )}
+                </View>
+                <BlurView intensity={200} style={styles.blurPuntaje}>
+                    <View>
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </View>
+                    <View style={styles.viewScore}>
+                        <Text style={{ fontSize: 40 }}>0</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', marginTop: 20 }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                </BlurView>
             </View>
-        </View>
+        </ImageBackground>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#FFF',
         alignItems: 'center',
         justifyContent: 'center',
     },
+    innerContainer: {
+        //backgroundColor: 'gray',
+        flex: 0.85,
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+        width: '92%',
+    },
     activityContainer: {
+        flex: 0.84,
         flexDirection: 'row',
         alignItems: 'center',
+        backgroundColor: 'rgba(255, 255, 255, 0.85)',
+        borderRadius: 30,
     },
     familyContainer: {
         width: 400,
         height: 300,
-        marginRight: 20,
+        marginRight: 10,
         position: 'relative',
+        //borderWidth: 1,
     },
     familyImage: {
         width: '100%',
@@ -401,6 +489,7 @@ const styles = StyleSheet.create({
     },
     bocinaIcon: {
         marginLeft: 10,
+        marginRight: 10,
     },
     errorCounter: {
         position: 'absolute',
@@ -414,7 +503,7 @@ const styles = StyleSheet.create({
     },
     congratulationsContainer: {
         position: 'absolute',
-        top: 0,
+        top: 50,
         left: 0,
         right: 0,
         bottom: 200,
@@ -422,8 +511,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     lottieAnimation: {
-        width: 300,
-        height: 200,
+        width: 500,
+        height: 400,
         // Añade un margen inferior para separar la animación del texto
     },
     congratulationsText: {
@@ -432,6 +521,37 @@ const styles = StyleSheet.create({
         marginTop: 10,
         textAlign: 'center',
         fontWeight: 'bold',
+    },
+    blurPuntaje: {
+        flex: 0.15,
+        overflow: 'hidden',
+        borderRadius: 30,
+        alignItems: 'center',
+        /* borderStyle: 'dashed',
+        borderWidth: 2,
+        borderColor: '#5f9ea0', */
+    },
+    viewScore: {
+        alignItems: 'center',
+        borderWidth: 2,
+        width: '50%',
+        borderRadius: 20,
+    },
+    estampillas: {
+        width: 55,
+        height: 55,
+        resizeMode: 'stretch',
+    },
+    txtPuntajeInterno: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: '#06AED5',
+    },
+    txtpuntaje: {
+        fontSize: 17,
+        fontFamily: 'Ocean',
+        color: '#06AED5',
+        margin: 20,
     },
 })
 

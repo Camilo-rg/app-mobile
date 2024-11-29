@@ -8,8 +8,12 @@ import {
     StyleSheet,
     ScrollView,
     ImageBackground,
+    StatusBar,
 } from 'react-native'
 import * as Speech from 'expo-speech'
+import { BlurView } from 'expo-blur'
+import { useFonts } from 'expo-font'
+import * as Animatable from 'react-native-animatable'
 import * as ScreenOrientation from 'expo-screen-orientation'
 
 const frutilla = require('../../../../assets/Actimg/frutilla.png')
@@ -116,7 +120,7 @@ const Act5D = ({ navigation }) => {
     })
 
     const iniciarActividad = () => {
-        Speech.speak('Cual es su sabor?', {
+        Speech.speak('Bienvenido', {
             language: 'es-ES',
             voice: 'es-es-x-ana#female_2-local',
             rate: 1.5,
@@ -183,11 +187,17 @@ const Act5D = ({ navigation }) => {
 
     const avanzarNivel = () => {
         if (nivel === 5) {
-            Alert.alert('¡Felicidades!', '¡Has completado el juego!')
-            setNivel(0)
-            setErrores(0)
-            cambiarObjeto()
-            navigation.navigate('Fases')
+            Alert.alert('¡Felicidades!', '¡Has completado el juego!', [
+                {
+                    text: 'OK',
+                    onPress: () => {
+                        setNivel(0)
+                        setErrores(0)
+                        cambiarObjeto()
+                        navigation.navigate('Fases') // Navegación segura aquí
+                    },
+                },
+            ])
         } else {
             setNivel(prev => prev + 1)
             setErrores(0)
@@ -349,74 +359,157 @@ const Act5D = ({ navigation }) => {
         })
     }
 
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+    })
+
+    if (!fontsLoaded) {
+        return null
+    }
+
+    const animaciones = {
+        animation: 'rotate',
+        duration: 3000,
+        easing: 'linear',
+        iterationCount: 'infinite',
+    }
+    //region PANTALLA
     return (
-        <ImageBackground source={fondo} style={styles.background}>
-            <ScrollView contentContainerStyle={styles.container}>
-                <View style={styles.nivelContainer}>
-                    <Text style={styles.nivelTexto}>Nivel: {nivel}/5</Text>
+        <ImageBackground
+            source={require('../../../../assets/Actfondos/wallpaper5.png')}
+            style={styles.container}
+        >
+            <StatusBar hidden={true} />
+            <View
+                style={{
+                    marginLeft: 40,
+                    alignSelf: 'flex-start',
+                }}
+            >
+                <Text style={styles.nameActi}>Actividad 5: ¿Qué soy?</Text>
+            </View>
+            <View style={styles.innerContainer}>
+                <View style={styles.contenedorActividad}>
+                    <View style={styles.nivelContainer}>
+                        <Text style={styles.nivelTexto}>Nivel: {nivel}/5</Text>
+                    </View>
+                    <View style={styles.nivelErrores}>
+                        <Text style={styles.nivelTexto}>Errores: {errores}/10</Text>
+                    </View>
+                    <Text style={styles.instrucciones}>
+                        Presiona el bocina debajo, luego de escuchar la pregunta,
+                        escoge cual es la opcion que describe el objeto que se
+                        encuentra arriba.
+                    </Text>
+                    <View style={styles.tableContainer}>
+                        <Image source={mesa} style={styles.mesa} />
+                        <Image
+                            source={objeto.imagen}
+                            style={[styles.objeto, posicionStyles[objeto.posicion]]}
+                        />
+                    </View>
+                    <View style={styles.opcionesContainer}>
+                        <Opcion
+                            titulo='¿Cuál es su sabor?'
+                            opciones={['Dulce', 'Amargo', 'Salado', 'Ácido']}
+                            onSeleccionar={seleccion =>
+                                manejarOpcionSeleccionada('nombre', seleccion)
+                            }
+                            categoria='nombre'
+                            seleccionCorrecta={objeto.nombre}
+                            seleccion={selecciones.nombre}
+                            nivel={nivel}
+                        />
+                        <Opcion
+                            titulo='¿Qué es?'
+                            opciones={['Color', 'Animal', 'Fruta', 'Ropa']}
+                            onSeleccionar={seleccion =>
+                                manejarOpcionSeleccionada('categoria', seleccion)
+                            }
+                            categoria='categoria'
+                            seleccionCorrecta={objeto.categoria}
+                            seleccion={selecciones.categoria}
+                            nivel={nivel}
+                        />
+                        <Opcion
+                            titulo='¿De qué color es?'
+                            opciones={['Purpura', 'Amarillo', 'Rojo', 'Verde']}
+                            onSeleccionar={seleccion =>
+                                manejarOpcionSeleccionada('color', seleccion)
+                            }
+                            categoria='color'
+                            seleccionCorrecta={objeto.color}
+                            seleccion={selecciones.color}
+                            nivel={nivel}
+                        />
+                        <Opcion
+                            titulo='¿Donde esta?'
+                            opciones={['Arriba', 'Abajo', 'Derecha', 'Izquierda']}
+                            onSeleccionar={seleccion =>
+                                manejarOpcionSeleccionada('posicion', seleccion)
+                            }
+                            categoria='posicion'
+                            seleccionCorrecta={objeto.posicion}
+                            seleccion={selecciones.posicion}
+                            nivel={nivel}
+                        />
+                    </View>
                 </View>
-                <View style={styles.nivelErrores}>
-                    <Text style={styles.nivelTexto}>Errores: {errores}/10</Text>
-                </View>
-                <Text style={styles.instrucciones}>
-                    Presiona el parlante del lado izquierdo de cada recuadro
-                    amarillo, luego de escuchar la pregunta, escoge cual es la opcion
-                    que describe el objeto que se encuentra encerrado en el circulo.
-                </Text>
-                <View style={styles.tableContainer}>
-                    <Image source={mesa} style={styles.mesa} />
-                    <Image
-                        source={objeto.imagen}
-                        style={[styles.objeto, posicionStyles[objeto.posicion]]}
-                    />
-                </View>
-                <View style={styles.opcionesContainer}>
-                    <Opcion
-                        titulo='¿Cuál es su sabor?'
-                        opciones={['Dulce', 'Amargo', 'Salado', 'Ácido']}
-                        onSeleccionar={seleccion =>
-                            manejarOpcionSeleccionada('nombre', seleccion)
-                        }
-                        categoria='nombre'
-                        seleccionCorrecta={objeto.nombre}
-                        seleccion={selecciones.nombre}
-                        nivel={nivel}
-                    />
-                    <Opcion
-                        titulo='¿Qué es?'
-                        opciones={['Color', 'Animal', 'Fruta', 'Ropa']}
-                        onSeleccionar={seleccion =>
-                            manejarOpcionSeleccionada('categoria', seleccion)
-                        }
-                        categoria='categoria'
-                        seleccionCorrecta={objeto.categoria}
-                        seleccion={selecciones.categoria}
-                        nivel={nivel}
-                    />
-                    <Opcion
-                        titulo='¿De qué color es?'
-                        opciones={['Purpura', 'Amarillo', 'Rojo', 'Verde']}
-                        onSeleccionar={seleccion =>
-                            manejarOpcionSeleccionada('color', seleccion)
-                        }
-                        categoria='color'
-                        seleccionCorrecta={objeto.color}
-                        seleccion={selecciones.color}
-                        nivel={nivel}
-                    />
-                    <Opcion
-                        titulo='¿Donde esta?'
-                        opciones={['Arriba', 'Abajo', 'Derecha', 'Izquierda']}
-                        onSeleccionar={seleccion =>
-                            manejarOpcionSeleccionada('posicion', seleccion)
-                        }
-                        categoria='posicion'
-                        seleccionCorrecta={objeto.posicion}
-                        seleccion={selecciones.posicion}
-                        nivel={nivel}
-                    />
-                </View>
-            </ScrollView>
+                <BlurView intensity={160} style={styles.blurPuntaje}>
+                    <View>
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </View>
+                    <View style={styles.viewScore}>
+                        <Text style={{ fontSize: 40 }}>0</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <View>
+                            <Animatable.Image
+                                {...animaciones}
+                                style={styles.estampillas}
+                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                            />
+                        </View>
+                        <View
+                            style={{ alignSelf: 'flex-end', flexDirection: 'row' }}
+                        >
+                            <Text style={styles.txtPuntajeInterno}> x </Text>
+                            <Text style={styles.txtPuntajeInterno}>0</Text>
+                        </View>
+                    </View>
+                </BlurView>
+            </View>
         </ImageBackground>
     )
 }
@@ -445,25 +538,74 @@ const styles = StyleSheet.create({
     },
     mesa: { width: 240, height: 100, resizeMode: 'contain' }, // Reducido el tamaño de la mesa
     objeto: { width: 50, height: 50, borderRadius: 30 }, // Reducido el tamaño del objeto
+    nameActi: {
+        fontSize: 30,
+        fontFamily: 'Akaju',
+        color: '#a0522d',
+        textAlign: 'left',
+        marginTop: -10,
+        textShadowColor: 'rgba(0, 0, 0, 0.2)',
+        textShadowOffset: { width: 1, height: 2 },
+        textShadowRadius: 10,
+    },
     container: {
-        flexGrow: 1,
-        padding: 0,
-        backgroundColor: '#FFF5E1',
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    innerContainer: {
+        flex: 0.95,
+        flexDirection: 'row',
+        width: '95%',
+        justifyContent: 'space-between',
+    },
+    contenedorActividad: {
+        flex: 0.82,
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        borderRadius: 30,
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: '100%',
+        padding: 10,
+    },
+    blurPuntaje: {
+        flex: 0.16,
+        overflow: 'hidden',
+        borderRadius: 30,
+        alignItems: 'center',
+    },
+    viewScore: {
+        alignItems: 'center',
+        borderWidth: 2,
+        width: '50%',
+        borderRadius: 20,
+    },
+    estampillas: {
+        width: 55,
+        height: 55,
+        resizeMode: 'stretch',
+    },
+    txtPuntajeInterno: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: '#a0522d',
+    },
+    txtpuntaje: {
+        fontSize: 20,
+        fontFamily: 'Ocean',
+        color: '#a0522d',
+        margin: 20,
     },
     instrucciones: {
         textAlign: 'center',
-        fontSize: 15, // Reducido el tamaño de fuente
+        fontSize: 16, // Reducido el tamaño de fuente
         color: '#34495e',
-        marginBottom: 14,
+        marginBottom: 20,
         paddingHorizontal: 70,
-        marginTop: 15,
+        marginTop: 10,
     },
     nivelContainer: {
         position: 'absolute',
-        top: 5,
+        top: 60,
         left: 5,
         backgroundColor: '#f1c40f',
         padding: 4,
@@ -471,7 +613,7 @@ const styles = StyleSheet.create({
     },
     nivelErrores: {
         position: 'absolute',
-        top: 7,
+        top: 60,
         right: 5,
         backgroundColor: '#e74c3c',
         padding: 4,

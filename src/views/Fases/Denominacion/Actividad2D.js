@@ -79,12 +79,12 @@ const Act2D = ({ navigation }) => {
             headerShown: false,
         })
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-        // setModalVisible(true);
-
-        // setTimeout(() => {
-        // speak('Selecciona las cualidades y características pertenecientes al objeto para que este se termine de formar.')
-        // }, 1500)
-
+        setModalVisible(true)
+        setTimeout(() => {
+            speak(
+                'Selecciona las cualidades y características pertenecientes al objeto para que este se termine de formar.'
+            )
+        }, 1500)
         chooseItems()
     }, [])
 
@@ -251,7 +251,7 @@ const Act2D = ({ navigation }) => {
             setModalVisible(false)
         }
     }
-
+    //region PANTALLA
     return (
         <View style={styles.container}>
             <StatusBar hidden={true} />
@@ -260,6 +260,17 @@ const Act2D = ({ navigation }) => {
                 source={require('../../../../assets/fondo2.png')}
                 style={styles.backgroundImage}
             />
+            <View
+                style={{
+                    marginLeft: 40,
+                    alignSelf: 'flex-start',
+                    marginBottom: -20,
+                }}
+            >
+                <Text style={styles.instructions1}>
+                    Actividad 2: Completando Trazos
+                </Text>
+            </View>
 
             <Modal
                 animationType='slide'
@@ -352,6 +363,12 @@ const Act2D = ({ navigation }) => {
                 : require('./assets/img/estampillas/estampillaMorada.png')
           } style={{ width: 70, height: 70 }} /> */}
             <View style={styles.overlay}>
+                <View>
+                    <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                </View>
+                <View style={styles.viewScore}>
+                    <Text style={{ fontSize: 40 }}>0</Text>
+                </View>
                 <View style={styles.childOverlay}>
                     <Animatable.Image
                         animation='rotate'
@@ -506,34 +523,56 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
     },
-
+    instructions1: {
+        fontSize: 30,
+        fontFamily: 'Akaju',
+        color: '#228b22',
+        textAlign: 'left',
+        textShadowColor: 'rgba(0, 0, 0, 0.2)',
+        textShadowOffset: { width: 1, height: 2 },
+        textShadowRadius: 10,
+    },
     // Estampillas
     imagePoint: {
         height: 50,
         width: 50,
     },
-
+    txtpuntaje: {
+        fontSize: 20,
+        fontFamily: 'Ocean',
+        color: '#06AED5',
+        //margin: 20,
+    },
+    viewScore: {
+        alignItems: 'center',
+        borderWidth: 2,
+        width: '50%',
+        borderRadius: 20,
+    },
     overlay: {
-        top: 65,
-        right: 25,
+        top: 60,
+        right: 40,
         borderRadius: 10,
         padding: 10,
         position: 'absolute',
-        backgroundColor: 'white',
+        backgroundColor: 'rgba(255, 255, 255, 0.5)',
         display: 'flex',
-        gap: 40,
+        gap: 3,
+        alignItems: 'center',
+        //borderWidth: 1,
     },
 
     childOverlay: {
         width: 'max-content',
         // padding: 15,
-        // backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        //backgroundColor: 'rgba(255, 255, 255, 0.9)',
         display: 'flex',
         flexDirection: 'row',
-        gap: 7,
+        gap: 5,
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 100,
+        //borderWidth: 1,
     },
 
     pointStyle: {
