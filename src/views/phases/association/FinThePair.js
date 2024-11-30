@@ -73,7 +73,7 @@ const DragAndDropImage = ({ img, onDrop }) => {
     )
 }
 
-const Act1A = ({ navigation }) => {
+const FinThePair = ({ navigation }) => {
     const [dropZones, setDropZones] = useState([])
     const [droppedItems, setDroppedItems] = useState({})
 
@@ -87,15 +87,6 @@ const Act1A = ({ navigation }) => {
             ScreenOrientation.unlockAsync()
         }
     }, [])
-
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
 
     const sampleImages = [
         {
@@ -448,4 +439,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default Act1A
+export default FinThePair

@@ -1,6 +1,6 @@
 {
-    "newArchEnabled": true,
     "expo": {
+        "newArchEnabled": true,
         "name": "Aprendiendo Inocente",
         "slug": "aprendiendo_inocente",
         "version": "1.0.0",

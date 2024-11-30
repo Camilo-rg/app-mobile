@@ -114,7 +114,7 @@ const BuildAsociativeDescriptionGame = ({
     }
 
     const build = async () => {
-        await chooseCorrect()
+        chooseCorrect()
         await initialSounds()
         setIsDisabled(false)
     }
@@ -183,7 +183,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
     const chooseCorrectAsociation = () => {
         const imagesRepertory = [leftImages, rigthImages]
         const randomChoosedIndex = getRandom(imagesRepertory.length)
-        const choosedAsociation = config.asociations[randomChoosedIndex]
+        const choossedAssociation = config.asociations[randomChoosedIndex]
         const choosedRepresentativeImage = choosedAsociation.placeImage
         setCorrectAsociationImage(choosedRepresentativeImage)
         setCorrectAsociation(choosedAsociation)
@@ -192,7 +192,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
     const giveIndication = async () => {
         Speech.stop()
         await speak(
-            'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imagenes que esten conectadas con la mostrada al centro'
+            'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imágenes que estén conectadas con la mostrada al centro'
         )
     }
 

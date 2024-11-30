@@ -150,7 +150,7 @@ const Act1S = ({ navigation }) => {
                 setLevel(level > 1 ? level - 1 : 1)
                 setIncorrectSelection(null)
                 setCorrectSelection(null)
-                Alert.alert('Intenta denuevo!', 'Vuelve al nivel anterior.')
+                Alert.alert('Intenta de nuevo!', 'Vuelve al nivel anterior.')
                 if (level - 1 >= 1 && textData[level - 1]) {
                     Speech.speak(textData[level - 1][0].text, {
                         language: 'es-ES',

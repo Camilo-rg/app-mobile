@@ -15,7 +15,7 @@ import * as ScreenOrientation from 'expo-screen-orientation'
 import { useIsFocused } from '@react-navigation/native'
 import { RFPercentage, RFValue } from 'react-native-responsive-fontsize'
 
-const Fases = ({ navigation }) => {
+const Phases = ({ navigation }) => {
     const isFocused = useIsFocused()
 
     useEffect(() => {
@@ -26,7 +26,7 @@ const Fases = ({ navigation }) => {
 
         /* return () => {
             ScreenOrientation.unlockAsync()
-        } */
+        } 
 
         // Opcional: Limpiar la orientación cuando el componente se desmonte
         /* return () => {
@@ -65,7 +65,7 @@ const Fases = ({ navigation }) => {
             </View>
 
             <View style={styles.body}>
-                <View style={styles.viewPosi}>
+                <View style={styles.bodyContainer}>
                     <TouchableOpacity
                         onPress={() => navigation.navigate('Actividad4A')}
                     >
@@ -89,7 +89,7 @@ const Fases = ({ navigation }) => {
                         </View>
                     </TouchableOpacity>
                 </View>
-                <View style={styles.viewPosi}>
+                <View style={styles.bodyContainer}>
                     <TouchableOpacity
                         onPress={() => navigation.navigate('Actividad2C')}
                     >
@@ -102,7 +102,7 @@ const Fases = ({ navigation }) => {
                         </View>
                     </TouchableOpacity>
                 </View>
-                <View style={styles.viewPosi}>
+                <View style={styles.bodyContainer}>
                     <TouchableOpacity
                         onPress={() => navigation.navigate('Actividad1D')}
                     >
@@ -135,10 +135,8 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         justifyContent: 'space-between',
-        //alignItems: 'center',
     },
     header: {
-        //backgroundColor: '#00BFFF',
         backgroundColor: 'rgba(0, 191, 255, 0.8)',
     },
     headerContent: {
@@ -156,22 +154,18 @@ const styles = StyleSheet.create({
     name: {
         fontSize: 40,
         color: '#FFFFFF',
-        //fontWeight: '800',
         fontFamily: 'Ocean',
-        //color: '#06AED5',
     },
     body: {
         flex: 0.95,
         alignItems: 'center',
         alignSelf: 'center',
-        //padding: 20,
-        //borderWidth: 1,
         width: '85%',
         marginBottom: 50,
         backgroundColor: 'rgba(255, 232, 255,  0.5)',
         borderRadius: 20,
     },
-    viewPosi: {
+    bodyContainer: {
         flex: 1,
         flexDirection: 'row',
     },
@@ -202,7 +196,6 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         resizeMode: 'contain',
-        //backgroundColor: 'rgba(0, 191, 255, 0.5)',
     },
     info: {
         fontSize: 17,
@@ -211,4 +204,4 @@ const styles = StyleSheet.create({
     },
 })
 
-export default Fases
+export default Phases
