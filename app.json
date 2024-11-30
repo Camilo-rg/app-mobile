@@ -1,47 +1,46 @@
 {
-  "expo": {
-    "name": "Aprendiendo Inocente",
-    "slug": "aprendiendo_inocente",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
-    "ios": {
-      "supportsTablet": true,
-      "requireFullScreen": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "package": "com.darkphurion.aprendiendo_inocente"
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      [
-        "expo-screen-orientation",
-        {
-          "initialOrientation": "DEFAULT"
+    "newArchEnabled": true,
+    "expo": {
+        "name": "Aprendiendo Inocente",
+        "slug": "aprendiendo_inocente",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "light",
+        "splash": {
+            "image": "./assets/splash.png",
+            "resizeMode": "contain",
+            "backgroundColor": "#ffffff"
+        },
+        "assetBundlePatterns": ["**/*"],
+        "ios": {
+            "supportsTablet": true,
+            "requireFullScreen": true
+        },
+        "android": {
+            "adaptiveIcon": {
+                "foregroundImage": "./assets/adaptive-icon.png",
+                "backgroundColor": "#ffffff"
+            },
+            "package": "com.darkphurion.aprendiendo_inocente"
+        },
+        "web": {
+            "favicon": "./assets/favicon.png"
+        },
+        "plugins": [
+            [
+                "expo-screen-orientation",
+                {
+                    "initialOrientation": "DEFAULT"
+                }
+            ],
+            "expo-font",
+            "expo-build-properties"
+        ],
+        "extra": {
+            "eas": {
+                "projectId": "e007bfb7-28f4-4a5b-a56d-27102d98beaa"
+            }
         }
-      ],
-      "expo-font",
-      "expo-build-properties"
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "be514c57-c2f2-40b7-a77c-bb0ff1f1dc45"
-      }
     }
-  }
 }
