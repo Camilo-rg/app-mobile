@@ -164,7 +164,7 @@ const Act2D = ({ navigation }) => {
             setPointCorrect(1)
 
             setModalState(true)
-            speak('Felicitacioness! Has completado todos los niveles')
+            speak('Felicitaciones! Has completado todos los niveles')
         }
 
         // Seleccionar las 3 caracterisiticas correctasr

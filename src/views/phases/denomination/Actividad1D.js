@@ -269,14 +269,6 @@ const Act1D = ({ navigation }) => {
             setModalVisible(false)
         }
     }
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
 
     const animaciones = {
         animation: 'rotate',

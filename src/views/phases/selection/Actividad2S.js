@@ -215,7 +215,7 @@ const Act2S = ({ navigation }) => {
     const giveIncorrectMessage = () => {
         return new Promise((resolve, reject) => {
             const incorrectMessages = [
-                'Oops, esa no es la imagen correcta, ¡Intentalo de nuevo!',
+                'Oops, esa no es la imagen correcta, ¡Inténtalo de nuevo!',
                 'No es la correcta, ¡vuelve a intentarlo!',
                 '¡Casi! Pero esa no es la imagen correcta. Intenta otra vez.',
             ]
@@ -360,7 +360,7 @@ const Act2S = ({ navigation }) => {
 
     const congratulations = () => {
         return new Promise((resolve, reject) => {
-            const message = 'Felicidades, has completado la Etapa con exito!'
+            const message = 'Felicidades, has completado la Etapa con éxito!'
             Speech.speak(message, {
                 language: 'es-ES',
                 pitch: 1.0,
