@@ -4,6 +4,6 @@ export const COLOR_KEY = '@color-mode'
 
 export const MAX_TIME_FETCH = 28000 // milisecons
 
-export const URL_API = 'https://polite-hairs-divide.loca.lt/api'
+export const URL_API = 'https://192.168.1.21:8550/api'
 
 export const IS_DEV = true
