@@ -13,32 +13,32 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import { imagenes } from '../../../component/assets'
+import { imagenes } from '../../../components/assets'
 
 const objetosAprendizaje = [
     {
         id: 'fruta',
         pregunta: '¿Cuál de los dos objetos es una fruta?',
-        imagen: require('../../../../assets/Actimg/fresa.png'),
-        imagenIncorrecta: require('../../../../assets/Actimg/pala.png'),
+        imagen: require('../../../assets/ActImg/fresa.png'),
+        imagenIncorrecta: require('../../../assets/ActImg/pala.png'),
     },
     {
         id: 'carro',
         pregunta: '¿Cuál de los dos objetos es un carro?',
-        imagen: require('../../../../assets/Actimg/carro.png'),
-        imagenIncorrecta: require('../../../../assets/Actimg/no-carro.png'),
+        imagen: require('../../../assets/ActImg/carro.png'),
+        imagenIncorrecta: require('../../../assets/ActImg/no-carro.png'),
     },
     {
         id: 'libro',
         pregunta: '¿Cuál de los dos objetos es un libro?',
-        imagen: require('../../../../assets/Actimg/libro.png'),
-        imagenIncorrecta: require('../../../../assets/Actimg/no-libro.png'),
+        imagen: require('../../../assets/ActImg/libro.png'),
+        imagenIncorrecta: require('../../../assets/ActImg/no-libro.png'),
     },
     {
         id: 'bota',
         pregunta: '¿Cuál de los dos objetos es una bota?',
-        imagen: require('../../../../assets/Actimg/bota.png'),
-        imagenIncorrecta: require('../../../../assets/Actimg/no-bota.png'),
+        imagen: require('../../../assets/ActImg/bota.png'),
+        imagenIncorrecta: require('../../../assets/ActImg/no-bota.png'),
     },
 ]
 
@@ -170,13 +170,13 @@ const Act3S = ({ navigation }) => {
 
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper7.png')}
+            source={require('../../../assets/Actfondos/wallpaper7.png')}
             style={styles.container}
         >
             {showCelebration ? (
                 <View style={styles.celebracionContainer}>
                     <LottieView
-                        source={require('../../../../src/component/Celebration.json')}
+                        source={require('../../../../src/components/Celebration.json')}
                         autoPlay
                         loop={false}
                         style={{ width: 500, height: 340 }}
@@ -201,7 +201,7 @@ const Act3S = ({ navigation }) => {
                             <View style={styles.contenedorBocina}>
                                 <Image
                                     style={styles.bocina}
-                                    source={require('../../../../assets/bocina.png')}
+                                    source={require('../../../assets/bocina.png')}
                                 />
                                 <Text style={styles.bocinaText}>{textMessage}</Text>
                             </View>

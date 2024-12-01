@@ -91,12 +91,12 @@ const FinThePair = ({ navigation }) => {
     const sampleImages = [
         {
             id: 1,
-            src: require('../../../../assets/Actimg/Act2-Flamenco.png'),
+            src: require('../../../assets/ActImg/Act2-Flamenco.png'),
             type: 'ave',
         },
         {
             id: 2,
-            src: require('../../../../assets/Actimg/Act2-Cereza.png'),
+            src: require('../../../assets/ActImg/Act2-Cereza.png'),
             type: 'fruta',
         },
     ]
@@ -104,12 +104,12 @@ const FinThePair = ({ navigation }) => {
     const dragImages = [
         {
             id: 3,
-            src: require('../../../../assets/Actimg/Act2-Guacamaya.png'),
+            src: require('../../../assets/ActImg/Act2-Guacamaya.png'),
             type: 'ave',
         },
         {
             id: 4,
-            src: require('../../../../assets/Actimg/Act2-Fresa.png'),
+            src: require('../../../assets/ActImg/Act2-Fresa.png'),
             type: 'fruta',
         },
     ]
@@ -193,7 +193,7 @@ const FinThePair = ({ navigation }) => {
                                 {''}
                             </Text>
                             <Image
-                                source={require('../../../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></Image>
                         </View>

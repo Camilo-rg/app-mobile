@@ -82,7 +82,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/clasificacion.png')}
+                                source={require('../../assets/fases/clasificacion.png')}
                             />
                             <Text style={styles.info}>Clasificación</Text>
                         </View>
@@ -95,7 +95,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/denominacion.png')}
+                                source={require('../../assets/fases/denominacion.png')}
                             />
                             <Text style={styles.info}>Denominación</Text>
                         </View>
@@ -106,7 +106,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/generalizacion.png')}
+                                source={require('../../assets/fases/generalizacion.png')}
                             />
                             <Text style={styles.info}>Generalización</Text>
                         </View>

@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
-import congratulationAnimation from '../../../../src/component/Celebration.json'
+import congratulationAnimation from '../../../../src/components/Celebration.json'
 import { useFonts } from 'expo-font'
 
 const Act4S = ({ navigation }) => {
@@ -226,14 +226,14 @@ const Act4S = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper7.png')}
+            source={require('../../../assets/Actfondos/wallpaper7.png')}
             style={styles.container}
         >
             <View style={styles.innerContainer}>
                 <View style={styles.activityContainer}>
                     <View style={styles.familyContainer}>
                         <Image
-                            source={require('../../../../assets/Actimg/family.png')}
+                            source={require('../../../assets/ActImg/family.png')}
                             style={styles.familyImage}
                         />
 
@@ -351,7 +351,7 @@ const Act4S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -366,7 +366,7 @@ const Act4S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -381,7 +381,7 @@ const Act4S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

@@ -16,14 +16,14 @@ import { useFonts } from 'expo-font'
 import * as Animatable from 'react-native-animatable'
 import * as ScreenOrientation from 'expo-screen-orientation'
 
-const frutilla = require('../../../../assets/Actimg/frutilla.png')
-const banana = require('../../../../assets/Actimg/banana.png')
-const limon = require('../../../../assets/Actimg/limon.png')
-const uva = require('../../../../assets/Actimg/uva.png')
-const manzana = require('../../../../assets/Actimg/manzana.png')
-const pera = require('../../../../assets/Actimg/pera.png')
-const fondo = require('../../../../assets/Actimg/fases1.png')
-const mesa = require('../../../../assets/Actimg/mesa2.png')
+const frutilla = require('../../../assets/ActImg/frutilla.png')
+const banana = require('../../../assets/ActImg/banana.png')
+const limon = require('../../../assets/ActImg/limon.png')
+const uva = require('../../../assets/ActImg/uva.png')
+const manzana = require('../../../assets/ActImg/manzana.png')
+const pera = require('../../../assets/ActImg/pera.png')
+const fondo = require('../../../assets/ActImg/fases1.png')
+const mesa = require('../../../assets/ActImg/mesa2.png')
 
 const Opcion = ({
     titulo,
@@ -368,7 +368,7 @@ const Act5D = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper5.png')}
+            source={require('../../../assets/Actfondos/wallpaper5.png')}
             style={styles.container}
         >
             <StatusBar hidden={true} />
@@ -459,7 +459,7 @@ const Act5D = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -474,7 +474,7 @@ const Act5D = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -489,7 +489,7 @@ const Act5D = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

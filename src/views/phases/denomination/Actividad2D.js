@@ -19,7 +19,7 @@ const arrayMainObject = [
     {
         name: 'guitarra',
         item: ['Con cuerdas', 'Sonido Musical', 'Instrumento', 'De Madera'],
-        image: require('../../../../assets/Actimg/guitarra.png'),
+        image: require('../../../assets/ActImg/guitarra.png'),
     },
     {
         name: 'libro',
@@ -30,17 +30,17 @@ const arrayMainObject = [
             'Tiene Letras',
             'Abre y Cierra',
         ],
-        image: require('../../../../assets/Actimg/libro.png'),
+        image: require('../../../assets/ActImg/libro.png'),
     },
     {
         name: 'roca',
         item: ['Es Dura', 'Pesada', 'Es Maciza', 'Grande'],
-        image: require('../../../../assets/Actimg/roca.png'),
+        image: require('../../../assets/ActImg/roca.png'),
     },
     {
         name: 'carro',
         item: ['Con Ruedas', 'Es Rápido', 'Tiene Puertas', 'Con Luces', 'Con Motor'],
-        image: require('../../../../assets/Actimg/carro.png'),
+        image: require('../../../assets/ActImg/carro.png'),
     },
     {
         name: 'oso',
@@ -51,7 +51,7 @@ const arrayMainObject = [
             'Es fuerte',
             'Animal Salvaje',
         ],
-        image: require('../../../../assets/Actimg/oso.png'),
+        image: require('../../../assets/ActImg/oso.png'),
     },
 ]
 
@@ -257,7 +257,7 @@ const Act2D = ({ navigation }) => {
             <StatusBar hidden={true} />
 
             <Image
-                source={require('../../../../assets/fondo2.png')}
+                source={require('../../../assets/fondo2.png')}
                 style={styles.backgroundImage}
             />
             <View
@@ -298,7 +298,7 @@ const Act2D = ({ navigation }) => {
                                     Completando Trazos
                                 </Text>
                                 <Image
-                                    source={require('../../../../assets/bocina.png')}
+                                    source={require('../../../assets/bocina.png')}
                                     style={{ width: 20, height: 20, marginLeft: 10 }}
                                 />
                             </View>
@@ -333,7 +333,7 @@ const Act2D = ({ navigation }) => {
                                         }}
                                     >
                                         <Image
-                                            source={require('../../../../assets/flecha.png')}
+                                            source={require('../../../assets/flecha.png')}
                                             style={[
                                                 styles.arrowSize,
                                                 { transform: [{ scaleX: -1 }] },
@@ -374,7 +374,7 @@ const Act2D = ({ navigation }) => {
                         animation='rotate'
                         iterationCount='infinite'
                         duration={3000}
-                        source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                        source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                         style={styles.imagePoint}
                     />
                     <Text style={styles.pointStyle}>
@@ -387,7 +387,7 @@ const Act2D = ({ navigation }) => {
                         animation='rotate'
                         iterationCount='infinite'
                         duration={3000}
-                        source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                        source={require('../../../assets/estampillas/estampillaAzul.png')}
                         style={styles.imagePoint}
                     />
                     <Text style={styles.pointStyle}>
@@ -405,7 +405,7 @@ const Act2D = ({ navigation }) => {
                         animation='rotate'
                         iterationCount='infinite'
                         duration={3000}
-                        source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                        source={require('../../../assets/estampillas/estampillaMorada.png')}
                         style={styles.imagePoint}
                     />
                     <Text style={styles.pointStyle}>
@@ -419,7 +419,7 @@ const Act2D = ({ navigation }) => {
                     source={
                         objectActual.length
                             ? objectActual[0].image
-                            : require('../../../../assets/Actimg/roca.png')
+                            : require('../../../assets/ActImg/roca.png')
                     }
                     style={styles.imageBackground}
                     resizeMode='contain'

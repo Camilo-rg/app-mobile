@@ -38,7 +38,7 @@ const Act5cL1 = ({ navigation }) => {
             target: 'classroom',
             pan: useRef(new Animated.ValueXY()).current,
             initialPan: { x: 0, y: 0 },
-            image: require('../../../../../assets/act5Img/profesora.png'),
+            image: require('../../../../assets/act5Img/profesora.png'),
         },
         {
             id: 'enfermera',
@@ -46,7 +46,7 @@ const Act5cL1 = ({ navigation }) => {
             target: 'hospital',
             pan: useRef(new Animated.ValueXY()).current,
             initialPan: { x: 0, y: 0 },
-            image: require('../../../../../assets/act5Img/enfermeras.png'),
+            image: require('../../../../assets/act5Img/enfermeras.png'),
         },
         {
             id: 'lapiz',
@@ -54,7 +54,7 @@ const Act5cL1 = ({ navigation }) => {
             target: 'classroom',
             pan: useRef(new Animated.ValueXY()).current,
             initialPan: { x: 0, y: 0 },
-            image: require('../../../../../assets/act5Img/lapiz.png'),
+            image: require('../../../../assets/act5Img/lapiz.png'),
         },
         {
             id: 'jeringa',
@@ -62,7 +62,7 @@ const Act5cL1 = ({ navigation }) => {
             target: 'hospital',
             pan: useRef(new Animated.ValueXY()).current,
             initialPan: { x: 0, y: 0 },
-            image: require('../../../../../assets/act5Img/jeringa.png'),
+            image: require('../../../../assets/act5Img/jeringa.png'),
         },
     ])
 
@@ -131,9 +131,9 @@ const Act5cL1 = ({ navigation }) => {
     const getStampImage = () => {
         switch (stamp) {
             case 'amarilla':
-                return require('../../../../../assets/estampillas/estampillaAmarilla.png')
+                return require('../../../../assets/estampillas/estampillaAmarilla.png')
             case 'morada':
-                return require('../../../../../assets/estampillas/estampillaMorada.png')
+                return require('../../../../assets/estampillas/estampillaMorada.png')
             default:
                 return null
         }
@@ -260,7 +260,7 @@ const Act5cL1 = ({ navigation }) => {
             <StatusBar />
             <SafeAreaView>
                 <ImageBackground
-                    source={require('../../../../../assets/Actfondos/wallpaper1.png')}
+                    source={require('../../../../assets/Actfondos/wallpaper1.png')}
                     style={styles.container}
                 >
                     <View
@@ -334,7 +334,7 @@ const Act5cL1 = ({ navigation }) => {
                                     }}
                                 >
                                     <Image
-                                        source={require('../../../../../assets/act5Img/Carretera.png')}
+                                        source={require('../../../../assets/act5Img/Carretera.png')}
                                         style={{ width: '100%', height: 90 }}
                                     />
                                 </View>
@@ -357,7 +357,7 @@ const Act5cL1 = ({ navigation }) => {
                                     style={{ width: 120, height: 120 }}
                                 >
                                     <Image
-                                        source={require('../../../../../assets/act5Img/hospital.png')}
+                                        source={require('../../../../assets/act5Img/hospital.png')}
                                         style={{ height: 100, width: 100 }}
                                     />
                                 </View>
@@ -369,7 +369,7 @@ const Act5cL1 = ({ navigation }) => {
                                     style={{ width: 120, height: 120 }}
                                 >
                                     <Image
-                                        source={require('../../../../../assets/act5Img/school.png')}
+                                        source={require('../../../../assets/act5Img/school.png')}
                                         style={{ height: 80, width: 100 }}
                                     />
                                 </View>
@@ -423,7 +423,7 @@ const Act5cL1 = ({ navigation }) => {
                                     <Animatable.Image
                                         {...animaciones}
                                         style={styles.estampillas}
-                                        source={require('../../../../../assets/estampillas/estampillaAmarilla.png')}
+                                        source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
                                     />
                                 </View>
                                 <View
@@ -441,7 +441,7 @@ const Act5cL1 = ({ navigation }) => {
                                     <Animatable.Image
                                         {...animaciones}
                                         style={styles.estampillas}
-                                        source={require('../../../../../assets/estampillas/estampillaAzul.png')}
+                                        source={require('../../../../assets/estampillas/estampillaAzul.png')}
                                     />
                                 </View>
                                 <View
@@ -459,7 +459,7 @@ const Act5cL1 = ({ navigation }) => {
                                     <Animatable.Image
                                         {...animaciones}
                                         style={styles.estampillas}
-                                        source={require('../../../../../assets/estampillas/estampillaMorada.png')}
+                                        source={require('../../../../assets/estampillas/estampillaMorada.png')}
                                     />
                                 </View>
                                 <View

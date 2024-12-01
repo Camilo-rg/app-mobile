@@ -7,19 +7,18 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import { imagenes, fonts, celebracion } from '../../../component/assets'
+import { imagenes, fonts, celebracion } from '../../../components/assets'
 import {
     Draggable,
     DragDropContextProvider,
     Droppable,
-} from '../../../component/dragAndDrope'
-import styles from '../../../component/styles.js'
+} from '../../../components/dragAndDrope'
+import styles from '../../../components/styles.js'
 
 // Frutas
 const frutasInitialList = [
@@ -39,7 +38,6 @@ const Act3C = ({ navigation }) => {
     const [errores, setErrores] = useState(0)
     const [bolsasDeFrutas, setBolsasDeFrutas] = useState(frutasInitialList)
     const [frutas, setFrutas] = useState(frutasInitialList)
-    const [fontsLoaded] = useFonts(fonts)
     const [showCelebration, setShowCelebration] = useState(false)
     const [textMessage, setTextMessage] = useState('')
     const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
@@ -204,8 +202,6 @@ const Act3C = ({ navigation }) => {
             iterationCount: 'infinite',
         },
     }
-
-    if (!fontsLoaded) return null
 
     // region PANTALLA
     return (

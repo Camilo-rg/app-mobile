@@ -15,7 +15,7 @@ import {
     DragDropContextProvider,
     Draggable,
     Droppable,
-} from '../../../../component/dragAndDrope'
+} from '../../../../components/dragAndDrope'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import styles from './styles'
