@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react'
+import { useState, useEffect } from 'react'
 import {
     View,
     Text,
@@ -14,8 +14,6 @@ import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import * as ScreenOrientation from 'expo-screen-orientation'
-
-import { FontContext } from '../../../context/FontContext/FontContext'
 
 const allAnimals = [
     {

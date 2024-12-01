@@ -97,7 +97,7 @@ const Phases = ({ navigation }) => {
                                 style={styles.icon}
                                 source={require('../../../assets/fases/denominacion.png')}
                             />
-                            <Text style={styles.info}>Denominacion</Text>
+                            <Text style={styles.info}>Denominación</Text>
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity

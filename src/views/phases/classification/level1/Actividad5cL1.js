@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback, useContext } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import {
     View,
     PanResponder,
@@ -14,13 +14,11 @@ import {
     SafeAreaView,
     ImageBackground,
 } from 'react-native'
-import styles from './appStyle'
-import * as ScreenOrientation from 'expo-screen-orientation'
-import { useFonts } from 'expo-font'
 import { BlurView } from 'expo-blur'
-import * as SplashScreen from 'expo-splash-screen'
 import * as Animatable from 'react-native-animatable'
-import { FontContext } from '../../../../context/FontContext/FontContext'
+import * as ScreenOrientation from 'expo-screen-orientation'
+
+import styles from './appStyle'
 
 const Act5cL1 = ({ navigation }) => {
     const [attempts, setAttempts] = useState(6)
@@ -32,7 +30,7 @@ const Act5cL1 = ({ navigation }) => {
         hospital: { id: 'hospital', coords: null },
         classroom: { id: 'classroom', coords: null },
     })
-    const { fontsLoaded } = useContext(FontContext)
+
     const [items, setItems] = useState([
         {
             id: 'profesora',
@@ -249,14 +247,6 @@ const Act5cL1 = ({ navigation }) => {
         }
         prepare()
     }, []) */
-
-    const onLayout = useCallback(async () => {
-        if (fontsLoaded) {
-            await SplashScreen.hideAsync()
-        }
-    }, [fontsLoaded])
-
-    if (!fontsLoaded) return null
 
     const animaciones = {
         animation: 'rotate',
