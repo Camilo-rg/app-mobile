@@ -22,17 +22,17 @@ import Act2D from './src/views/phases/denomination/Actividad2D'
 import Act5D from './src/views/phases/denomination/Actividad5D'
 import Act1G from './src/views/phases/generalization/Actividad1G'
 import Act2G from './src/views/phases/generalization/Actividad2G'
-import CapibaraScreen from './src/views/phases/capi'
 import phases from './src/views/phases/Phases'
-import { login } from './src/services/Auth/auth.slice'
 
-export const options = [
-    { name: 'Actividad5cL1', component: Act5cL1, title: '' },
+export const publicRoutes = [
+    { name: 'login', component: Login, title: '' },
+    { name: 'Registro', component: Registro, title: 'Registrar' },
+]
+
+export const privateRoutes = [
     { name: 'phases', component: phases, title: '' },
-
     { name: 'Actividad1D', component: Act1D, title: '' },
     { name: 'Actividad1A', component: FinThePair, title: '' },
-    { name: 'login', component: Login, title: '' },
     { name: 'Actividad2A', component: Act2A, title: '' },
     { name: 'Actividad3A', component: Act3A, title: '' },
     { name: 'Actividad4A', component: Act4A, title: '' },
@@ -44,12 +44,12 @@ export const options = [
     { name: 'Actividad2C', component: Act2C, title: '' },
     { name: 'Actividad3C', component: Act3C, title: '' },
     { name: 'Actividad4C', component: Act4C, title: '' },
+    { name: 'Actividad5cL1', component: Act5cL1, title: '' },
     { name: 'Actividad5cL2', component: Act5cL2, title: '' },
     { name: 'Actividad5cL3', component: Act5cL3, title: '' },
     { name: 'Actividad2D', component: Act2D, title: '' },
     { name: 'Actividad5D', component: Act5D, title: '' },
     { name: 'Actividad1G', component: Act1G, title: '' },
     { name: 'Actividad2G', component: Act2G, title: '' },
-    { name: 'RegistroJugador', component: RegistroJugador, title: 'JUGADOR' },
-    { name: 'Registro', component: Registro, title: 'Registrar' },
+    { name: 'RegistroJugador', component: RegistroJugador, title: '' },
 ]
