@@ -16,13 +16,15 @@ export const AuthSlice = createSlice({
     name: AUTH,
     initialState,
     reducers: {
-        login: (state, { payload }) => ({
-            ...state,
-            error: false,
-            loading: true,
-            user: payload.username,
-            authentication: false,
-        }),
+        login: (state, { payload }) => {
+            return {
+                ...state,
+                error: false,
+                loading: true,
+                user: payload.username,
+                authentication: false,
+            }
+        },
         loginFailed: (state, { payload }) => ({
             ...state,
             authentication: false,
