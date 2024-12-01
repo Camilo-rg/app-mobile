@@ -37,15 +37,6 @@ const Act5 = ({ navigation }) => {
         }
     }, [])
 
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
-
     const animaciones = {
         animation: 'rotate',
         duration: 3000,

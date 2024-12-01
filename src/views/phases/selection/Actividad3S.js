@@ -115,15 +115,6 @@ const Act3S = ({ navigation }) => {
         }, time)
     }
 
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
-
     // Mezclar array
 
     const handleSelection = selectedId => {

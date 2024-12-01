@@ -1,5 +1,23 @@
 {
     "expo": {
+        "plugins": [
+            [
+                "expo-font",
+                {
+                    "fonts": [
+                        "./assets/fonts/Akaju.otf",
+                        "./assets/fonts/SuperOcean.ttf"
+                    ]
+                }
+            ],
+            [
+                "expo-screen-orientation",
+                {
+                    "initialOrientation": "DEFAULT"
+                }
+            ],
+            "expo-build-properties"
+        ],
         "newArchEnabled": true,
         "name": "Aprendiendo Inocente",
         "slug": "aprendiendo_inocente",
@@ -27,16 +45,7 @@
         "web": {
             "favicon": "./assets/favicon.png"
         },
-        "plugins": [
-            [
-                "expo-screen-orientation",
-                {
-                    "initialOrientation": "DEFAULT"
-                }
-            ],
-            "expo-font",
-            "expo-build-properties"
-        ],
+
         "extra": {
             "eas": {
                 "projectId": "e007bfb7-28f4-4a5b-a56d-27102d98beaa"

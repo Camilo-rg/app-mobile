@@ -82,11 +82,6 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
 }
 
 const Act4A = ({ navigation }) => {
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
     // Arreglo que contiene las mezclas de colores disponibles en la actividad
     const mixes = [
         {
@@ -375,10 +370,6 @@ const Act4A = ({ navigation }) => {
 
         return () => clearTimeout(timeoutId)
     }, [gameProgress.level, gameProgress.currentCombination])
-
-    if (!fontsLoaded) {
-        return null
-    }
 
     const animaciones = {
         animation: 'rotate',

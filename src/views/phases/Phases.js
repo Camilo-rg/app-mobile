@@ -1,10 +1,8 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import {
     View,
     StyleSheet,
     StatusBar,
-    PanResponder,
-    Animated,
     Image,
     Text,
     ImageBackground,
@@ -13,11 +11,8 @@ import {
 import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useIsFocused } from '@react-navigation/native'
-import { RFPercentage, RFValue } from 'react-native-responsive-fontsize'
 
 const Phases = ({ navigation }) => {
-    const isFocused = useIsFocused()
-
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
@@ -37,15 +32,6 @@ const Phases = ({ navigation }) => {
             unlockOrientation()
         } */
     }, [])
-
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
 
     return (
         <ImageBackground

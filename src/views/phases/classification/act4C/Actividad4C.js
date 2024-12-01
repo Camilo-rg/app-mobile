@@ -55,7 +55,6 @@ const Act4C = ({ navigation }) => {
     const [nivelSuperado, setNivelSuperado] = useState(false)
     const [puntaje, setPuntaje] = useState(0)
     const [errores, setErrores] = useState(0)
-    const [fontsLoaded] = useFonts(fonts)
     const [showCelebration, setShowCelebration] = useState(false)
     const [textMessage, setTextMessage] = useState('')
     const categorias = useRef([
@@ -234,8 +233,6 @@ const Act4C = ({ navigation }) => {
             iterationCount: 'infinite',
         },
     }
-
-    if (!fontsLoaded) return null
 
     // region PANTALLA
     return (
