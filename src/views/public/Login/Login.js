@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux'
 import { useLinkTo } from '@react-navigation/native'
 import { TextInput, TouchableOpacity, View, Image, Text, Button } from 'react-native'
 
-import { ErrorMessages } from '../../../component/ErrorMessage'
+import { ErrorMessages } from '../../../components/ErrorMessage'
 
 import useAuth from '../../../hooks/useAuth'
 import useIntl from '../../../hooks/useIntl'
@@ -21,7 +21,7 @@ const Login = () => {
     const handleFinish = values => {
         console.log('hey')
         dispatch(login({ ...values }))
-        if (authentication) navigation('/capi')
+        if (authentication) navigation('/fases')
     }
 
     const { handleChange, values, errors, handleSubmit } = useFormik({
@@ -36,7 +36,7 @@ const Login = () => {
         <View style={styles.loginContainer}>
             <View>
                 <Image
-                    source={require('../../../../assets/logo-login.png')}
+                    source={require('../../../assets/logo-login.png')}
                     style={styles.loginLogo}
                 />
             </View>

@@ -1,4 +1,4 @@
-import Login from '../views/Login/Login'
+import Login from '../views/public/Login'
 import Registro from '../views/Login/Registro'
 import RegistroJugador from '../views/Login/RegistroJugador'
 import Act1A from '../views/Fases/Asociacion/Actividad1A'
@@ -14,12 +14,13 @@ import CapibaraScreen from '../views/Fases/capi'
 import Fases from '../views/Fases/Fases'
 
 export const routes = [
-    { name: 'Actividad1A', component: Act1A, title: '' },
-    /* 
-    { name: 'Actividad2A', component: Act2A, title: '' },
     { name: 'Login', component: Login, title: 'LOGIN' },
-    { name: 'capi', component: CapibaraScreen, title: '' },
     { name: 'Fases', component: Fases, title: '' },
+    /* 
+    { name: 'Registro', component: Registro, title: 'Registrar' },
+    { name: 'Actividad2A', component: Act2A, title: '' },
+    { name: 'Actividad1A', component: Act1A, title: '' },
+    { name: 'capi', component: CapibaraScreen, title: '' },
     { name: 'Actividad3A', component: Act3A, title: '' },
     { name: 'Actividad4A', component: Act4A, title: '' },
     { name: 'Actividad5A', component: Act5A, title: '' },
@@ -28,7 +29,6 @@ export const routes = [
     { name: 'Actividad8', component: Act8, title: '' },
     { name: 'Actividad1S', component: Act1S, title: '' },
     { name: 'RegistroJugador', component: RegistroJugador, title: 'JUGADOR' },
-    { name: 'Registro', component: Registro, title: 'Registrar' },
  */
 ]
 
