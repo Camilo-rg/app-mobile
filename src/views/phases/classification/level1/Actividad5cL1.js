@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+import React, { useRef, useState, useEffect, useCallback, useContext } from 'react'
 import {
     View,
     PanResponder,
@@ -20,6 +20,7 @@ import { useFonts } from 'expo-font'
 import { BlurView } from 'expo-blur'
 import * as SplashScreen from 'expo-splash-screen'
 import * as Animatable from 'react-native-animatable'
+import { FontContext } from '../../../../context/FontContext/FontContext'
 
 const Act5cL1 = ({ navigation }) => {
     const [attempts, setAttempts] = useState(6)
@@ -31,7 +32,7 @@ const Act5cL1 = ({ navigation }) => {
         hospital: { id: 'hospital', coords: null },
         classroom: { id: 'classroom', coords: null },
     })
-
+    const { fontsLoaded } = useContext(FontContext)
     const [items, setItems] = useState([
         {
             id: 'profesora',
@@ -241,10 +242,6 @@ const Act5cL1 = ({ navigation }) => {
             [scenarioId]: { ...prev[scenarioId], coords: { x, y, width, height } },
         }))
     }
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../../assets/fonts/SuperOcean.ttf'),
-    })
 
     /*  useEffect(() => {
         async function prepare() {

@@ -253,15 +253,6 @@ const Act5A = ({ navigation }) => {
         }
     }, [imagesToShow])
 
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
-
     const obtenerCategoria = selectedImage => {
         switch (selectedImage) {
             case require('../../../../assets/Actimg/CajaSala.png'):

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import {
     View,
     Text,
@@ -13,8 +13,9 @@ import * as Speech from 'expo-speech'
 import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
+
+import { FontContext } from '../../../context/FontContext/FontContext'
 
 const allAnimals = [
     {
@@ -544,7 +545,7 @@ const Act1D = ({ navigation }) => {
                 </View>
                 <BlurView intensity={160} style={styles.blurPuntaje}>
                     <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
                     </View>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>
