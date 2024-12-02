@@ -15,7 +15,7 @@ const CapibaraScreen = ({ navigation }) => {
     return (
         <TouchableOpacity
             style={styles.container}
-            onPress={() => navigation.navigate('Fases')}
+            onPress={() => navigation.navigate('phases')}
             activeOpacity={0.7}
         >
             <Animatable.Image

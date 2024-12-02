@@ -471,7 +471,7 @@ const Act5cL3 = ({ navigation }) => {
                                                         shuffleItems()
                                                         setAttempts(10)
                                                         setCorrectPlacements(0)
-                                                        navigation.navigate('Fases')
+                                                        navigation.navigate('phases')
                                                     }}
                                                 />
                                             </View>

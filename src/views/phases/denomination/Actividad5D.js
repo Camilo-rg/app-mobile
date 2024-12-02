@@ -194,7 +194,7 @@ const Act5D = ({ navigation }) => {
                         setNivel(0)
                         setErrores(0)
                         cambiarObjeto()
-                        navigation.navigate('Fases') // Navegación segura aquí
+                        navigation.navigate('phases') // Navegación segura aquí
                     },
                 },
             ])
