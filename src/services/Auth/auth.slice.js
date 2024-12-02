@@ -25,15 +25,17 @@ export const AuthSlice = createSlice({
                 authentication: false,
             }
         },
-        loginFailed: (state, { payload }) => ({
-            ...state,
-            authentication: false,
-            error: payload.error,
-            success: false,
-            loading: false,
-            message: payload.message,
-            user: '',
-        }),
+        loginFailed: (state, { payload }) => {
+            return {
+                ...state,
+                authentication: false,
+                error: payload.error,
+                success: false,
+                loading: false,
+                message: payload.message,
+                user: '',
+            }
+        },
         loginSuccess: (state, { payload }) => ({
             ...state,
             authentication: true,
@@ -43,7 +45,10 @@ export const AuthSlice = createSlice({
             token: payload.token,
             message: payload.message,
         }),
-        logout: state => ({ ...state, ...initialState }),
+        logout: state => {
+            console.warn('here', payload)
+            return { ...state, ...initialState }
+        },
     },
 })
 

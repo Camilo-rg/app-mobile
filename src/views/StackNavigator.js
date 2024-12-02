@@ -1,11 +1,13 @@
 import { createStackNavigator } from '@react-navigation/stack'
+
 import { privateRoutes, publicRoutes } from '../routes/routes'
+
 import useAuth from '../hooks/useAuth'
 
 export const StackNavigator = () => {
     const Stack = createStackNavigator()
     const { authentication, data } = useAuth()
-
+    console.log(data)
     return (
         <Stack.Navigator>
             {authentication

@@ -8,30 +8,23 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
-import { useIsFocused } from '@react-navigation/native'
+import { logout } from '../../services/Auth/auth.slice'
+import { useDispatch } from 'react-redux'
 
 const Phases = ({ navigation }) => {
+    const dispatch = useDispatch()
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
         })
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT)
-
-        /* return () => {
-            ScreenOrientation.unlockAsync()
-        } 
-
-        // Opcional: Limpiar la orientación cuando el componente se desmonte
-        /* return () => {
-            const unlockOrientation = async () => {
-                await ScreenOrientation.unlockAsync()
-            }
-
-            unlockOrientation()
-        } */
     }, [])
+
+    const handleLogout = () => {
+        dispatch(logout())
+        navigation.navigate('login')
+    }
 
     return (
         <ImageBackground
@@ -45,11 +38,11 @@ const Phases = ({ navigation }) => {
                         style={styles.avatar}
                         source={require('../../assets/ActImg/cocodrilo.png')}
                     />
-
-                    <Text style={styles.name}>FASES</Text>
+                    <TouchableOpacity onPress={() => handleLogout}>
+                        <Text style={styles.name}>FASES</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
-
             <View style={styles.body}>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
