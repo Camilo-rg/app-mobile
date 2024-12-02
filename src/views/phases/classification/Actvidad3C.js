@@ -12,7 +12,7 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import { imagenes, fonts, celebracion } from '../../../components/assets'
+import { imagenes, celebracion } from '../../../components/assets'
 import {
     Draggable,
     DragDropContextProvider,
@@ -99,9 +99,9 @@ const Act3C = ({ navigation }) => {
         const arrayListFrutas = obtenerFrutas(
             arrayListbolsas,
             frutasPorBolsa.current,
-            0,
-            80,
-            0,
+            10,
+            40,
+            10,
             40
         )
         setBolsasDeFrutas(arrayListbolsas)
@@ -133,10 +133,6 @@ const Act3C = ({ navigation }) => {
                     x: x,
                     y: y,
                 }
-                /* ...fruta,
-                id: idCounter++,
-                x: Math.floor(Math.random() * (maxX - minX + 1)) + minX,
-                y: Math.floor(Math.random() * (maxY - minY + 1)) + minY, */
             })
         )
     }
