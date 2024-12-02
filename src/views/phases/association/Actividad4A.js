@@ -82,6 +82,11 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
 }
 
 const Act4A = ({ navigation }) => {
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
+    })
+
     // Arreglo que contiene las mezclas de colores disponibles en la actividad
     const mixes = [
         {
@@ -133,7 +138,7 @@ const Act4A = ({ navigation }) => {
 
     // Objeto que define las combinaciones correctas entre mezclas y sus imágenes resultantes
     const correctCombinations = {
-        rojoAmarillo: 'Act9-naranja',
+        rojoamarillo: 'Act9-naranja',
         blancorojo: 'Act9-rosa',
         negroblanco: 'Act9-gris',
         azulrojo: 'Act9-morado',
@@ -141,7 +146,7 @@ const Act4A = ({ navigation }) => {
     }
 
     // Referencias para cada mezcla de colores (dropZones específicas)
-    const rojoAmarilloRef = useRef() // Ref para la mezcla rojo-amarillo
+    const rojoamarilloRef = useRef() // Ref para la mezcla rojo-amarillo
     const blancorojoRef = useRef() // Ref para la mezcla blanco-rojo
     const negroblancoRef = useRef() // Ref para la mezcla negro-blanco
     const azulrojoRef = useRef() // Ref para la mezcla azul-rojo
@@ -149,7 +154,7 @@ const Act4A = ({ navigation }) => {
 
     // Objeto que agrupa todas las referencias de mezclas
     const mixRefs = {
-        rojoAmarillo: rojoAmarilloRef,
+        rojoamarillo: rojoamarilloRef,
         blancorojo: blancorojoRef,
         negroblanco: negroblancoRef,
         azulrojo: azulrojoRef,
@@ -189,6 +194,7 @@ const Act4A = ({ navigation }) => {
 
     // Update the useEffect for stamps
     useEffect(() => {
+        console.log(gameProgress.score, gameProgress.level)
         const { score } = gameProgress
 
         const updatedStamps = {
@@ -369,6 +375,10 @@ const Act4A = ({ navigation }) => {
 
         return () => clearTimeout(timeoutId)
     }, [gameProgress.level, gameProgress.currentCombination])
+
+    if (!fontsLoaded) {
+        return null
+    }
 
     const animaciones = {
         animation: 'rotate',
