@@ -30,6 +30,7 @@ export const publicRoutes = [
 ]
 
 export const privateRoutes = [
+    { name: 'Actividad3C', component: Act3C, title: '' },
     { name: 'phases', component: phases, title: '' },
     { name: 'Actividad1A', component: FinThePair, title: '' },
     { name: 'Actividad2A', component: Act2A, title: '' },
@@ -41,7 +42,6 @@ export const privateRoutes = [
     { name: 'Actividad3S', component: Act3S, title: '' },
     { name: 'Actividad4S', component: Act4S, title: '' },
     { name: 'Actividad2C', component: Act2C, title: '' },
-    { name: 'Actividad3C', component: Act3C, title: '' },
     { name: 'Actividad4C', component: Act4C, title: '' },
     { name: 'Actividad5cL1', component: Act5cL1, title: '' },
     { name: 'Actividad5cL2', component: Act5cL2, title: '' },
