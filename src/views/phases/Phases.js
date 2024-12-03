@@ -8,9 +8,7 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
-import { useIsFocused } from '@react-navigation/native'
 
 const Phases = ({ navigation }) => {
     useEffect(() => {
@@ -18,19 +16,6 @@ const Phases = ({ navigation }) => {
             headerShown: false,
         })
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT)
-
-        /* return () => {
-            ScreenOrientation.unlockAsync()
-        } 
-
-        // Opcional: Limpiar la orientación cuando el componente se desmonte
-        /* return () => {
-            const unlockOrientation = async () => {
-                await ScreenOrientation.unlockAsync()
-            }
-
-            unlockOrientation()
-        } */
     }, [])
 
     return (
@@ -53,7 +38,7 @@ const Phases = ({ navigation }) => {
             <View style={styles.body}>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad4A')}
+                        onPress={() => navigation.navigate('Actividad1A')}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -97,7 +82,7 @@ const Phases = ({ navigation }) => {
                                 style={styles.icon}
                                 source={require('../../../assets/fases/denominacion.png')}
                             />
-                            <Text style={styles.info}>Denominacion</Text>
+                            <Text style={styles.info}>Denominación</Text>
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity

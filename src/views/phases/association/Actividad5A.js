@@ -553,7 +553,7 @@ const Act5A = ({ navigation }) => {
                 <View style={styles.celebrationContainer}>
                     <TouchableOpacity
                         style={StyleSheet.absoluteFill}
-                        onPress={() => navigation.navigate('Fases')}
+                        onPress={() => navigation.navigate('phases')}
                     >
                         <BlurView intensity={100} style={StyleSheet.absoluteFill}>
                             <LottieView

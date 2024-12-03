@@ -314,7 +314,7 @@ const Act4S = ({ navigation }) => {
                         <BlurView intensity={100} style={StyleSheet.absoluteFill}>
                             <TouchableOpacity
                                 style={StyleSheet.absoluteFill}
-                                onPress={() => navigation.navigate('Fases')}
+                                onPress={() => navigation.navigate('phases')}
                             >
                                 <Animatable.View
                                     animation='zoomIn'

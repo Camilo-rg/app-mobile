@@ -9,7 +9,6 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -47,7 +46,7 @@ const CelebrationPage = ({ navigation }) => {
     return (
         <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate('Fases')}
+            onPress={() => navigation.navigate('phases')}
         >
             <View style={styles.celebrationContainer}>
                 <LottieView
@@ -58,7 +57,7 @@ const CelebrationPage = ({ navigation }) => {
                 />
 
                 <Text style={styles.congratsText}>¡Felicidades!</Text>
-                <Text style={styles.subText}>¡Lo lograste, campeón!</Text>
+                <Text style={styles.subText}>¡Lo lograste!</Text>
             </View>
         </TouchableOpacity>
     )

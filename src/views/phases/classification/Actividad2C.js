@@ -429,7 +429,7 @@ const CelebrationPage = ({ navigation }) => {
                 />
 
                 <Text style={styles.congratsText}>¡Felicidades!</Text>
-                <Text style={styles.subText}>¡Lo lograste, campeón!</Text>
+                <Text style={styles.subText}>¡Lo lograste!</Text>
             </View>
         </TouchableOpacity>
     )

@@ -405,7 +405,7 @@ const Act2S = ({ navigation }) => {
                                 <TouchableOpacity
                                     style={StyleSheet.absoluteFill}
                                     onPress={() =>
-                                        navigation.navigate('Actividad4S')
+                                        navigation.navigate('Actividad3S')
                                     }
                                 >
                                     <BlurView

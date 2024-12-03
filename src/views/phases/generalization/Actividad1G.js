@@ -7,7 +7,6 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -183,7 +182,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
     const chooseCorrectAsociation = () => {
         const imagesRepertory = [leftImages, rigthImages]
         const randomChoosedIndex = getRandom(imagesRepertory.length)
-        const choossedAssociation = config.asociations[randomChoosedIndex]
+        const choosedAsociation = config.asociations[randomChoosedIndex]
         const choosedRepresentativeImage = choosedAsociation.placeImage
         setCorrectAsociationImage(choosedRepresentativeImage)
         setCorrectAsociation(choosedAsociation)
@@ -432,10 +431,6 @@ const Act1G = ({ navigation }) => {
         }
         correct()
     }
-    /* useEffect(() => {
-        console.log('Estado inicial ACT1G:', { index })
-    }, [])
- */
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
