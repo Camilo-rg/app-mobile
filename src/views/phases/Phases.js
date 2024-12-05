@@ -15,7 +15,10 @@ const Phases = ({ navigation }) => {
         navigation.setOptions({
             headerShown: false,
         })
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT)
+        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
     }, [])
 
     return (
@@ -62,7 +65,7 @@ const Phases = ({ navigation }) => {
                 </View>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad2C')}
+                        onPress={() => navigation.navigate('Actividad1C')}
                     >
                         <View style={styles.menuBox}>
                             <Image

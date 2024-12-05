@@ -10,9 +10,9 @@ import Act1S from './src/views/phases/selection/Actividad1S'
 import Act2S from './src/views/phases/selection/Actividad2S'
 import Act3S from './src/views/phases/selection/Actividad3S'
 import Act4S from './src/views/phases/selection/Actividad4S'
-//import Act1C from './src/views/phases/classification/Actividad1C'
+import Act1C from './src/views/phases/classification/Actividad1C'
 import Act2C from './src/views/phases/classification/Actividad2C'
-import Act3C from './src/views/phases/classification/Actvidad3C'
+import Act3C from './src/views/phases/classification/Actividad3C'
 import Act4C from './src/views/phases/classification/act4C/Actividad4C'
 import Act5cL1 from './src/views/phases/classification/level1/Actividad5cL1'
 import Act5cL2 from './src/views/phases/classification/level2/Actividad5cL2'
@@ -27,6 +27,7 @@ import { login } from './src/services/Auth/auth.slice'
 
 export const options = [
     { name: 'phases', component: phases, title: '' },
+    { name: 'Actividad1C', component: Act1C, title: '' },
     { name: 'login', component: Login, title: '' },
     { name: 'Actividad1D', component: Act1D, title: '' },
     { name: 'Actividad1A', component: FinThePair, title: '' },

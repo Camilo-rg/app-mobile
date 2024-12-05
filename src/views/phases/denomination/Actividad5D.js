@@ -449,7 +449,13 @@ const Act5D = ({ navigation }) => {
                 </View>
                 <BlurView intensity={160} style={styles.blurPuntaje}>
                     <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('phases')
+                            }}
+                        >
+                            <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        </TouchableOpacity>
                     </View>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>

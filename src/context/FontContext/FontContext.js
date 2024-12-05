@@ -19,7 +19,7 @@ export const FontProvider = ({ children }) => {
 
     return (
         <FontContext.Provider value={{ fontsLoaded }}>
-            {children}
+            {fontsLoaded ? children : null}
         </FontContext.Provider>
     )
 }

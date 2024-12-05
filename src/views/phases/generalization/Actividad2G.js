@@ -121,6 +121,9 @@ const BuildGeneralizationSoundGame = ({
 
     useEffect(() => {
         build()
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
     }, [])
 
     return (
@@ -284,6 +287,9 @@ const BuildGeneralizationLineGame = ({
 
     useEffect(() => {
         build()
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
     }, [])
 
     const onFoodImageLayout = (event, id) => {
@@ -661,16 +667,16 @@ const Act2G = ({ navigation }) => {
                     ))}
                 </BlurView>
             </View>
-            {/* <View style={{ alignSelf: 'flex-end' }}>
+            <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Fases')
+                        navigation.navigate('phases')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View> */}
+            </View>
         </ImageBackground>
     )
 }
