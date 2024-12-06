@@ -11,19 +11,18 @@ import {
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { logout } from '../../services/Auth/auth.slice'
 import { useDispatch } from 'react-redux'
+import { headerShows } from '../../utils/functions/headerShows'
 
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
     useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
+        headerShows(navigation)
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT)
     }, [])
 
     const handleLogout = () => {
         dispatch(logout())
-        navigation.navigate('login')
+        navigation.navigate('/login')
     }
 
     return (
@@ -38,7 +37,7 @@ const Phases = ({ navigation }) => {
                         style={styles.avatar}
                         source={require('../../assets/ActImg/cocodrilo.png')}
                     />
-                    <TouchableOpacity onPress={() => handleLogout}>
+                    <TouchableOpacity onPress={handleLogout}>
                         <Text style={styles.name}>FASES</Text>
                     </TouchableOpacity>
                 </View>
