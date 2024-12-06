@@ -43,4 +43,4 @@ export const IsValidToken = async () => {
     } else return false
 }
 
-export const clearData = async () => await AsyncStorage.clear()
+export const ClearData = async () => await AsyncStorage.clear()

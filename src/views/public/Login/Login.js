@@ -16,12 +16,10 @@ const Login = () => {
     const dispatch = useDispatch()
     const navigation = useLinkTo()
     const { formatMessage } = useIntl()
-    const { authentication } = useAuth()
 
-    const handleFinish = values => {
-        dispatch(login({ ...values }))
-        if (authentication) navigation('/phases')
-    }
+    const handleClickNoAccount = () => navigation('/Registro')
+
+    const handleFinish = values => dispatch(login({ ...values }))
 
     const { handleChange, values, errors, handleSubmit } = useFormik({
         initialValues: { username: '', password: '' },
@@ -29,7 +27,6 @@ const Login = () => {
         onSubmit: values => handleFinish(values),
     })
 
-    const handleClickNoAccount = () => navigation('Registro')
 
     return (
         <View style={styles.loginContainer}>

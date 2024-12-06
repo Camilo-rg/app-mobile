@@ -15,14 +15,10 @@ import { headerShows } from '../../utils/functions/headerShows'
 
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
-    useEffect(() => {
-        headerShows(navigation)
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT)
-    }, [])
+    useEffect(() => { headerShows(navigation) }, [])
 
     const handleLogout = () => {
         dispatch(logout())
-        navigation.navigate('/login')
     }
 
     return (

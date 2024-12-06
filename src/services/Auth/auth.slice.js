@@ -1,16 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { IsValidToken } from '../../utils/storage/storage'
 import { AUTH } from '../../utils/constants/redux.constants'
+import { defaultState, getInitialState } from '../../utils/services/state.util'
 
-export const initialState = {
-    authentication: IsValidToken(), //verification token
-    error: false,
-    loading: false,
-    message: '',
-    success: false,
-    token: '', //the token
-    user: '',
-}
+export const initialState = getInitialState()
 
 export const AuthSlice = createSlice({
     name: AUTH,
@@ -46,8 +38,8 @@ export const AuthSlice = createSlice({
             message: payload.message,
         }),
         logout: state => {
-            console.warn('here', payload)
-            return { ...state, ...initialState }
+
+            return { ...state, ...defaultState }
         },
     },
 })
