@@ -9,17 +9,7 @@ module.exports = function (api) {
                 {
                     root: ['./src'],
                     extensions: ['.js', '.jsx', '.json'],
-                    alias: {
-                        '@api': './api',
-                        '@assets': './assets',
-                        '@components': './components',
-                        '@hooks': './hooks',
-                        '@routes': './routes',
-                        '@services': './services',
-                        '@store': './store',
-                        '@utils': './utils',
-                        '@views': './views',
-                    },
+
                 },
             ],
         ],
