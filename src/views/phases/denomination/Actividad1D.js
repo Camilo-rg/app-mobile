@@ -420,7 +420,7 @@ const Act1D = ({ navigation }) => {
                     </Modal>
                     <View style={styles.overlay}>
                         <View style={styles.childOverlay}>
-                            {/* <TouchableOpacity
+                            <TouchableOpacity
                                 onPress={() => {
                                     navigation.navigate('Actividad2D')
                                 }}
@@ -428,7 +428,7 @@ const Act1D = ({ navigation }) => {
                                 <View>
                                     <Text>PRECIONA</Text>
                                 </View>
-                            </TouchableOpacity> */}
+                            </TouchableOpacity>
                             <Image
                                 source={
                                     animalCorrect <= 4 || level <= 2

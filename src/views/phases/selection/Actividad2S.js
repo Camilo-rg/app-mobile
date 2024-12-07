@@ -405,7 +405,7 @@ const Act2S = ({ navigation }) => {
                                 <TouchableOpacity
                                     style={StyleSheet.absoluteFill}
                                     onPress={() =>
-                                        navigation.navigate('Actividad4S')
+                                        navigation.navigate('Actividad3S')
                                     }
                                 >
                                     <BlurView
@@ -456,12 +456,12 @@ const Act2S = ({ navigation }) => {
                     ))}
                 </BlurView>
             </View>
-            {/* <TouchableOpacity
+            <TouchableOpacity
                 style={styles.cajaBoton}
-                onPress={() => navigation.navigate('Actividad4S')}
+                onPress={() => navigation.navigate('Actividad3S')}
             >
                 <Text style={styles.TextoBoton}>--►</Text>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
         </ImageBackground>
     )
 }

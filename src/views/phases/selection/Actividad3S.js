@@ -178,7 +178,7 @@ const Act3S = ({ navigation }) => {
                     <LottieView
                         source={require('../../../../src/components/Celebration.json')}
                         autoPlay
-                        loop={false}
+                        loop
                         style={{ width: 500, height: 340 }}
                     />
                     <Animatable.Text
@@ -186,7 +186,7 @@ const Act3S = ({ navigation }) => {
                         duration={3000}
                         style={styles.textoCelebracion}
                     >
-                        ¡Felicidades Lo lograste manito!
+                        ¡Felicidades Lo lograste!
                     </Animatable.Text>
                 </View>
             ) : (

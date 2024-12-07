@@ -364,7 +364,13 @@ const Act2D = ({ navigation }) => {
           } style={{ width: 70, height: 70 }} /> */}
             <View style={styles.overlay}>
                 <View>
-                    <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    <TouchableOpacity
+                        onPress={() => {
+                            navigation.navigate('Actividad5D')
+                        }}
+                    >
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </TouchableOpacity>
                 </View>
                 <View style={styles.viewScore}>
                     <Text style={{ fontSize: 40 }}>0</Text>
