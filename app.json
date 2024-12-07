@@ -19,8 +19,8 @@
             "expo-build-properties"
         ],
         "newArchEnabled": true,
-        "name": "Aprendiendo Inocente",
-        "slug": "aprendiendo_inocente",
+        "name": "AprendiApp",
+        "slug": "aprendiapp",
         "version": "1.0.0",
         "orientation": "portrait",
         "icon": "./assets/icon.png",

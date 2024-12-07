@@ -66,9 +66,8 @@ const Act1S = ({ navigation }) => {
         })
         bloquearOrientacionHorizontal()
         iniciarActividad()
-        return () => {
-            ScreenOrientation.unlockAsync() // Desbloquear orientación al salir
-        }
+
+        ScreenOrientation.unlockAsync() // Desbloquear orientación al salir
     }, [])
 
     const [level, setLevel] = useState(1)
@@ -243,7 +242,13 @@ const Act1S = ({ navigation }) => {
                 </View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
                     <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('Actividad2S')
+                            }}
+                        >
+                            <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        </TouchableOpacity>
                     </View>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>

@@ -335,9 +335,6 @@ const Act1C = ({ navigation }) => {
         setShakeKey(shakeKey + 1)
     }
     useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
 
         return () => {

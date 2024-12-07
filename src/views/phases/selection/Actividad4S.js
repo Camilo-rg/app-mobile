@@ -41,9 +41,7 @@ const Act4S = ({ navigation }) => {
             }
         )
 
-        return () => {
-            ScreenOrientation.unlockAsync()
-        }
+        ScreenOrientation.unlockAsync()
     }, [])
 
     const enunciados = [
@@ -341,7 +339,13 @@ const Act4S = ({ navigation }) => {
                 </View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
                     <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        <TouchableOpacity
+                            onPress={() => {
+                                navigation.navigate('phases')
+                            }}
+                        >
+                            <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                        </TouchableOpacity>
                     </View>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>

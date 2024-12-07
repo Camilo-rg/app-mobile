@@ -135,7 +135,7 @@ const FinThePair = ({ navigation }) => {
                     `dropPosition dentro de los límites de la zona con id ${id}`
                 )
                 // Verifica si los tipos coinciden
-                if (draggedItem.type.toLowerCase() === type.toLowerCase()) {
+                if (draggedItem.type === type) {
                     console.log('entrando a validacion type')
 
                     setDroppedItems(prev => ({
@@ -155,18 +155,18 @@ const FinThePair = ({ navigation }) => {
         })
     }
 
+    const dropZonesRefs = useRef({})
     const onDropZoneLayout = (event, img) => {
-        const layout = event.nativeEvent.layout
-        console.log('Zona de soltar registrada:', {
-            id: img.id,
-            type: img.type,
-            ...layout,
-        })
+        const node = event.target
 
-        dropZonesRef.current = [
-            ...dropZonesRef.current.filter(dz => dz.id !== img.id),
-            { id: img.id, type: img.type, ...layout },
-        ]
+        node.measure((fx, fy, width, height, px, py) => {
+            console.log('Medida Absoluta de Zona:', { px, py, width, height })
+
+            dropZonesRef.current = [
+                ...dropZonesRef.current.filter(dz => dz.id !== img.id),
+                { id: img.id, type: img.type, x: px, y: py, width, height },
+            ]
+        })
     }
 
     const animaciones = {
@@ -223,6 +223,7 @@ const FinThePair = ({ navigation }) => {
                             <View
                                 key={img.id}
                                 style={styles.dropZoneContainer}
+                                ref={node => (dropZonesRefs.current[img.id] = node)}
                                 onLayout={event => onDropZoneLayout(event, img)}
                             >
                                 <Image source={img.src} style={styles.image} />
