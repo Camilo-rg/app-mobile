@@ -7,18 +7,19 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
+import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import { imagenes, celebracion } from '../../../components/assets'
+import { imagenes, fonts, celebracion } from '../../../component/assets'
 import {
     Draggable,
     DragDropContextProvider,
     Droppable,
-} from '../../../components/dragAndDrope'
-import styles from '../../../components/styles.js'
+} from '../../../component/dragAndDrope'
+import styles from '../../../component/styles.js'
 
 // Frutas
 const frutasInitialList = [
@@ -38,6 +39,7 @@ const Act3C = ({ navigation }) => {
     const [errores, setErrores] = useState(0)
     const [bolsasDeFrutas, setBolsasDeFrutas] = useState(frutasInitialList)
     const [frutas, setFrutas] = useState(frutasInitialList)
+    const [fontsLoaded] = useFonts(fonts)
     const [showCelebration, setShowCelebration] = useState(false)
     const [textMessage, setTextMessage] = useState('')
     const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
@@ -99,9 +101,9 @@ const Act3C = ({ navigation }) => {
         const arrayListFrutas = obtenerFrutas(
             arrayListbolsas,
             frutasPorBolsa.current,
-            10,
-            40,
-            10,
+            0,
+            80,
+            0,
             40
         )
         setBolsasDeFrutas(arrayListbolsas)
@@ -133,6 +135,10 @@ const Act3C = ({ navigation }) => {
                     x: x,
                     y: y,
                 }
+                /* ...fruta,
+                id: idCounter++,
+                x: Math.floor(Math.random() * (maxX - minX + 1)) + minX,
+                y: Math.floor(Math.random() * (maxY - minY + 1)) + minY, */
             })
         )
     }
@@ -198,6 +204,8 @@ const Act3C = ({ navigation }) => {
             iterationCount: 'infinite',
         },
     }
+
+    if (!fontsLoaded) return null
 
     // region PANTALLA
     return (
