@@ -1,8 +1,8 @@
 import { BlurView } from 'expo-blur'
-import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import {  Text, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 
+import { styles } from './Styles'
 export const Points = () => {
     const animaciones = {
         animation: 'rotate',
@@ -63,27 +63,3 @@ export const Points = () => {
 
 export default Points
 
-const styles = StyleSheet.create({
-    blurPuntaje: {
-        flex: 0.2,
-        overflow: 'hidden',
-        borderRadius: 30,
-        alignItems: 'center',
-    },
-    txtPuntajeInterno: {
-        fontSize: 30,
-        fontWeight: 'bold',
-        color: '#06AED5',
-    },
-    txtpuntaje: {
-        fontSize: 24,
-        fontFamily: 'Ocean',
-        color: '#06AED5',
-        margin: 20,
-    },
-    estampillas: {
-        width: 55,
-        height: 55,
-        resizeMode: 'stretch',
-    },
-})

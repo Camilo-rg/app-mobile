@@ -1,9 +1,9 @@
+import {  PanResponder, Animated } from 'react-native';
 import React, { useRef, useState } from 'react';
-import { Image, PanResponder, StyleSheet, Animated } from 'react-native';
+
 import { styles } from './Styles';
 
-
-export const DragDropImg = ({ imageUrl, onDropEnd }) => {
+export const DragDropImg = ({ children, onDropEnd }) => {
     const position = useRef(new Animated.ValueXY()).current;
     const [dragging, setDragging] = useState(false);
 
@@ -51,7 +51,7 @@ export const DragDropImg = ({ imageUrl, onDropEnd }) => {
             ]}
             {...panResponder.panHandlers}
         >
-            <Image style={styles.image} source={imageUrl} />
+           {children}
         </Animated.View>
     );
 };

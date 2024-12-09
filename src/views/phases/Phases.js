@@ -17,6 +17,7 @@ import { headerShows } from '../../utils/functions/headerShows'
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
     const handleLogout = () => dispatch(logout())
+    useEffect(() => { headerShows(navigation) }, [])
 
     return (
         <ImageBackground

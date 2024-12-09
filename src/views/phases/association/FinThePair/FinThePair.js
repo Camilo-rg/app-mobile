@@ -21,8 +21,6 @@ export const FinThePair = ({ navigation }) => {
 
     useEffect(() => { headerShows(navigation) }, [])
 
-
-
     const { handleDrop, onDropZoneLayout, dropZonesRef, droppedItems } = useDragDrop()
 
     //region PANTALLA
@@ -49,8 +47,8 @@ export const FinThePair = ({ navigation }) => {
                                     return (
                                         <DragDropImg
                                             key={index}
-                                            imageUrl={img.src}
                                             onDrop={handleDrop}
+                                            children={<Image style={styles.image} source={img.src} />}
                                         />
                                     )
                                 })}
