@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react'
-import { Image, PanResponder } from 'react-native'
-import Animated from 'react-native-reanimated'
+import React, { useRef, useState } from 'react';
+import { Image, PanResponder, StyleSheet, Animated } from 'react-native';
+import { styles } from './Styles';
 
-export const DragDropImg = ({ imageUrl }) => {
-    const position = useRef(new Animated.ValueXY()).current
-    const [dragging, setDragging] = useState(false)
 
-    //La magia
+export const DragDropImg = ({ imageUrl, onDropEnd }) => {
+    const position = useRef(new Animated.ValueXY()).current;
+    const [dragging, setDragging] = useState(false);
+
     const panResponder = useRef(
         PanResponder.create({
             onStartShouldSetPanResponder: () => true,
@@ -15,9 +15,9 @@ export const DragDropImg = ({ imageUrl }) => {
                 position.setOffset({
                     x: position.x._value,
                     y: position.y._value,
-                })
-                position.setValue({ x: 0, y: 0 })
-                setDragging(true)
+                });
+                position.setValue({ x: 0, y: 0 });
+                setDragging(true);
             },
             onPanResponderMove: Animated.event(
                 [
@@ -27,14 +27,18 @@ export const DragDropImg = ({ imageUrl }) => {
                         dy: position.y,
                     },
                 ],
-                { useNativeDriver: false },
+                { useNativeDriver: false }
             ),
-            onPanResponderRelease: () => {
-                position.flattenOffset()
-                setDragging(false)
+            onPanResponderRelease: (event, gestureState) => {
+                position.flattenOffset();
+                setDragging(false);
+                // Llama a onDropEnd si se proporciona
+                if (onDropEnd) {
+                    onDropEnd(gestureState);
+                }
             },
-        }),
-    ).current
+        })
+    ).current;
 
     return (
         <Animated.View
@@ -42,14 +46,14 @@ export const DragDropImg = ({ imageUrl }) => {
                 styles.imageContainer,
                 {
                     transform: position.getTranslateTransform(),
-                    opacity: dragging ? 0.6 : 3,
+                    opacity: dragging ? 0.6 : 1,
                 },
             ]}
             {...panResponder.panHandlers}
         >
             <Image style={styles.image} source={imageUrl} />
         </Animated.View>
-    )
-}
+    );
+};
 
-export default DragDropImg
+export default DragDropImg;

@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { useOrientation } from "../../hooks/useOrientation";
 
-const ScreenWrapper = ({ orientation, Component, ...props }) => {
+export const ScreenWrapper = ({ orientation, Component, ...props }) => {
     const { lockVerticalOrientation, lockHorizontalOrientation } = useOrientation();
     const navigation = useNavigation();
 

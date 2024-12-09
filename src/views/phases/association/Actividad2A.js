@@ -7,26 +7,18 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-import { LinearGradient } from 'expo-linear-gradient'
 import { DragDropImg } from '../../../components/DragDropImg/DragDropImg'
+import { headerShows } from '../../../utils/functions/headerShows'
+import { useDragDrop } from '../../../hooks/useDragDrop'
 
 const Act2A = ({ navigation }) => {
     useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
-        ScreenOrientation.getOrientationAsync().then(orientation => {
-            if (orientation !== ScreenOrientation.Orientation.LANDSCAPE) {
-                ScreenOrientation.lockAsync(
-                    ScreenOrientation.OrientationLock.LANDSCAPE
-                )
-            }
-        })
+        headerShows(navigation)
     }, [])
+
+    const { handleDrop } = useDragDrop()
 
     const animaciones = {
         animation: 'rotate',
@@ -65,7 +57,7 @@ const Act2A = ({ navigation }) => {
                     <View style={styles.viewJuego}>
                         <View style={styles.ViewimgBW}>
                             <DragDropImg
-                                key={1}
+                                onDropEnd={handleDrop}
                                 imageUrl={require('../../../assets/ActImg/orejaBN.png')}
                             />
 
