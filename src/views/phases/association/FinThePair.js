@@ -9,15 +9,15 @@ import {
     Animated,
     PanResponder,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
-import { useFonts } from 'expo-font'
-import { BlurView } from 'expo-blur'
-import * as Animatable from 'react-native-animatable'
-import { PanGestureHandler } from 'react-native-gesture-handler'
+
+import Titles from '../../../components/Titles/Titles'
+import Points from '../../../components/Points/Points'
+
+import { headerShows } from '../../../utils/functions/headerShows'
 
 const DragAndDropImage = ({ img, onDrop }) => {
-    const position = useRef(new Animated.ValueXY()).current
     const [dragging, setDragging] = useState(false)
+    const position = useRef(new Animated.ValueXY()).current
 
     const panResponder = useRef(
         PanResponder.create({
@@ -77,16 +77,8 @@ const FinThePair = ({ navigation }) => {
     const [dropZones, setDropZones] = useState([])
     const [droppedItems, setDroppedItems] = useState({})
 
-    useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+    useEffect(() => { headerShows(navigation) }, [])
 
-        return () => {
-            ScreenOrientation.unlockAsync()
-        }
-    }, [])
 
     const sampleImages = [
         {
@@ -122,9 +114,7 @@ const FinThePair = ({ navigation }) => {
         console.log('dropZones en handleDrop:', dropZonesRef.current)
         dropZonesRef.current.forEach(zone => {
             const { x, y, width, height, id, type } = zone
-            console.log('Revisando zona:', zone) // Para confirmar que el bucle corre
-
-            // Verifica si la posición del drop está dentro de la zona
+            // Verified position drop is intro zone            
             if (
                 dropPosition.x >= x &&
                 dropPosition.x <= x + width &&
@@ -187,28 +177,24 @@ const FinThePair = ({ navigation }) => {
                 <View id='Contenedor actividad' style={styles.contenedorActividad}>
                     <View id='cont izquierdo externo' style={{ flex: 1 }}>
                         <View style={styles.viewInstru2}>
-                            <Text>
-                                Selecciona el objeto y desliza hasta que encuentres
-                                el par correcto
-                                {''}
-                            </Text>
-                            <Image
-                                source={require('../../../assets/bocina.png')}
-                                style={styles.imageBocina}
-                            ></Image>
+                            <Text>Selecciona el objeto y desliza hasta que encuentresel par correcto</Text>
+                            <Image source={require('../../../assets/bocina.png')} style={styles.imageBocina} />
                         </View>
                         <View
                             id='Contenedor izquierdo interno <-'
                             style={styles.contenedorIzq}
                         >
                             <View style={styles.filaDeImagenes}>
-                                {dragImages.map((img, index) => (
-                                    <DragAndDropImage
-                                        key={index}
-                                        img={img}
-                                        onDrop={handleDrop}
-                                    />
-                                ))}
+                                {dragImages.map((img, index) => {
+                                    console.log('Imagen drag:', img)
+                                    return (
+                                        <DragAndDropImage
+                                            key={index}
+                                            img={img}
+                                            onDrop={handleDrop}
+                                        />
+                                    )
+                                })}
                             </View>
                         </View>
                     </View>
@@ -271,22 +257,15 @@ const styles = StyleSheet.create({
     },
     contenedorIzq: {
         flex: 1,
-        borderWidth: 1,
         zIndex: 2,
         position: 'relative',
     },
     contenedorDer: {
         flex: 0.5,
         alignItems: 'center',
-        borderWidth: 1,
         flexWrap: 'wrap',
         alignContent: 'space-around',
         pointerEvents: 'box-none',
-    },
-    contenedorDer: {
-        width: '30%',
-        paddingTop: 10,
-        display: 'flex',
     },
 
     filaDeImagenes: {
@@ -294,11 +273,12 @@ const styles = StyleSheet.create({
         flexWrap: 'wrap',
         justifyContent: 'center',
         alignItems: 'center',
-        //backgroundColor: 'pink',
         width: '90%',
         height: 220,
         marginTop: 10,
         gap: 6,
+
+
     },
     imageContainer: {
         display: 'flex',
@@ -317,8 +297,12 @@ const styles = StyleSheet.create({
         borderColor: '#b8860b',
         marginTop: 4,
     },
-
-    instructions2: {},
+    imageBocina: {
+        width: 30,
+        height: 30,
+        resizeMode: 'contain',
+        marginTop: 4,
+    },
     viewInstru2: {
         flexDirection: 'row',
         marginLeft: 20,
@@ -331,7 +315,6 @@ const styles = StyleSheet.create({
     },
     viewScore: {
         alignItems: 'center',
-        borderWidth: 2,
         width: '50%',
         borderRadius: 20,
     },
@@ -356,7 +339,6 @@ const styles = StyleSheet.create({
     dropZoneContainer: {
         //backgroundColor: 'transparent',
         padding: 10,
-        borderWidth: 1,
         pointerEvents: 'box-none',
     },
     dropZone: {

@@ -8,18 +8,15 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
-import { logout } from '../../services/Auth/auth.slice'
+
 import { useDispatch } from 'react-redux'
+import { logout } from '../../services/Auth/auth.slice'
+import { useOrientation } from '../../hooks/useOrientation'
 import { headerShows } from '../../utils/functions/headerShows'
 
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
-    useEffect(() => { headerShows(navigation) }, [])
-
-    const handleLogout = () => {
-        dispatch(logout())
-    }
+    const handleLogout = () => dispatch(logout())
 
     return (
         <ImageBackground

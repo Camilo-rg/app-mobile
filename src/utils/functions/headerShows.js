@@ -1,1 +1,2 @@
-export const headerShows = (navigation) => navigation.setOptions({ headerShown: false }); 
+export const headerShows = (navigation) =>
+    navigation.setOptions({ headerShown: false })
