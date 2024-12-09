@@ -1,11 +1,5 @@
 import React, { useEffect } from 'react'
-import {
-    View,
-    Image,
-    Text,
-    ImageBackground,
-    TouchableOpacity,
-} from 'react-native'
+import { View, Image, Text, ImageBackground, TouchableOpacity } from 'react-native'
 
 import Titles from '../../../../components/Titles/Titles'
 import Points from '../../../../components/Points/Points'
@@ -17,11 +11,13 @@ import { headerShows } from '../../../../utils/functions/headerShows'
 
 import { styles } from './Styles'
 
-export const FinThePair = ({ navigation }) => {
+export const FindThePair = ({ navigation }) => {
+    useEffect(() => {
+        headerShows(navigation)
+    }, [])
 
-    useEffect(() => { headerShows(navigation) }, [])
-
-    const { handleDrop, onDropZoneLayout, dropZonesRef, droppedItems } = useDragDrop()
+    const { handleDrop, onDropZoneLayout, dropZonesRef, droppedItems } =
+        useDragDrop()
 
     //region PANTALLA
     return (
@@ -34,8 +30,14 @@ export const FinThePair = ({ navigation }) => {
                 <View id='Contenedor actividad' style={styles.contenedorActividad}>
                     <View id='cont izquierdo externo' style={{ flex: 1 }}>
                         <View style={styles.viewInstru2}>
-                            <Text>Selecciona el objeto y desliza hasta que encuentresel par correcto</Text>
-                            <Image source={require('../../../../assets/bocina.png')} style={styles.imageBocina} />
+                            <Text>
+                                Selecciona el objeto y desliza hasta que encuentresel
+                                par correcto
+                            </Text>
+                            <Image
+                                source={require('../../../../assets/bocina.png')}
+                                style={styles.imageBocina}
+                            />
                         </View>
                         <View
                             id='Contenedor izquierdo interno <-'
@@ -48,7 +50,12 @@ export const FinThePair = ({ navigation }) => {
                                         <DragDropImg
                                             key={index}
                                             onDrop={handleDrop}
-                                            children={<Image style={styles.image} source={img.src} />}
+                                            children={
+                                                <Image
+                                                    style={styles.image}
+                                                    source={img.src}
+                                                />
+                                            }
                                         />
                                     )
                                 })}
@@ -57,7 +64,7 @@ export const FinThePair = ({ navigation }) => {
                     </View>
 
                     <View id='Contenedor derecho ->' style={styles.contenedorDer}>
-                        {sampleImages.map((img) => (
+                        {sampleImages.map(img => (
                             <View
                                 key={img.id}
                                 style={styles.dropZoneContainer}
@@ -93,5 +100,4 @@ export const FinThePair = ({ navigation }) => {
     )
 }
 
-
-export default FinThePair
+export default FindThePair
