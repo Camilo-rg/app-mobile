@@ -15,21 +15,22 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { PanGestureHandler } from 'react-native-gesture-handler'
 
-const DragAndDropImage = ({ img, onDrop }) => {
-    const position = useRef(new Animated.ValueXY()).current
+const DragAndDropImage = ({ img, onDrop, isActive, initialPosition }) => {
+    const position = useRef(new Animated.ValueXY(initialPosition)).current
     const [dragging, setDragging] = useState(false)
 
     const panResponder = useRef(
         PanResponder.create({
-            onStartShouldSetPanResponder: () => true,
-            onMoveShouldSetPanResponder: () => true,
+            onStartShouldSetPanResponder: () => isActive,
             onPanResponderGrant: () => {
-                position.setOffset({
-                    x: position.x._value,
-                    y: position.y._value,
-                })
+                if (isActive) {
+                    setDragging(true)
+                    position.setOffset({
+                        x: position.x._value,
+                        y: position.y._value,
+                    })
+                }
                 position.setValue({ x: 0, y: 0 })
-                setDragging(true)
             },
             onPanResponderMove: Animated.event(
                 [
@@ -41,33 +42,49 @@ const DragAndDropImage = ({ img, onDrop }) => {
                 ],
                 { useNativeDriver: false }
             ),
-            onPanResponderRelease: (evt, gestureState) => {
-                position.flattenOffset()
-                setDragging(false)
+            onPanResponderRelease: (event, gestureState) => {
+                if (isActive) {
+                    setDragging(false)
+                    position.flattenOffset()
 
-                // Llama a la función de soltar y pasa la posición final
-                onDrop(img, {
-                    x: gestureState.moveX,
-                    y: gestureState.moveY,
-                })
+                    const absoluteX = event.nativeEvent.pageX
+                    const absoluteY = event.nativeEvent.pageY
+                    const dropPosition = { x: absoluteX, y: absoluteY }
+
+                    const isCorrect = onDrop(dropPosition, img)
+
+                    if (!isCorrect) {
+                        //resetea posicion
+                        Animated.spring(position, {
+                            toValue: initialPosition,
+                            useNativeDriver: false,
+                        }).start()
+                    }
+                }
             },
         })
     ).current
 
+    /* style={[
+        styles.imageContainer,
+        {
+            transform: position.getTranslateTransform(),
+            opacity: dragging ? 0.5 : 3,
+        },
+    ]} */
     return (
         <Animated.View
+            {...(isActive ? panResponder.panHandlers : {})}
             style={[
+                position.getLayout(),
                 styles.imageContainer,
-                {
-                    transform: position.getTranslateTransform(),
-                    opacity: dragging ? 0.5 : 3,
-                },
+                !isActive && styles.disabled,
             ]}
         >
             <Image
                 style={styles.image}
                 source={img.src}
-                {...panResponder.panHandlers}
+                /* {...panResponder.panHandlers} */
             />
         </Animated.View>
     )
@@ -119,10 +136,11 @@ const FinThePair = ({ navigation }) => {
     const handleDrop = (draggedItem, dropPosition) => {
         console.log('Inicio handleDrop')
         console.log('dropPosition:', dropPosition)
-        console.log('dropZones en handleDrop:', dropZonesRef.current)
-        dropZonesRef.current.forEach(zone => {
+
+        let isCorrectDrop = false
+
+        dropZones.forEach(zone => {
             const { x, y, width, height, id, type } = zone
-            console.log('Revisando zona:', zone) // Para confirmar que el bucle corre
 
             // Verifica si la posición del drop está dentro de la zona
             if (
@@ -136,23 +154,18 @@ const FinThePair = ({ navigation }) => {
                 )
                 // Verifica si los tipos coinciden
                 if (draggedItem.type === type) {
-                    console.log('entrando a validacion type')
-
+                    console.log('Entrando a validacion de Type Correcto')
                     setDroppedItems(prev => ({
                         ...prev,
                         [id]: draggedItem,
                     }))
+                    isCorrectDrop = True
                 } else {
-                    console.log(
-                        `Tipos no coinciden: draggedItem.type (${draggedItem.type}) !== zone.type (${type})`
-                    )
+                    console.log('Tipo incorrecto')
                 }
-            } else {
-                console.log(
-                    `dropPosition fuera de los límites de la zona con id ${id}`
-                )
             }
         })
+        return isCorrectDrop
     }
 
     const dropZonesRefs = useRef({})
