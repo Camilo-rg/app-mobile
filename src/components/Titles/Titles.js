@@ -2,9 +2,9 @@ import { Text, View } from 'react-native'
 
 import { styles } from './Styles'
 
-export const Titles = ({ title }) => (
+export const Titles = ({ title, style }) => (
     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>{title}</Text>
+        <Text style={style}>{title}</Text>
     </View>
 )
 

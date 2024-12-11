@@ -11,13 +11,16 @@ import {
 
 import { useDispatch } from 'react-redux'
 import { logout } from '../../services/Auth/auth.slice'
-import { useOrientation } from '../../hooks/useOrientation'
 import { headerShows } from '../../utils/functions/headerShows'
+import { RP } from '../../utils/constants/routes.constants'
 
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
     const handleLogout = () => dispatch(logout())
-    useEffect(() => { headerShows(navigation) }, [])
+
+    useEffect(() => {
+        headerShows(navigation)
+    }, [])
 
     return (
         <ImageBackground
@@ -39,7 +42,7 @@ const Phases = ({ navigation }) => {
             <View style={styles.body}>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1A')}
+                        onPress={() => navigation.navigate(RP.findThePair)}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -50,7 +53,7 @@ const Phases = ({ navigation }) => {
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1S')}
+                        onPress={() => navigation.navigate(RP.actividad1S)}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -76,7 +79,7 @@ const Phases = ({ navigation }) => {
                 </View>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1D')}
+                        onPress={() => navigation.navigate(RP.actividad1D)}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -87,7 +90,7 @@ const Phases = ({ navigation }) => {
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1G')}
+                        onPress={() => navigation.navigate(RP.actividad1G)}
                     >
                         <View style={styles.menuBox}>
                             <Image

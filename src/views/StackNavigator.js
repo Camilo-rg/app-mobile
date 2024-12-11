@@ -14,38 +14,38 @@ export const StackNavigator = () => {
         <Stack.Navigator>
             {!authentication
                 ? privateRoutes?.map((route, id) => (
-                    <Stack.Screen
-                        key={id}
-                        name={route.name}
-
-                        options={{
-                            title: route.title,
-                            headerTintColor: 'white',
-                            headerTitleAlign: 'center',
-                            headerStyle: { backgroundColor: '#525FE1' },
-                        }}
-                    >
-                        {(props) => (
-                            <ScreenWrapper
-                                orientation={route.orientation}
-                                Component={route.component}
-                                {...props} />
-                        )}
-                    </Stack.Screen>
-                ))
+                      <Stack.Screen
+                          key={id}
+                          name={route.name}
+                          options={{
+                              title: route.title,
+                              headerTintColor: 'white',
+                              headerTitleAlign: 'center',
+                              headerStyle: { backgroundColor: '#525FE1' },
+                          }}
+                      >
+                          {props => (
+                              <ScreenWrapper
+                                  orientation={route.orientation}
+                                  Component={route.component}
+                                  {...props}
+                              />
+                          )}
+                      </Stack.Screen>
+                  ))
                 : publicRoutes?.map(({ component, name, title }, id) => (
-                    <Stack.Screen
-                        key={id}
-                        name={name}
-                        component={component}
-                        options={{
-                            title,
-                            headerTintColor: 'white',
-                            headerTitleAlign: 'center',
-                            headerStyle: { backgroundColor: '#525FE1' },
-                        }}
-                    />
-                ))}
+                      <Stack.Screen
+                          key={id}
+                          name={name}
+                          component={component}
+                          options={{
+                              title,
+                              headerTintColor: 'white',
+                              headerTitleAlign: 'center',
+                              headerStyle: { backgroundColor: '#525FE1' },
+                          }}
+                      />
+                  ))}
         </Stack.Navigator>
     )
 }

@@ -5,7 +5,6 @@ import { TextInput, TouchableOpacity, View, Image, Text, Button } from 'react-na
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
 
-import useAuth from '../../../hooks/useAuth'
 import useIntl from '../../../hooks/useIntl'
 import { LoginSchema } from './Login.validation'
 import { login } from '../../../services/Auth/auth.slice'
@@ -26,7 +25,6 @@ const Login = () => {
         validationSchema: LoginSchema,
         onSubmit: values => handleFinish(values),
     })
-
 
     return (
         <View style={styles.loginContainer}>
