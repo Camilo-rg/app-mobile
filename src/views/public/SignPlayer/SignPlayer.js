@@ -1,84 +1,97 @@
 import React, { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity } from 'react-native'
-import Checkbox from 'expo-checkbox'
+import { View, TouchableOpacity } from 'react-native'
+
 import Titles from '../../../components/Titles/Titles'
 import { styles } from './styles'
-export const SignPlayer = ({ navigation }) => {
-    const [nombre, setNombre] = useState('')
-    const [edad, setEdad] = useState('')
-    const [eres, setEres] = useState('')
-    const [vives, setVives] = useState('')
-    const [isLeerChecked, setLeerChecked] = useState(false)
-    const [isEscriChecked, setEscriChecked] = useState(false)
+import useStep from '../../../hooks/useStep/useStep'
+import Steps from '../../../components/Steps'
+import { AntDesign } from '@expo/vector-icons'
+import { StepOne, StepTwo, StepThree } from '../../../components/Steps'
 
-    const handleRegistro = () => {
-        console.log(`Jugador registrado: ${nombre}`)
-        console.log(`Jugador registrado: ${edad}`)
-        console.log(`Jugador registrado: ${vives}`)
-        console.log(`Sabe leer?: ${isLeerChecked}`)
-        console.log(`Sabe Escribir?: ${isEscriChecked}`)
-        navigation.navigate('phases')
+export const SignPlayer = ({ navigation }) => {
+    const steps = ['Personal Info', 'Medical History', 'Education & Socioeconomic']
+
+    const [formData, setFormData] = useState({
+        comorbidity: false,
+        familyHistory: '',
+        intelligenceTest: '',
+        presentsPsychiatricDiagnosis: '',
+        presentsNeurologicalDiagnosis: '',
+        useMedications: '',
+        name: '',
+        birthDate: '',
+        avatar: '',
+        socioeconomicStratum: '',
+        typeSchool: '',
+        educationLevel: '',
+    })
+
+    const handleInputChange = (name, value) => {
+        setFormData({ ...formData, [name]: value })
+    }
+
+    const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
+        useStep(steps)
+
+    const onPrev = () => prevStep()
+
+    const onNext = () => nextStep()
+
+    const renderStepContent = ({ style }) => {
+        switch (currentStep) {
+            case 'Personal Info':
+                return (
+                    <StepOne
+                        styles={style}
+                        handleInputChange={handleInputChange}
+                        formData={formData}
+                    />
+                )
+            case 'Medical History':
+                return (
+                    <StepTwo
+                        styles={style}
+                        handleInputChange={handleInputChange}
+                        formData={formData}
+                    />
+                )
+            case 'Education & Socioeconomic':
+                return (
+                    <StepThree
+                        styles={style}
+                        handleInputChange={handleInputChange}
+                        formData={formData}
+                    />
+                )
+            default:
+                return null
+        }
     }
 
     return (
         <View style={styles.container}>
-            <Titles title='Registro Jugador' style={styles.title} />
-            <View style={styles.tarjeta}>
-                <Text>¿Cual es tu nombre?</Text>
-                <View style={styles.cajaTexto}>
-                    <TextInput
-                        placeholder='Nombre del jugador'
-                        value={nombre}
-                        onChangeText={text => setNombre(text)}
-                    />
-                </View>
-                <Text>¿Que edad tienes?</Text>
-                <View style={styles.cajaTexto}>
-                    <TextInput
-                        placeholder='Edad del Jugador'
-                        value={edad}
-                        onChangeText={text => setEdad(text)}
-                        keyboardType='numeric'
-                    />
-                </View>
-                <Text>¿De donde eres?</Text>
-                <View style={styles.cajaTexto}>
-                    <TextInput
-                        placeholder='Donde vives (Municipio)'
-                        value={eres}
-                        onChangeText={text => setEres(text)}
-                    />
-                </View>
-                <Text>¿Con quien vives?</Text>
-                <View style={styles.cajaTexto}>
-                    <TextInput
-                        placeholder='Nombre del acudiente'
-                        value={vives}
-                        onChangeText={text => setVives(text)}
-                    />
-                </View>
-                <Text>¿Sabes leer o escribir?</Text>
-                <View style={styles.section}>
-                    <Checkbox
-                        style={styles.checkbox}
-                        value={isLeerChecked}
-                        onValueChange={setLeerChecked}
-                        color={isLeerChecked ? '#4630EB' : undefined}
-                    />
-                    <Text style={styles.paragraph}>¿Leer?</Text>
-                    <Checkbox
-                        style={styles.checkbox}
-                        value={isEscriChecked}
-                        onValueChange={setEscriChecked}
-                        color={isEscriChecked ? '#4630EB' : undefined}
-                    />
-                    <Text style={styles.paragraph}>¿Escribir?</Text>
-                </View>
+            <Titles title='Registro de jugador' style={styles.title} />
+            <Steps steps={steps} currentStep={currentStep} />
+            <View style={styles.content}>
+                {renderStepContent({ style: styles.input })}
             </View>
-
-            <TouchableOpacity onPress={handleRegistro} style={styles.botonRegistro}>
-                <Text style={styles.TextoBoton}>Registrar Jugador</Text>
-            </TouchableOpacity>
+            <View style={styles.navigation}>
+                <TouchableOpacity onPress={onPrev}>
+                    <AntDesign
+                        name='leftcircleo'
+                        size={24}
+                        color='black'
+                        disable={isFirstStep}
+                    />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={onNext}>
+                    {isLastStep ? (
+                        <AntDesign name='checkcircleo' size={24} color='black' />
+                    ) : (
+                        <AntDesign name='rightcircleo' size={24} color='black' />
+                    )}
+                </TouchableOpacity>
+            </View>
         </View>
     )
 }

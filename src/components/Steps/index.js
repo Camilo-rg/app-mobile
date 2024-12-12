@@ -1,2 +1,5 @@
-export { StepComponentActions } from './StepComponentActions'
-export { StepsComponent } from './StepsComponent'
+export { StepOne } from './StepOne'
+export { StepTwo } from './StepTwo'
+export { StepThree } from './StepThree'
+
+export { Steps, default } from './Steps'
