@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, TouchableOpacity } from 'react-native'
 
 import Titles from '../../../components/Titles/Titles'
@@ -7,6 +7,7 @@ import useStep from '../../../hooks/useStep/useStep'
 import Steps from '../../../components/Steps'
 import { AntDesign } from '@expo/vector-icons'
 import { StepOne, StepTwo, StepThree } from '../../../components/Steps'
+import { headerShows } from '../../../utils/functions/headerShows'
 
 export const SignPlayer = ({ navigation }) => {
     const steps = ['Personal Info', 'Medical History', 'Education & Socioeconomic']
@@ -30,6 +31,8 @@ export const SignPlayer = ({ navigation }) => {
         setFormData({ ...formData, [name]: value })
     }
 
+    useEffect(() => headerShows(navigation))
+
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
 
@@ -39,7 +42,7 @@ export const SignPlayer = ({ navigation }) => {
 
     const renderStepContent = ({ style }) => {
         switch (currentStep) {
-            case 'Personal Info':
+            case 0:
                 return (
                     <StepOne
                         styles={style}
@@ -47,7 +50,7 @@ export const SignPlayer = ({ navigation }) => {
                         formData={formData}
                     />
                 )
-            case 'Medical History':
+            case 1:
                 return (
                     <StepTwo
                         styles={style}
@@ -55,7 +58,7 @@ export const SignPlayer = ({ navigation }) => {
                         formData={formData}
                     />
                 )
-            case 'Education & Socioeconomic':
+            case 2:
                 return (
                     <StepThree
                         styles={style}
@@ -64,7 +67,7 @@ export const SignPlayer = ({ navigation }) => {
                     />
                 )
             default:
-                return null
+                return <Text>Unknown Steps</Text>
         }
     }
 
@@ -73,7 +76,7 @@ export const SignPlayer = ({ navigation }) => {
             <Titles title='Registro de jugador' style={styles.title} />
             <Steps steps={steps} currentStep={currentStep} />
             <View style={styles.content}>
-                {renderStepContent({ style: styles.input })}
+                {renderStepContent({ style: styles })}
             </View>
             <View style={styles.navigation}>
                 <TouchableOpacity onPress={onPrev}>

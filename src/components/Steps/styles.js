@@ -42,4 +42,9 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
         color: '#555',
     },
+    label: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        marginBottom: 5,
+    },
 })

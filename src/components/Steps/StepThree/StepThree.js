@@ -3,23 +3,25 @@ import { Text, TextInput, View } from 'react-native'
 export const StepThree = ({ formData, handleInputChange, styles }) => {
     return (
         <View>
-            <Text>Name</Text>
+            <Text>Socioeconomic Stratum</Text>
             <TextInput
                 style={styles.input}
-                value={formData.name}
-                onChangeText={value => handleInputChange('name', value)}
+                value={formData.socioeconomicStratum}
+                onChangeText={value =>
+                    handleInputChange('socioeconomicStratum', value)
+                }
             />
-            <Text>Birth Date</Text>
+            <Text>Type of School</Text>
             <TextInput
                 style={styles.input}
-                value={formData.birthDate}
-                onChangeText={value => handleInputChange('birthDate', value)}
+                value={formData.typeSchool}
+                onChangeText={value => handleInputChange('typeSchool', value)}
             />
-            <Text>Avatar</Text>
+            <Text>Education Level</Text>
             <TextInput
                 style={styles.input}
-                value={formData.avatar}
-                onChangeText={value => handleInputChange('avatar', value)}
+                value={formData.educationLevel}
+                onChangeText={value => handleInputChange('educationLevel', value)}
             />
         </View>
     )

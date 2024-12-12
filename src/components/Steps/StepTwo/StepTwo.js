@@ -1,25 +1,49 @@
 import { Text, TextInput, View } from 'react-native'
 
+import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
+
 export const StepTwo = ({ formData, handleInputChange, styles }) => {
     return (
         <View>
-            <Text>Name</Text>
-            <TextInput
-                style={styles.input}
-                value={formData.name}
-                onChangeText={value => handleInputChange('name', value)}
+            <CustomCheckbox
+                title='Comorbidity'
+                checked={formData.comorbidity}
+                onPress={() =>
+                    handleInputChange('comorbidity', !formData.comorbidity)
+                }
             />
-            <Text>Birth Date</Text>
+            <Text style={styles.label}>Family History</Text>
             <TextInput
                 style={styles.input}
-                value={formData.birthDate}
-                onChangeText={value => handleInputChange('birthDate', value)}
+                value={formData.familyHistory}
+                onChangeText={value => handleInputChange('familyHistory', value)}
             />
-            <Text>Avatar</Text>
-            <TextInput
-                style={styles.input}
-                value={formData.avatar}
-                onChangeText={value => handleInputChange('avatar', value)}
+            <CustomCheckbox
+                title='Presents Psychiatric Diagnosis'
+                checked={formData.presentsPsychiatricDiagnosis}
+                onPress={() =>
+                    handleInputChange(
+                        'presentsPsychiatricDiagnosis',
+                        !formData.presentsPsychiatricDiagnosis
+                    )
+                }
+            />
+            <CustomCheckbox
+                title='Presents Neurological Diagnosis'
+                checked={formData.presentsNeurologicalDiagnosis}
+                onPress={() =>
+                    handleInputChange(
+                        'presentsNeurologicalDiagnosis',
+                        !formData.presentsNeurologicalDiagnosis
+                    )
+                }
+            />
+            <CustomCheckbox
+                title='Use Medications'
+                checked={formData.useMedications}
+                onPress={() =>
+                    handleInputChange('useMedications', !formData.useMedications)
+                }
             />
         </View>
     )

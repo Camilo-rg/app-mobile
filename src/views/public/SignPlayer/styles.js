@@ -9,11 +9,20 @@ export const styles = StyleSheet.create({
     content: {
         flex: 1,
         marginVertical: 20,
+        justifyContent: 'center',
     },
     title: {
-        padding: 10,
-        marginBottom: 10,
-        marginInline: 'auto',
+        marginTop: 80,
+        marginBottom: 20,
+        marginLeft: 50,
+
+        fontFamily: 'Ocean',
+        fontSize: 20,
+    },
+    label: {
+        fontSize: 16,
+
+        marginBottom: 5,
     },
     input: {
         borderWidth: 1,
