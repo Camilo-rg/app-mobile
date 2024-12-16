@@ -15,8 +15,8 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { PanGestureHandler } from 'react-native-gesture-handler'
 
-const DragAndDropImage = ({ img, onDrop, isActive, initialPosition }) => {
-    const position = useRef(new Animated.ValueXY(initialPosition)).current
+const DragAndDropImage = ({ img, onDrop, isActive }) => {
+    const position = useRef(new Animated.ValueXY()).current
     const [dragging, setDragging] = useState(false)
 
     const panResponder = useRef(
@@ -56,7 +56,7 @@ const DragAndDropImage = ({ img, onDrop, isActive, initialPosition }) => {
                     if (!isCorrect) {
                         //resetea posicion
                         Animated.spring(position, {
-                            toValue: initialPosition,
+                            toValue: { x: 0, y: 0 },
                             useNativeDriver: false,
                         }).start()
                     }
@@ -93,6 +93,7 @@ const DragAndDropImage = ({ img, onDrop, isActive, initialPosition }) => {
 const FinThePair = ({ navigation }) => {
     const [dropZones, setDropZones] = useState([])
     const [droppedItems, setDroppedItems] = useState({})
+    const dropZonesRef = useRef([])
 
     useEffect(() => {
         navigation.setOptions({
@@ -104,6 +105,10 @@ const FinThePair = ({ navigation }) => {
             ScreenOrientation.unlockAsync()
         }
     }, [])
+
+    useEffect(() => {
+        dropZonesRef.current = dropZones
+    }, [dropZones])
 
     const sampleImages = [
         {
@@ -118,7 +123,7 @@ const FinThePair = ({ navigation }) => {
         },
     ]
 
-    const dragImages = [
+    const [dragImages, setDragImages] = useState([
         {
             id: 3,
             src: require('../../../../assets/Actimg/Act2-Guacamaya.png'),
@@ -129,42 +134,90 @@ const FinThePair = ({ navigation }) => {
             src: require('../../../../assets/Actimg/Act2-Fresa.png'),
             type: 'fruta',
         },
-    ]
+    ])
 
-    const dropZonesRef = useRef([])
+    //region measureDrop
+    const measureDropZone = async name => {
+        let attempts = 0
+        const maxAttempts = 5
 
-    const handleDrop = (draggedItem, dropPosition) => {
+        while (attempts < maxAttempts) {
+            const result = await new Promise(resolve => {
+                const measurementTimeout = setTimeout(() => {
+                    resolve({ success: false, error: 'timeout' })
+                }, 500)
+
+                dropZonesRefs.current[name].measure(
+                    (x, y, width, height, pageX, pageY) => {
+                        clearTimeout(measurementTimeout)
+                        if (pageX > 0 && pageY > 0 && width > 0 && height > 0) {
+                            resolve({
+                                success: true,
+                                measurements: { pageX, pageY, width, height },
+                            })
+                        } else {
+                            resolve({
+                                success: false,
+                                error: 'invalid measurements',
+                            })
+                        }
+                    }
+                )
+            })
+
+            if (result.success) {
+                const { pageX, pageY, width, height } = result.measurements
+                setDropZones(prev => ({
+                    ...prev,
+                    [name]: { x: pageX, y: pageY, width, height },
+                }))
+                return true
+            }
+
+            attempts++
+            if (attempts < maxAttempts) {
+                await new Promise(resolve => setTimeout(resolve, 500))
+            }
+        }
+
+        console.error(`Error al medir ${name} después de ${maxAttempts} intentos`)
+        return false
+    }
+
+    //region handleDrop
+    const handleDrop = (dropPosition, draggedItem) => {
         console.log('Inicio handleDrop')
+        console.log('Drop Zones:', dropZones)
         console.log('dropPosition:', dropPosition)
+        console.log('Dropped Items:', droppedItems)
 
         let isCorrectDrop = false
 
         dropZones.forEach(zone => {
             const { x, y, width, height, id, type } = zone
 
-            // Verifica si la posición del drop está dentro de la zona
             if (
                 dropPosition.x >= x &&
                 dropPosition.x <= x + width &&
                 dropPosition.y >= y &&
                 dropPosition.y <= y + height
             ) {
-                console.log(
-                    `dropPosition dentro de los límites de la zona con id ${id}`
-                )
-                // Verifica si los tipos coinciden
                 if (draggedItem.type === type) {
-                    console.log('Entrando a validacion de Type Correcto')
+                    console.log('Entrando a validación de tipo correcto')
                     setDroppedItems(prev => ({
                         ...prev,
                         [id]: draggedItem,
                     }))
-                    isCorrectDrop = True
-                } else {
-                    console.log('Tipo incorrecto')
+                    setDragImages(prev =>
+                        prev.filter(item => item.id !== draggedItem.id)
+                    )
+                    isCorrectDrop = true
+                    console.log('Zona correcta:', id, type)
+                    console.log('Elemento soltado:', draggedItem)
                 }
             }
         })
+
         return isCorrectDrop
     }
 
@@ -173,12 +226,12 @@ const FinThePair = ({ navigation }) => {
         const node = event.target
 
         node.measure((fx, fy, width, height, px, py) => {
-            console.log('Medida Absoluta de Zona:', { px, py, width, height })
-
-            dropZonesRef.current = [
-                ...dropZonesRef.current.filter(dz => dz.id !== img.id),
+            console.log('Medición de zona:', { id: img.id, px, py, width, height })
+            setDropZones(prev => [
+                ...prev.filter(dz => dz.id !== img.id),
                 { id: img.id, type: img.type, x: px, y: py, width, height },
-            ]
+            ])
+            measureDropZone(img.type)
         })
     }
 
@@ -222,9 +275,10 @@ const FinThePair = ({ navigation }) => {
                             <View style={styles.filaDeImagenes}>
                                 {dragImages.map((img, index) => (
                                     <DragAndDropImage
-                                        key={index}
+                                        key={img.id}
                                         img={img}
                                         onDrop={handleDrop}
+                                        isActive={true}
                                     />
                                 ))}
                             </View>

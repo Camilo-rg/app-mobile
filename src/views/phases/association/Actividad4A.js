@@ -409,6 +409,8 @@ const Act4A = ({ navigation }) => {
      * @param {Object} image - Objeto de la imagen que se está arrastrando.
      * @returns {string} - Retorna el resultado de la operación ('Correcto', 'Incorrecto' o 'Ya colocado').
      */
+
+    //region handleDrop
     const handleDrop = (elementPosition, image) => {
         let resultMessage = ''
         setGameProgress(prev => {

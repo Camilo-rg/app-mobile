@@ -354,14 +354,6 @@ const Act2D = ({ navigation }) => {
                     </Animatable.View>
                 </View>
             </Modal>
-
-            {/* <Image source={
-            pointCorrect <= 1
-              ? require('./assets/img/estampillas/estampillaAmarilla.png')
-              : pointCorrect <= 3
-                ? require('./assets/img/estampillas/estampillaAzul.png')
-                : require('./assets/img/estampillas/estampillaMorada.png')
-          } style={{ width: 70, height: 70 }} /> */}
             <View style={styles.overlay}>
                 <View>
                     <TouchableOpacity

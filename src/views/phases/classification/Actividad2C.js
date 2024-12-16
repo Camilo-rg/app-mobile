@@ -9,7 +9,6 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -120,12 +119,19 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
     useEffect(() => {
         if (optionImages.length > 0) {
             const initialPositions = optionImages.reduce((acc, image, index) => {
-                acc[image.id] = {
-                    animatedValue: new Animated.ValueXY(),
-                    initialPosition: {
-                        x: calculateInitialPosition(index).left,
-                        y: calculateInitialPosition(index).top,
-                    },
+                if (!animatedValues[image.id]) {
+                    acc[image.id] = {
+                        animatedValue: new Animated.ValueXY({
+                            x: calculateInitialPosition(index).left,
+                            y: calculateInitialPosition(index).top,
+                        }),
+                        initialPosition: {
+                            x: calculateInitialPosition(index).left,
+                            y: calculateInitialPosition(index).top,
+                        },
+                    }
+                } else {
+                    acc[image.id] = animatedValues[image.id]
                 }
                 return acc
             }, {})
@@ -250,21 +256,19 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
             top: Math.max(top, 0),
         }
     }
-
+    //region Evaluation
     const handleEvaluation = (x, y, object) => {
         Speech.stop()
         let isCorrect
         if (isHoveringReference(x, y)) {
             isCorrect = onHover(object)
         }
-        if (isCorrect == false) {
-            const { animatedValue, initialPosition } = animatedValues[object.id]
-            Animated.timing(animatedValue, {
-                toValue: { x: initialPosition.x, y: initialPosition.y },
-                duration: 500,
-                useNativeDriver: false,
-            }).start()
-        }
+        const { animatedValue, initialPosition } = animatedValues[object.id]
+        Animated.timing(animatedValue, {
+            toValue: { x: initialPosition.x, y: initialPosition.y },
+            duration: 500,
+            useNativeDriver: false,
+        }).start()
     }
 
     const onHover = object => {
@@ -371,9 +375,27 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
                             onPanResponderMove: (evt, gestureState) => {
                                 handlePanResponderMove(current.id, gestureState)
                             },
+
+                            //region RELEASE
                             onPanResponderRelease: (evt, gestureState) => {
-                                const { moveX, moveY } = gestureState
-                                handleEvaluation(moveX, moveY, current)
+                                const { moveX, moveY, dx, dy } = gestureState
+                                const { animatedValue, initialPosition } =
+                                    animatedValues[current.id]
+                                //nueva estructura
+                                if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                                    handleEvaluation(moveX, moveY, current)
+                                } else {
+                                    const { animatedValue, initialPosition } =
+                                        animatedValues[current.id]
+                                    Animated.timing(animatedValue, {
+                                        toValue: {
+                                            x: initialPosition.x,
+                                            y: initialPosition.y,
+                                        },
+                                        duration: 300,
+                                        useNativeDriver: false,
+                                    }).start()
+                                }
                             },
                         })
 
@@ -460,15 +482,6 @@ const Act2C = ({ navigation }) => {
             ScreenOrientation.unlockAsync()
         }
     }, [])
-
-    const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-    })
-
-    if (!fontsLoaded) {
-        return null
-    }
 
     const animaciones = {
         animation: 'rotate',

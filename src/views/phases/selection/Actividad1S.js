@@ -67,7 +67,9 @@ const Act1S = ({ navigation }) => {
         bloquearOrientacionHorizontal()
         iniciarActividad()
 
-        ScreenOrientation.unlockAsync() // Desbloquear orientación al salir
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
     }, [])
 
     const [level, setLevel] = useState(1)
