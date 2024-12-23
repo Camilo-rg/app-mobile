@@ -1,9 +1,6 @@
 import { Dimensions, StyleSheet } from 'react-native'
 
 export const styles = StyleSheet.create({
-    container: {
-        padding: 0,
-    },
     track: {
         flexDirection: 'row',
         height: 4,
@@ -17,7 +14,7 @@ export const styles = StyleSheet.create({
     },
     circles: {
         flexDirection: 'row',
-        justifyContent: 'center',
+        justifyContent: 'space-between',
         marginTop: 10,
     },
     circleContainer: {
