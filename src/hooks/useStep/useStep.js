@@ -11,7 +11,7 @@ export const useStep = steps => {
         setCurrentStep(current => (!isLastStep ? current + 1 : current))
 
     const prevStep = () =>
-        setCurrentStep(current => (!isLastStep ? current - 1 : current))
+        setCurrentStep(current => (current > 0 ? current - 1 : current))
 
     const resetSteps = () => setCurrentStep(0)
 

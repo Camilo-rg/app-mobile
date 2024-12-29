@@ -1,69 +1,69 @@
-import React, { useEffect, useState } from 'react'
-import { View, TouchableOpacity } from 'react-native'
-
-import Titles from '../../../components/Titles/Titles'
-import { styles } from './styles'
-import useStep from '../../../hooks/useStep/useStep'
-import Steps from '../../../components/Steps'
+import { useFormik } from 'formik'
+import React, { useEffect } from 'react'
 import { AntDesign } from '@expo/vector-icons'
+import { View, TouchableOpacity, Text } from 'react-native'
+
+import Steps from '../../../components/Steps'
+import Titles from '../../../components/Titles/Titles'
 import { StepOne, StepTwo, StepThree } from '../../../components/Steps'
+
+import useStep from '../../../hooks/useStep/useStep'
 import { headerShows } from '../../../utils/functions/headerShows'
+import { SignPlayerSchema, initialValues } from './sign.validation'
+
+import { styles } from './styles'
 
 export const SignPlayer = ({ navigation }) => {
     const steps = ['Personal Info', 'Medical History', 'Education & Socioeconomic']
-
-    const [formData, setFormData] = useState({
-        comorbidity: false,
-        familyHistory: '',
-        intelligenceTest: '',
-        presentsPsychiatricDiagnosis: '',
-        presentsNeurologicalDiagnosis: '',
-        useMedications: '',
-        name: '',
-        birthDate: '',
-        avatar: '',
-        socioeconomicStratum: '',
-        typeSchool: '',
-        educationLevel: '',
-    })
-
-    const handleInputChange = (name, value) => {
-        setFormData({ ...formData, [name]: value })
-    }
-
-    useEffect(() => headerShows(navigation))
-
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
 
+    const handleFinish = values => console.log('here', values)
+
+    const { handleChange, handleBlur, values, errors, touched, handleSubmit } =
+        useFormik({
+            initialValues,
+            /*    validationSchema: SignPlayerSchema[currentStep], */
+            onSubmit: values => handleFinish(values),
+        })
+
+    useEffect(() => headerShows(navigation))
+
     const onPrev = () => prevStep()
 
-    const onNext = () => nextStep()
+    const onNext = () =>
+        currentStep === steps.length - 1 ? handleSubmit() : nextStep()
 
-    const renderStepContent = ({ style }) => {
+    const renderStepContent = () => {
         switch (currentStep) {
             case 0:
                 return (
                     <StepOne
-                        styles={style}
-                        handleInputChange={handleInputChange}
-                        formData={formData}
+                        values={values}
+                        errors={errors}
+                        touched={touched}
+                        handleChange={handleChange}
+                        handleBlur={handleBlur}
                     />
                 )
             case 1:
                 return (
                     <StepTwo
-                        styles={style}
-                        handleInputChange={handleInputChange}
-                        formData={formData}
+                        values={values}
+                        errors={errors}
+                        touched={touched}
+                        handleChange={handleChange}
+                        handleBlur={handleBlur}
                     />
                 )
             case 2:
                 return (
                     <StepThree
-                        styles={style}
-                        handleInputChange={handleInputChange}
-                        formData={formData}
+                        values={values}
+                        errors={errors}
+                        touched={touched}
+                        handleChange={handleChange}
+                        handleBlur={handleBlur}
                     />
                 )
             default:
@@ -75,15 +75,13 @@ export const SignPlayer = ({ navigation }) => {
         <View style={styles.container}>
             <Titles title='Registro de jugador' style={styles.title} />
             <Steps steps={steps} currentStep={currentStep} />
-            <View style={styles.content}>
-                {renderStepContent({ style: styles })}
-            </View>
+            <View style={styles.content}>{renderStepContent()}</View>
             <View style={styles.navigation}>
                 <TouchableOpacity onPress={onPrev}>
                     <AntDesign
                         name='leftcircleo'
                         size={24}
-                        color='black'
+                        color={isFirstStep ? 'gray' : 'black'}
                         disable={isFirstStep}
                     />
                 </TouchableOpacity>

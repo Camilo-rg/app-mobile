@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     content: {
         flex: 1,
         marginVertical: 2,
-        justifyContent: 'center',
+        justifyContent: 'space-around',
     },
     title: {
         marginTop: 80,

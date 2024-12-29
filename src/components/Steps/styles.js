@@ -41,7 +41,21 @@ export const styles = StyleSheet.create({
     },
     label: {
         fontSize: 16,
-        fontWeight: 'bold',
-        marginBottom: 5,
+        fontWeight: '600',
+        color: '#333',
+        marginBottom: 8,
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 5,
+        padding: 10,
+        fontSize: 16,
+        marginBottom: 20,
+        backgroundColor: '#fff',
+    },
+    error: {
+        borderColor: 'red',
+        borderWidth: 1,
     },
 })

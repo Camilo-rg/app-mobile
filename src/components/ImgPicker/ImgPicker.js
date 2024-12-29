@@ -4,19 +4,26 @@ import { Image, Text, TouchableOpacity, View } from 'react-native'
 import { usePickImage } from '../../hooks/usePickImage'
 
 import { styles } from './styles'
-export const ImgPicker = () => {
-    const { image, pickImage } = usePickImage()
+
+export const ImgPicker = ({ value, handleChange }) => {
+    const { pickImage } = usePickImage()
+
+    const handleImagePick = async () => {
+        const selectedImage = await pickImage()
+        if (selectedImage) handleChange(selectedImage)
+    }
+
     return (
         <View style={styles.container}>
-            <TouchableOpacity onPress={pickImage}>
+            <TouchableOpacity onPress={handleImagePick}>
                 <Text>
-                    {image ? (
-                        <Image source={{ uri: image }} style={styles.image} />
+                    {value ? (
+                        <Image source={{ uri: value }} style={styles.image} />
                     ) : (
                         <MaterialIcons
                             name='add-a-photo'
                             style={styles.icon}
-                            size={200}
+                            size={100}
                         />
                     )}
                 </Text>

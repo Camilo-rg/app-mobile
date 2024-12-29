@@ -1,10 +1,12 @@
-import React from 'react'
-import { Text, TextInput, View, TouchableOpacity, StyleSheet } from 'react-native'
 import DateTimePicker from '@react-native-community/datetimepicker'
-import { useDate } from '../../../hooks/useDate'
-import { styles } from './styles'
+import { Text, TextInput, TouchableOpacity, View } from 'react-native'
+
 import ImgPicker from '../../ImgPicker/ImgPicker'
-export const StepOne = ({ formData, handleInputChange }) => {
+import { useDate } from '../../../hooks/useDate'
+
+import { styles } from './styles'
+
+export const StepOne = ({ values, errors, touched, handleChange, handleBlur }) => {
     const initialDate = new Date(2020, 1, 8)
     const minimumDate = new Date(2000, 0, 1)
 
@@ -12,26 +14,35 @@ export const StepOne = ({ formData, handleInputChange }) => {
 
     return (
         <View style={styles.container}>
-            <ImgPicker />
+            <ImgPicker
+                value={values.avatar}
+                handleChange={newImageUri => handleChange('avatar')(newImageUri)}
+            />
+            {errors.avatar && touched.avatar && (
+                <Text style={styles.error}>{errors.avatar}</Text>
+            )}
             <Text style={styles.label}>Name</Text>
             <TextInput
+                value={values.name}
                 style={styles.input}
                 placeholder='Enter your name'
-                value={formData.name}
-                onChangeText={value => handleInputChange('name', value)}
+                onChangeText={handleChange('name')}
+                onBlur={handleBlur('name')}
             />
-
+            {errors.name && touched.name && (
+                <Text style={styles.error}>{errors.name}</Text>
+            )}
             <Text style={styles.label}>Birthdate</Text>
             <TouchableOpacity onPress={openPicker} style={styles.datePicker}>
                 <Text style={styles.dateText}>{date.toDateString()}</Text>
             </TouchableOpacity>
             {showPicker && (
                 <DateTimePicker
-                    value={date}
                     mode='date'
+                    value={date}
                     display='spinner'
-                    onChange={handleDateChange}
                     minimumDate={minimumDate}
+                    onChange={handleChange('birthdate')}
                 />
             )}
         </View>

@@ -1,23 +1,25 @@
 import { StyleSheet } from 'react-native'
 
 export const styles = StyleSheet.create({
-    checkboxContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginVertical: 10,
+    container: {
+        marginBottom: 10,
     },
-    checkbox: {
-        width: 20,
-        height: 20,
+    checkboxContainer: {
+        backgroundColor: 'transparent',
+    },
+    checkboxText: {
+        fontSize: 16,
+        color: '#333',
+    },
+    textArea: {
+        marginTop: 10,
+        padding: 10,
+        height: 70,
+        width: '94%',
+        margin: 'auto',
         borderWidth: 1,
         borderColor: '#ccc',
+        borderRadius: 5,
         backgroundColor: '#fff',
-        marginRight: 10,
-    },
-    checkedCheckbox: {
-        backgroundColor: '#4caf50',
-    },
-    label: {
-        fontSize: 16,
     },
 })

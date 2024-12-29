@@ -2,49 +2,76 @@ import { Text, TextInput, View } from 'react-native'
 
 import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
 
-export const StepTwo = ({ formData, handleInputChange, styles }) => {
+import { styles } from '../styles'
+
+export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) => {
+    const {
+        familyHistory,
+        socioeconomicStratum,
+        typeSchool,
+        educationLevel,
+        comorbidity,
+    } = values
+
     return (
         <View>
-            <CustomCheckbox
-                title='Comorbidity'
-                checked={formData.comorbidity}
-                onPress={() =>
-                    handleInputChange('comorbidity', !formData.comorbidity)
-                }
-            />
+            {/* Family History */}
             <Text style={styles.label}>Family History</Text>
             <TextInput
                 style={styles.input}
-                value={formData.familyHistory}
-                onChangeText={value => handleInputChange('familyHistory', value)}
+                value={familyHistory}
+                onChangeText={handleChange('familyHistory')}
+                onBlur={handleBlur('familyHistory')}
             />
+            {errors?.familyHistory && touched?.familyHistory && (
+                <Text style={styles.error}>{errors.familyHistory}</Text>
+            )}
+
+            {/* Socioeconomic Stratum */}
+            <Text style={styles.label}>Socioeconomic Stratum</Text>
+            <TextInput
+                style={styles.input}
+                value={socioeconomicStratum}
+                onChangeText={handleChange('socioeconomicStratum')}
+                onBlur={handleBlur('socioeconomicStratum')}
+            />
+            {errors?.socioeconomicStratum && touched?.socioeconomicStratum && (
+                <Text style={styles.error}>{errors.socioeconomicStratum}</Text>
+            )}
+
+            {/* Type of School */}
+            <Text style={styles.label}>Type of School</Text>
+            <TextInput
+                style={styles.input}
+                value={typeSchool}
+                onChangeText={handleChange('typeSchool')}
+                onBlur={handleBlur('typeSchool')}
+            />
+            {errors?.typeSchool && touched?.typeSchool && (
+                <Text style={styles.error}>{errors.typeSchool}</Text>
+            )}
+
+            {/* Education Level */}
+            <Text style={styles.label}>Education Level</Text>
+            <TextInput
+                style={styles.input}
+                value={educationLevel}
+                onChangeText={handleChange('educationLevel')}
+                onBlur={handleBlur('educationLevel')}
+            />
+            {errors?.educationLevel && touched?.educationLevel && (
+                <Text style={styles.error}>{errors.educationLevel}</Text>
+            )}
+
+            {/* Comorbidity */}
             <CustomCheckbox
-                title='Presents Psychiatric Diagnosis'
-                checked={formData.presentsPsychiatricDiagnosis}
-                onPress={() =>
-                    handleInputChange(
-                        'presentsPsychiatricDiagnosis',
-                        !formData.presentsPsychiatricDiagnosis
-                    )
-                }
+                title='Comorbidity'
+                isChecked={comorbidity}
+                handleChange={handleChange('comorbidity')}
             />
-            <CustomCheckbox
-                title='Presents Neurological Diagnosis'
-                checked={formData.presentsNeurologicalDiagnosis}
-                onPress={() =>
-                    handleInputChange(
-                        'presentsNeurologicalDiagnosis',
-                        !formData.presentsNeurologicalDiagnosis
-                    )
-                }
-            />
-            <CustomCheckbox
-                title='Use Medications'
-                checked={formData.useMedications}
-                onPress={() =>
-                    handleInputChange('useMedications', !formData.useMedications)
-                }
-            />
+            {errors?.comorbidity && touched?.comorbidity && (
+                <Text style={styles.error}>{errors.comorbidity}</Text>
+            )}
         </View>
     )
 }
