@@ -5,13 +5,9 @@ import ImgPicker from '../../ImgPicker/ImgPicker'
 import { useDate } from '../../../hooks/useDate'
 
 import { styles } from './styles'
+import Dates from '../../Dates/Dates'
 
 export const StepOne = ({ values, errors, touched, handleChange, handleBlur }) => {
-    const initialDate = new Date(2020, 1, 8)
-    const minimumDate = new Date(2000, 0, 1)
-
-    const { date, showPicker, handleDateChange, openPicker } = useDate(initialDate)
-
     return (
         <View style={styles.container}>
             <ImgPicker
@@ -32,19 +28,11 @@ export const StepOne = ({ values, errors, touched, handleChange, handleBlur }) =
             {errors.name && touched.name && (
                 <Text style={styles.error}>{errors.name}</Text>
             )}
-            <Text style={styles.label}>Birthdate</Text>
-            <TouchableOpacity onPress={openPicker} style={styles.datePicker}>
-                <Text style={styles.dateText}>{date.toDateString()}</Text>
-            </TouchableOpacity>
-            {showPicker && (
-                <DateTimePicker
-                    mode='date'
-                    value={date}
-                    display='spinner'
-                    minimumDate={minimumDate}
-                    onChange={handleChange('birthdate')}
-                />
-            )}
+            <Dates
+                value={values.birthDate}
+                handleChange={date => handleChange('birthDate')(date)}
+                styles={styles}
+            />
         </View>
     )
 }
