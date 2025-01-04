@@ -1,22 +1,23 @@
+import { CheckBox } from 'react-native-elements'
 import { Text, TextInput, View } from 'react-native'
 
-import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
+import SelectItems from '../../SelectItems'
+
+import useIntl from '../../../hooks/useIntl'
 
 import { styles } from '../styles'
 
 export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) => {
-    const {
-        familyHistory,
-        socioeconomicStratum,
-        typeSchool,
-        educationLevel,
-        comorbidity,
-    } = values
+    const { familyHistory, comorbidity } = values
+
+    const { formatMessage } = useIntl()
 
     return (
         <View>
             {/* Family History */}
-            <Text style={styles.label}>Family History</Text>
+            <Text style={styles.label}>
+                {formatMessage({ id: 'text.familyHistory' })}
+            </Text>
             <TextInput
                 style={styles.input}
                 value={familyHistory}
@@ -28,46 +29,55 @@ export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) =
             )}
 
             {/* Socioeconomic Stratum */}
-            <Text style={styles.label}>Socioeconomic Stratum</Text>
-            <TextInput
-                style={styles.input}
-                value={socioeconomicStratum}
-                onChangeText={handleChange('socioeconomicStratum')}
-                onBlur={handleBlur('socioeconomicStratum')}
+            <SelectItems
+                title={formatMessage({ id: 'text.socioeconomicStratum' })}
+                values='socioeconomicStratum'
+                styles={styles}
+                handleChange={handleChange}
+                onBlur={handleBlur}
             />
             {errors?.socioeconomicStratum && touched?.socioeconomicStratum && (
                 <Text style={styles.error}>{errors.socioeconomicStratum}</Text>
             )}
 
             {/* Type of School */}
-            <Text style={styles.label}>Type of School</Text>
-            <TextInput
-                style={styles.input}
-                value={typeSchool}
-                onChangeText={handleChange('typeSchool')}
-                onBlur={handleBlur('typeSchool')}
+            <SelectItems
+                styles={styles}
+                title={formatMessage({ id: 'text.typeSchool' })}
+                values={'typeSchool'}
+                handleChange={handleChange}
+                onBlur={handleBlur}
             />
             {errors?.typeSchool && touched?.typeSchool && (
                 <Text style={styles.error}>{errors.typeSchool}</Text>
             )}
 
             {/* Education Level */}
-            <Text style={styles.label}>Education Level</Text>
-            <TextInput
-                style={styles.input}
-                value={educationLevel}
-                onChangeText={handleChange('educationLevel')}
-                onBlur={handleBlur('educationLevel')}
+
+            <SelectItems
+                styles={styles}
+                title={formatMessage({ id: 'text.educationLevel' })}
+                values={'educationLevel'}
+                handleChange={handleChange}
+                onBlur={handleBlur}
             />
             {errors?.educationLevel && touched?.educationLevel && (
                 <Text style={styles.error}>{errors.educationLevel}</Text>
             )}
 
             {/* Comorbidity */}
-            <CustomCheckbox
-                title='Comorbidity'
-                isChecked={comorbidity}
-                handleChange={handleChange('comorbidity')}
+            <CheckBox
+                checked={comorbidity}
+                title={formatMessage({ id: 'text.comorbidity' })}
+                onPress={() =>
+                    handleChange({
+                        target: {
+                            name: 'comorbidity',
+                            value: !comorbidity,
+                        },
+                    })
+                }
+                checkedColor='green'
             />
             {errors?.comorbidity && touched?.comorbidity && (
                 <Text style={styles.error}>{errors.comorbidity}</Text>

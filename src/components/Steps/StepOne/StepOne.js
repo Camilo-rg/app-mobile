@@ -1,13 +1,14 @@
-import DateTimePicker from '@react-native-community/datetimepicker'
-import { Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Text, TextInput, View } from 'react-native'
 
+import Dates from '../../Dates/Dates'
 import ImgPicker from '../../ImgPicker/ImgPicker'
-import { useDate } from '../../../hooks/useDate'
+
+import useIntl from '../../../hooks/useIntl'
 
 import { styles } from './styles'
-import Dates from '../../Dates/Dates'
 
 export const StepOne = ({ values, errors, touched, handleChange, handleBlur }) => {
+    const { formatMessage } = useIntl()
     return (
         <View style={styles.container}>
             <ImgPicker
@@ -17,7 +18,9 @@ export const StepOne = ({ values, errors, touched, handleChange, handleBlur }) =
             {errors.avatar && touched.avatar && (
                 <Text style={styles.error}>{errors.avatar}</Text>
             )}
-            <Text style={styles.label}>Name</Text>
+            <Text style={styles.label}>
+                {formatMessage({ id: 'text.fullName' })}
+            </Text>
             <TextInput
                 value={values.name}
                 style={styles.input}

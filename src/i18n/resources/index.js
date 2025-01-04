@@ -1,2 +1,2 @@
-export { EN } from './en'
-export { ES } from './es'
+export { EN } from './En'
+export { ES } from './Es'

@@ -12,9 +12,15 @@ import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
+import useIntl from '../../../hooks/useIntl'
 
 export const SignPlayer = ({ navigation }) => {
-    const steps = ['Personal Info', 'Medical History', 'Education & Socioeconomic']
+    const { formatMessage } = useIntl()
+    const steps = [
+        formatMessage({ id: 'text.personalInformation' }),
+        formatMessage({ id: 'text.medicalInformation' }),
+        formatMessage({ id: 'text.educationAndSocioeconominsInformation' }),
+    ]
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
 
@@ -73,7 +79,13 @@ export const SignPlayer = ({ navigation }) => {
 
     return (
         <View style={styles.container}>
-            <Titles title='Registro de jugador' style={styles.title} />
+            <Titles
+                title={formatMessage({
+                    id: 'text.signPlayer',
+                    objVars: formatMessage({ id: 'text.signPlayer' }),
+                })}
+                style={styles.title}
+            />
             <Steps steps={steps} currentStep={currentStep} />
             <View style={styles.content}>{renderStepContent()}</View>
             <View style={styles.navigation}>
