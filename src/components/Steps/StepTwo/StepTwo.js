@@ -4,10 +4,22 @@ import { Text, TextInput, View } from 'react-native'
 import SelectItems from '../../SelectItems'
 
 import useIntl from '../../../hooks/useIntl'
+import {
+    EducationLevel,
+    socioeconomicStratum,
+    TypeSchool,
+} from '../../../views/public/SignPlayer/mock'
 
 import { styles } from '../styles'
 
-export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) => {
+export const StepTwo = ({
+    values,
+    errors,
+    touched,
+    handleChange,
+    handleBlur,
+    setFieldValue,
+}) => {
     const { familyHistory, comorbidity } = values
 
     const { formatMessage } = useIntl()
@@ -31,10 +43,10 @@ export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) =
             {/* Socioeconomic Stratum */}
             <SelectItems
                 title={formatMessage({ id: 'text.socioeconomicStratum' })}
-                values='socioeconomicStratum'
+                keys='socioeconomicStratum'
                 styles={styles}
-                handleChange={handleChange}
-                onBlur={handleBlur}
+                setFieldValue={setFieldValue}
+                data={socioeconomicStratum}
             />
             {errors?.socioeconomicStratum && touched?.socioeconomicStratum && (
                 <Text style={styles.error}>{errors.socioeconomicStratum}</Text>
@@ -44,9 +56,9 @@ export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) =
             <SelectItems
                 styles={styles}
                 title={formatMessage({ id: 'text.typeSchool' })}
-                values={'typeSchool'}
-                handleChange={handleChange}
-                onBlur={handleBlur}
+                keys='typeSchool'
+                setFieldValue={setFieldValue}
+                data={TypeSchool}
             />
             {errors?.typeSchool && touched?.typeSchool && (
                 <Text style={styles.error}>{errors.typeSchool}</Text>
@@ -57,9 +69,9 @@ export const StepTwo = ({ values, errors, touched, handleChange, handleBlur }) =
             <SelectItems
                 styles={styles}
                 title={formatMessage({ id: 'text.educationLevel' })}
-                values={'educationLevel'}
-                handleChange={handleChange}
-                onBlur={handleBlur}
+                keys='educationLevel'
+                setFieldValue={setFieldValue}
+                data={EducationLevel}
             />
             {errors?.educationLevel && touched?.educationLevel && (
                 <Text style={styles.error}>{errors.educationLevel}</Text>

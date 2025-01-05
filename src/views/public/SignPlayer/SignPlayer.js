@@ -10,7 +10,6 @@ import { StepOne, StepTwo, StepThree } from '../../../components/Steps'
 import useStep from '../../../hooks/useStep/useStep'
 import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
-
 import { styles } from './styles'
 import useIntl from '../../../hooks/useIntl'
 
@@ -26,12 +25,19 @@ export const SignPlayer = ({ navigation }) => {
 
     const handleFinish = values => console.log('here', values)
 
-    const { handleChange, handleBlur, values, errors, touched, handleSubmit } =
-        useFormik({
-            initialValues,
-            /*    validationSchema: SignPlayerSchema[currentStep], */
-            onSubmit: values => handleFinish(values),
-        })
+    const {
+        handleChange,
+        handleBlur,
+        values,
+        errors,
+        touched,
+        handleSubmit,
+        setFieldValue,
+    } = useFormik({
+        initialValues,
+        /*    validationSchema: SignPlayerSchema[currentStep], */
+        onSubmit: values => handleFinish(values),
+    })
 
     useEffect(() => headerShows(navigation))
 
@@ -59,6 +65,7 @@ export const SignPlayer = ({ navigation }) => {
                         errors={errors}
                         touched={touched}
                         handleChange={handleChange}
+                        setFieldValue={setFieldValue}
                         handleBlur={handleBlur}
                     />
                 )
