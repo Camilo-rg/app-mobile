@@ -20,4 +20,13 @@ export const styles = StyleSheet.create({
     icon: {
         color: '#E0E0E0',
     },
+
+    closeIcon: {
+        bottom: 170,
+        right: 30,
+        color: '#E0E0E0',
+        fontSize: 24,
+        fontWeight: 'bold',
+        backgroundColor: 'transparent',
+    },
 })
