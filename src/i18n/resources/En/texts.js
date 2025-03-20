@@ -64,7 +64,6 @@ export const Texts = {
     presentsNeurologicalDiagnosis: 'Presents Neurological Diagnosis',
     personalInformation: 'Personal Information',
     medicalInformation: 'Medical Information',
-    educationAndSocioeconominsInformation:
-        'Education and Socioeconomics Information',
+    educationAndSocioeconomicInformation: 'Education and Socioeconomic Information',
     signPlayer: 'Sign player',
 }

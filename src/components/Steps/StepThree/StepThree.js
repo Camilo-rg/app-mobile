@@ -1,13 +1,51 @@
-import { View } from 'react-native'
+import { ScrollView, Text, TextInput, View } from 'react-native'
 
 import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
 
 import { useIntl } from '../../../hooks/useIntl'
+import { CheckBox } from 'react-native-elements'
+import { ErrorMessages } from '../../ErrorMessage'
 
-export const StepThree = ({ values, handleChange, handleBlur, errors, touched }) => {
+export const StepThree = ({
+    values,
+    handleChange,
+    handleBlur,
+    errors,
+    touched,
+    styles,
+}) => {
     const { formatMessage } = useIntl()
     return (
-        <View>
+        <ScrollView style={styles.list}>
+            {/* Family History */}
+            <Text style={styles.label}>
+                {formatMessage({ id: 'text.familyHistory' })}
+            </Text>
+            <TextInput
+                style={styles.input}
+                value={values.familyHistory}
+                onChangeText={handleChange('familyHistory')}
+                onBlur={handleBlur('familyHistory')}
+            />
+            <ErrorMessages message={errors.familyHistory} />
+
+            {/* Comorbidity */}
+            <CheckBox
+                checked={values.comorbidity}
+                title={formatMessage({ id: 'text.comorbidity' })}
+                onPress={() =>
+                    handleChange({
+                        target: {
+                            name: 'comorbidity',
+                            value: !values.comorbidity,
+                        },
+                    })
+                }
+                checkedColor='green'
+            />
+            {errors?.comorbidity && touched?.comorbidity && (
+                <ErrorMessages style={styles.error} message={errors.comorbidity} />
+            )}
             {/*Intelligence Test*/}
             <CustomCheckbox
                 title={formatMessage({ id: 'text.intelligenceTest' })}
@@ -40,11 +78,10 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
                 handleChange={handleChange}
                 handleBlur={handleBlur}
                 name='presentsNeurologicalDiagnosis.yes'
-                descriptionName='presentsNeurologicalDiagnosis.description'
                 error={errors.presentsNeurologicalDiagnosis?.description}
                 touched={touched.presentsNeurologicalDiagnosis?.description}
             />
-        </View>
+        </ScrollView>
     )
 }
 export default StepThree

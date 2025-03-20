@@ -65,6 +65,6 @@ export const Texts = {
     presentsNeurologicalDiagnosis: 'Presenta Diagnóstico Neurológico',
     personalInformation: 'Información Personal',
     medicalInformation: 'Información Médica',
-    educationAndSocioeconominsInformation: 'Información Educativa y Socioeconómica',
+    educationAndSocioeconomicInformation: 'Información Educativa y Socioeconómica',
     signPlayer: 'Registro de Jugador',
 }

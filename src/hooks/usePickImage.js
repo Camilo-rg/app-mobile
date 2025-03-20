@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import * as ImagePicker from 'expo-image-picker'
+import { successMessage } from '../utils/notifications/message.actions'
 
-export const usePickImage = () => {
+export const usePickImage = ({ handleChange }) => {
     const [image, setImage] = useState(null)
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            mediaTypes: 'images',
             allowsEditing: true,
             aspect: [4, 3],
             quality: 1,
@@ -15,10 +16,16 @@ export const usePickImage = () => {
         if (!result.canceled) {
             const selectedImageUri = result.assets[0].uri
             setImage(selectedImageUri)
-            return selectedImageUri // Devuelve el URI de la imagen seleccionada
+            return selectedImageUri
         }
-        return null // Si se cancela, devuelve null
+        return null
     }
 
-    return { image, pickImage }
+    const handleDelImagePick = () => {
+        setImage(null)
+        handleChange('')
+        successMessage('Deleted Image')
+    }
+
+    return { image, setImage, pickImage, handleDelImagePick }
 }

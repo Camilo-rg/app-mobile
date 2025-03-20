@@ -7,6 +7,7 @@ export const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     image: {
+        borderColor: 'red',
         width: 200,
         height: 200,
     },
@@ -19,6 +20,7 @@ export const styles = StyleSheet.create({
         fontWeight: '600',
         color: '#333',
         marginBottom: 8,
+        marginTop: 8,
     },
     input: {
         borderWidth: 1,
@@ -26,7 +28,7 @@ export const styles = StyleSheet.create({
         borderRadius: 5,
         padding: 10,
         fontSize: 16,
-        marginBottom: 20,
+        marginBottom: 10,
         backgroundColor: '#fff',
     },
     datePicker: {
@@ -41,5 +43,8 @@ export const styles = StyleSheet.create({
     dateText: {
         fontSize: 16,
         color: '#555',
+    },
+    error: {
+        color: 'red',
     },
 })

@@ -6,21 +6,16 @@ import { useDate } from '../../hooks/useDate'
 
 export const Dates = ({ value, styles, handleChange }) => {
     const { formatMessage } = useIntl(DateTimePicker)
+
     const initialDate = value
         ? new Date(value.split('/').reverse().join('-'))
-        : new Date(2020, 1, 8)
-    const minimumDate = new Date(2000, 0, 1)
-    const { date, showPicker, handleDateChange, openPicker } = useDate(initialDate)
+        : new Date(2020, 0, 1)
 
-    const handleDatePick = (event, selectedDate) => {
-        handleDateChange(event, selectedDate)
-        if (selectedDate) {
-            const formattedDate = selectedDate
-                .toLocaleDateString('en-GB')
-                .replace(/\//g, '/')
-            handleChange(formattedDate) // Actualiza la fecha formateada
-        }
-    }
+    const minimumDate = new Date(2019, 12)
+
+    const { date, showPicker, handleDateChange, openPicker } = useDate(initialDate, {
+        handleChange,
+    })
 
     return (
         <View>
@@ -38,7 +33,7 @@ export const Dates = ({ value, styles, handleChange }) => {
                     value={date}
                     display='spinner'
                     minimumDate={minimumDate}
-                    onChange={handleDatePick}
+                    onChange={handleDateChange}
                 />
             )}
         </View>

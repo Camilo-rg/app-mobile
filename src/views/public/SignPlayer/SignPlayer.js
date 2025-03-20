@@ -7,23 +7,22 @@ import Steps from '../../../components/Steps'
 import Titles from '../../../components/Titles/Titles'
 import { StepOne, StepTwo, StepThree } from '../../../components/Steps'
 
+import useIntl from '../../../hooks/useIntl'
 import useStep from '../../../hooks/useStep/useStep'
 import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
+
 import { styles } from './styles'
-import useIntl from '../../../hooks/useIntl'
 
 export const SignPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
     const steps = [
         formatMessage({ id: 'text.personalInformation' }),
+        formatMessage({ id: 'text.educationAndSocioeconomicInformation' }),
         formatMessage({ id: 'text.medicalInformation' }),
-        formatMessage({ id: 'text.educationAndSocioeconominsInformation' }),
     ]
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
-
-    const handleFinish = values => console.log('here', values)
 
     const {
         handleChange,
@@ -33,18 +32,25 @@ export const SignPlayer = ({ navigation }) => {
         touched,
         handleSubmit,
         setFieldValue,
+        setFieldTouched,
+        setTouched,
+        setErrors,
     } = useFormik({
         initialValues,
-        /*    validationSchema: SignPlayerSchema[currentStep], */
-        onSubmit: values => handleFinish(values),
+        validationSchema: SignPlayerSchema[currentStep],
+        validateOnChange: true,
+        validateOnBlur: true,
+        onSubmit: values => console.log(values),
     })
 
-    useEffect(() => headerShows(navigation))
+    useEffect(() => headerShows(navigation), [])
 
     const onPrev = () => prevStep()
 
     const onNext = () =>
-        currentStep === steps.length - 1 ? handleSubmit() : nextStep()
+        nextStep(SignPlayerSchema[currentStep], values, setErrors, setTouched)
+
+    const onFinish = () => (isLastStep ? handleSubmit() : onNext())
 
     const renderStepContent = () => {
         switch (currentStep) {
@@ -54,8 +60,8 @@ export const SignPlayer = ({ navigation }) => {
                         values={values}
                         errors={errors}
                         touched={touched}
+                        onBlur={handleBlur}
                         handleChange={handleChange}
-                        handleBlur={handleBlur}
                     />
                 )
             case 1:
@@ -66,12 +72,13 @@ export const SignPlayer = ({ navigation }) => {
                         touched={touched}
                         handleChange={handleChange}
                         setFieldValue={setFieldValue}
-                        handleBlur={handleBlur}
+                        setFieldTouched={setFieldTouched}
                     />
                 )
             case 2:
                 return (
                     <StepThree
+                        styles={styles}
                         values={values}
                         errors={errors}
                         touched={touched}
@@ -79,6 +86,7 @@ export const SignPlayer = ({ navigation }) => {
                         handleBlur={handleBlur}
                     />
                 )
+
             default:
                 return <Text>Unknown Steps</Text>
         }
@@ -104,7 +112,7 @@ export const SignPlayer = ({ navigation }) => {
                         disable={isFirstStep}
                     />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={onNext}>
+                <TouchableOpacity onPress={onFinish}>
                     {isLastStep ? (
                         <AntDesign name='checkcircleo' size={24} color='black' />
                     ) : (
@@ -117,3 +125,27 @@ export const SignPlayer = ({ navigation }) => {
 }
 
 export default SignPlayer
+
+/* {
+    "comorbidity": true,
+    "familyHistory": "string",
+    "intelligenceTest": {
+      "yes": true,
+      "description": "string"
+    },
+    "presentsPsychiatricDiagnosis": {
+      "yes": true,
+      "description": "string"
+    },
+    "presentsNeurologicalDiagnosis": {
+      "yes": true,
+      "description": "string"
+    },
+    "useMedications": {
+      "yes": true,
+      "whichOnes": "string",
+      "dosage": "string",
+      "timeUsing": "string"
+    },
+  }
+   */

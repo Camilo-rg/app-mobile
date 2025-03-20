@@ -20,17 +20,28 @@ export const styles = StyleSheet.create({
     },
     label: {
         fontSize: 16,
-        marginBottom: 5,
+        fontWeight: '600',
+        color: '#333',
+        marginBottom: 8,
+        marginTop: 8,
     },
     input: {
         borderWidth: 1,
-        borderColor: '#ccc',
-        padding: 10,
-        marginBottom: 20,
+        borderColor: '#ddd',
         borderRadius: 5,
+        padding: 10,
+        fontSize: 16,
+        marginBottom: 10,
+        backgroundColor: '#fff',
     },
     navigation: {
         flexDirection: 'row',
         justifyContent: 'space-between',
+    },
+    list: {
+        overflow: 'scroll',
+    },
+    error: {
+        color: 'red',
     },
 })

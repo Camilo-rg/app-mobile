@@ -55,7 +55,6 @@ export const styles = StyleSheet.create({
         backgroundColor: '#fff',
     },
     error: {
-        borderColor: 'red',
-        borderWidth: 1,
+        color: 'red',
     },
 })
