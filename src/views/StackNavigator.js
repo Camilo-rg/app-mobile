@@ -12,7 +12,7 @@ export const StackNavigator = () => {
 
     return (
         <Stack.Navigator>
-            {!authentication
+            {authentication
                 ? privateRoutes?.map((route, id) => (
                       <Stack.Screen
                           key={id}

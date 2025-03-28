@@ -9,6 +9,7 @@ import i18n from './src/i18n/config'
 import { useFonts } from 'expo-font'
 import store from './src/store/Store'
 import { Akaju, Ocean } from './src/utils/constants/font.constants'
+
 export default function App() {
     const [loaded] = useFonts({ Akaju, Ocean })
 

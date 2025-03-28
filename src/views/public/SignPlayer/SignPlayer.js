@@ -13,6 +13,8 @@ import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
+import { useMutation } from '../../../hooks/useMutation'
+import api from '../../../api'
 
 export const SignPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
@@ -23,6 +25,13 @@ export const SignPlayer = ({ navigation }) => {
     ]
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
+    const onCompleted = () => console.log('success', data)
+    const onError = () => console.log('Fail', error)
+    const [mutation, { loading, error, data }] = useMutation(
+        { functionFetch: api.signUp.signUpPlayer },
+        onCompleted,
+        onError
+    )
 
     const {
         handleChange,
@@ -40,7 +49,9 @@ export const SignPlayer = ({ navigation }) => {
         validationSchema: SignPlayerSchema[currentStep],
         validateOnChange: true,
         validateOnBlur: true,
-        onSubmit: values => console.log(values),
+        onSubmit: value => {
+            mutation({ ...values, value })
+        },
     })
 
     useEffect(() => headerShows(navigation), [])

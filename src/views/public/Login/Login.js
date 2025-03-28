@@ -10,13 +10,14 @@ import { LoginSchema } from './Login.validation'
 import { login } from '../../../services/Auth/auth.slice'
 
 import { styles } from './styles'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const Login = () => {
     const dispatch = useDispatch()
     const navigation = useLinkTo()
     const { formatMessage } = useIntl()
 
-    const handleClickNoAccount = () => navigation('/Registro')
+    const handleClickNoAccount = () => navigation.navigate(RP.signup)
 
     const handleFinish = values => dispatch(login({ ...values }))
 
@@ -40,7 +41,7 @@ const Login = () => {
                     style={[styles.loginInput, errors.username && styles.errorInput]}
                 >
                     <TextInput
-                        placeholder={formatMessage({ id: 'username' })}
+                        placeholder={formatMessage({ id: 'text.username' })}
                         style={{ paddingHorizontal: 15 }}
                         onChangeText={handleChange('username')}
                         value={values.username}
@@ -52,7 +53,7 @@ const Login = () => {
                     style={[styles.loginInput, errors.username && styles.errorInput]}
                 >
                     <TextInput
-                        placeholder={formatMessage({ id: 'password' })}
+                        placeholder={formatMessage({ id: 'text.password' })}
                         style={{ paddingHorizontal: 15 }}
                         onChangeText={handleChange('password')}
                         value={values.password}
@@ -63,18 +64,18 @@ const Login = () => {
 
                 <View style={styles.loginContentButton}>
                     <Button
-                        title={formatMessage({ id: 'login' })}
+                        title={formatMessage({ id: 'button.login' })}
                         onPress={handleSubmit}
                         style={styles.loginButton}
                     />
 
                     <Text style={{ paddingVertical: 15 }}>
-                        {formatMessage({ id: 'noAccount' })}
+                        {formatMessage({ id: 'text.notAccount' })}
                     </Text>
 
                     <TouchableOpacity onPress={handleClickNoAccount}>
                         <Text style={styles.signup}>
-                            {formatMessage({ id: 'signup' })}
+                            {formatMessage({ id: 'button.signUp' })}
                         </Text>
                     </TouchableOpacity>
                 </View>

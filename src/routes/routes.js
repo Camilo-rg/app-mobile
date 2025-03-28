@@ -28,17 +28,17 @@ import { RP } from '../utils/constants/routes.constants'
 
 export const publicRoutes = [
     { name: RP.login, component: Login, orientation: '' },
-    { name: RP.signup, component: Registro, orientation: 'Registrar' },
+    { name: RP.signup, component: Registro, orientation: '' },
 ]
 
 export const privateRoutes = [
+    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
     {
         name: RP.signUpPlayer,
         component: SignPlayer,
         orientation: 'PORTRAIT',
         title: '',
     },
-    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
     {
         name: RP.findThePair,
         component: FinThePair,
