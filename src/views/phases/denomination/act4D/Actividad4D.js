@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useRef, useState, useEffect, useCallback } from 'react'
 import {
     View,
     Image,
@@ -6,6 +6,7 @@ import {
     ImageBackground,
     TouchableOpacity,
     BackHandler,
+    StyleSheet,
 } from 'react-native'
 import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
@@ -95,7 +96,7 @@ const bolsosInitialList = [
         imagen: imagenes.bolsoVerde,
     },
 ]
-const NotaAnimada = ({ mensaje, style }) => {
+const NotaAnimada = React.memo(({ mensaje, style }) => {
     return (
         <Animatable.View
             animation='fadeInDown'
@@ -135,7 +136,7 @@ const NotaAnimada = ({ mensaje, style }) => {
             </ImageBackground>
         </Animatable.View>
     )
-}
+})
 
 // region COMPONENTE
 const Act4D = ({ navigation }) => {
@@ -148,9 +149,11 @@ const Act4D = ({ navigation }) => {
         zapato: null,
         bolso: null,
     })
+
     const [notaVisible, setNotaVisible] = useState(false)
     const [mensajeActual, setMensajeActual] = useState('')
     const [posicionNota, setPosicionNota] = useState({ x: 0, y: 0 })
+
     const [puntaje, setPuntaje] = useState(0)
     const [errores, setErrores] = useState(0)
     const [showCelebration, setShowCelebration] = useState(false)
@@ -225,21 +228,18 @@ const Act4D = ({ navigation }) => {
         return mensajes[Math.floor(Math.random() * mensajes.length)]
     }
 
-    //region VOZ
-    const mostrarMensaje = (mensaje, time) => {
-        setTextMessage(mensaje)
-        Speech.speak(mensaje, { language: 'es' })
-        setTimeout(() => {
-            setTextMessage('')
-        }, time)
+    const speak = async text => {
+        return new Promise(resolve => {
+            Speech.speak(text, { language: 'es', onDone: resolve })
+        })
     }
 
     useEffect(() => {
         navigation.setOptions({
             headerShown: false,
         })
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
         setMensajesPorCategoria(generarMensajesAleatorios())
+        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
         mostrarMensaje(
             'Tienes que seleccionar el objeto del armario, según lo que indica la instrucción del sobre',
             5000
@@ -250,87 +250,106 @@ const Act4D = ({ navigation }) => {
         }
     }, [])
 
-    // region LOGICA JUEGO
-    const handleDrop = (item, droppableId) => {
-        if (!notaActual) {
-            mostrarMensaje(
-                'Primero lee una nota para saber qué prenda colocar',
-                2000
-            )
-            return
-        }
+    //region VOZ
+    const mostrarMensaje = useCallback((mensaje, time) => {
+        Speech.speak(mensaje, {
+            language: 'es',
+        })
+        setTimeout(() => {
+            setTextMessage('')
+        }, time)
+    }, [])
 
-        if (item.id !== notaActual) {
-            // Caso error
-            const newErrores = errores + 1
-            setErrores(newErrores)
-
-            if (newErrores >= 10) {
-                resetGame()
+    // region LOGICA
+    const handleDrop = useCallback(
+        (item, droppableId) => {
+            if (!notaActual) {
+                mostrarMensaje(
+                    'Primero lee una nota para saber qué prenda colocar',
+                    2000
+                )
                 return
             }
-            if (newErrores % 3 === 0) {
-                mostrarMensaje('Intentemos de nuevo', 2000)
-            }
-            return
-        }
 
-        setPuntaje(prevPuntaje => prevPuntaje + 1)
-        prendasColocadas.current += 1
-        console.log(prendasColocadas.current)
+            if (item.id !== notaActual) {
+                // Caso error
+                const newErrores = errores + 1
+                setErrores(newErrores)
 
-        switch (prendasColocadas.current) {
-            case 1:
-                setEstampillasAmarillas(prev => prev + 1)
-                mostrarMensaje('¡Ganaste una estampilla amarilla!', 2000)
-                break
-            case 2:
-                setEstampillasAzules(prev => prev + 1)
-                mostrarMensaje('¡Ganaste una estampilla azul!', 2000)
-                break
-            case 3:
-                setEstampillasMoradas(prev => prev + 1)
-                mostrarMensaje('¡Ganaste una estampilla morada!', 2000)
-                break
-        }
-
-        setObjetosColocados(prev => {
-            const nuevoEstado = {
-                ...prev,
-                [item.nombre]: {
-                    id: item.id,
-                    imagen: item.imagen,
-                },
+                if (newErrores >= 10) {
+                    resetGame()
+                    return
+                }
+                if (newErrores % 3 === 0) {
+                    mostrarMensaje('Intentemos de nuevo', 2000)
+                }
+                return
             }
 
-            if (
-                nuevoEstado.vestido !== null &&
-                nuevoEstado.zapato !== null &&
-                nuevoEstado.bolso !== null
-            ) {
-                mostrarMensaje('¡Sara está lista para ir al centro comercial!', 3000)
-                setTimeout(() => {
-                    setNivelSuperado(true)
-                    setShowCelebration(true)
-                    mostrarMensaje('¡Felicitaciones! Has completado el nivel', 3000)
-                }, 3000)
+            setPuntaje(prevPuntaje => prevPuntaje + 1)
+            prendasColocadas.current += 1
+            console.log(prendasColocadas.current)
+
+            switch (prendasColocadas.current) {
+                case 1:
+                    setEstampillasAmarillas(prev => prev + 1)
+                    mostrarMensaje('¡Ganaste una estampilla amarilla!', 2000)
+                    break
+                case 2:
+                    setEstampillasAzules(prev => prev + 1)
+                    mostrarMensaje('¡Ganaste una estampilla azul!', 2000)
+                    break
+                case 3:
+                    setEstampillasMoradas(prev => prev + 1)
+                    mostrarMensaje('¡Ganaste una estampilla morada!', 2000)
+                    break
             }
 
-            return nuevoEstado
-        })
-        setSobresVisibles(prev => ({ ...prev, [item.nombre]: false }))
+            setObjetosColocados(prev => {
+                const nuevoEstado = {
+                    ...prev,
+                    [item.nombre]: {
+                        id: item.id,
+                        imagen: item.imagen,
+                    },
+                }
 
-        if (item.nombre === 'vestido') {
-            setVestidos(prev => prev.filter(v => v.id !== item.id))
-        } else if (item.nombre === 'zapato') {
-            setZapatos(prev => prev.filter(z => z.id !== item.id))
-        } else if (item.nombre === 'bolso') {
-            setBolsos(prev => prev.filter(b => b.id !== item.id))
-        }
+                if (
+                    nuevoEstado.vestido !== null &&
+                    nuevoEstado.zapato !== null &&
+                    nuevoEstado.bolso !== null
+                ) {
+                    mostrarMensaje(
+                        '¡Sara está lista para ir al centro comercial!',
+                        3000
+                    )
+                    setTimeout(() => {
+                        setNivelSuperado(true)
+                        setShowCelebration(true)
+                        mostrarMensaje(
+                            '¡Felicitaciones! Has completado el nivel',
+                            3000
+                        )
+                    }, 3000)
+                }
 
-        setNotaActual(null)
-        setNotaVisible(false)
-    }
+                return nuevoEstado
+            })
+            setSobresVisibles(prev => ({ ...prev, [item.nombre]: false }))
+
+            if (item.nombre === 'vestido') {
+                setVestidos(prev => prev.filter(v => v.id !== item.id))
+            } else if (item.nombre === 'zapato') {
+                setZapatos(prev => prev.filter(z => z.id !== item.id))
+            } else if (item.nombre === 'bolso') {
+                setBolsos(prev => prev.filter(b => b.id !== item.id))
+            }
+
+            setNotaActual(null)
+            setNotaVisible(false)
+        },
+        [notaActual, errores, prendasColocadas.current]
+    )
 
     const animaciones = {
         rotar: {
@@ -347,25 +366,30 @@ const Act4D = ({ navigation }) => {
         },
     }
 
-    // region PANTALLA
+    //region PANTALLA
     return (
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             {showCelebration ? (
-                <View style={styles.celebrationContainer}>
-                    <LottieView
-                        source={celebracion}
-                        autoPlay
-                        loop={false}
-                        style={{ width: 500, height: 340 }}
-                    />
-                    <Animatable.Text
-                        animation='bounceIn'
-                        duration={3000}
-                        style={styles.floatingText}
-                    >
-                        ¡Felicidades Lo lograste!
-                    </Animatable.Text>
-                </View>
+                <TouchableOpacity
+                    style={StyleSheet.absoluteFill}
+                    onPress={() => navigation.navigate('Actividad5D')}
+                >
+                    <View style={styles.celebracionContainer}>
+                        <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop={false}
+                            style={{ width: 500, height: 340 }}
+                        />
+                        <Animatable.Text
+                            animation='bounceIn'
+                            duration={3000}
+                            style={styles.textoCelebracion}
+                        >
+                            ¡Felicidades Lo lograste!
+                        </Animatable.Text>
+                    </View>
+                </TouchableOpacity>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -772,7 +796,7 @@ const Act4D = ({ navigation }) => {
             <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
-                    onPress={() => navigation.navigate('Actividad5D')}
+                    onPress={() => navigation.navigate('Actividad3')}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>

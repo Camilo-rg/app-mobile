@@ -20,4 +20,4 @@ export const imagenes = {
     bocina: require('../../../../../../assets/bocina.png'),
 }
 
-export const celebracion = require('../../../../../../src/component/Celebration.json')
+export const celebracion = require('../../../../../component/Celebration.json')
