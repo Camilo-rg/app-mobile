@@ -1,12 +1,15 @@
-import { NavigationContainer } from '@react-navigation/native'
 import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
 import { I18nextProvider } from 'react-i18next'
-import store from './src/store/Store'
+import { NavigationContainer } from '@react-navigation/native'
+
 import { StackNavigator } from './src/views/StackNavigator'
+
 import i18n from './src/i18n/config'
 import { useFonts } from 'expo-font'
+import store from './src/store/Store'
 import { Akaju, Ocean } from './src/utils/constants/font.constants'
+
 export default function App() {
     const [loaded] = useFonts({ Akaju, Ocean })
 

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react'
 import { View, Image, Text, ImageBackground, TouchableOpacity } from 'react-native'
 
-import Titles from '../../../../components/Titles/Titles'
 import Points from '../../../../components/Points/Points'
+import Titles from '../../../../components/Titles/Titles'
 import DragDropImg from '../../../../components/DragDropImg/DragDropImg'
 
 import { dragImages, sampleImages } from './imgs'
@@ -10,6 +10,7 @@ import { useDragDrop } from '../../../../hooks/useDragDrop'
 import { headerShows } from '../../../../utils/functions/headerShows'
 
 import { styles } from './Styles'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 export const FindThePair = ({ navigation }) => {
     useEffect(() => {
@@ -90,7 +91,7 @@ export const FindThePair = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad2A')
+                        navigation.navigate(RP.actividad2A)
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
