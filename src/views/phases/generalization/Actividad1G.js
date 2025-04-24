@@ -38,7 +38,7 @@ const CelebrationPage = ({ navigation }) => {
         >
             <View style={styles.celebrationContainer}>
                 <LottieView
-                    source={require('../../../component/Celebration.json')}
+                    source={require('../../../components/Celebration.json')}
                     autoPlay
                     loop
                     style={styles.celebrationAnimation}
@@ -462,19 +462,19 @@ const Act1G = ({ navigation }) => {
             objects: [
                 {
                     id: 1,
-                    image: require('../../../../assets/Actimg/bus.png'),
+                    image: require('../../../assets/ActImg/bus.png'),
                     question:
                         'Seleccione el medio de transporte que se usa comúnmente para viajar en una ciudad',
                 },
                 {
                     id: 2,
-                    image: require('../../../../assets/Actimg/ambulance.png'),
+                    image: require('../../../assets/ActImg/ambulance.png'),
                     question:
                         'Seleccione el medio de transporte con el que iría al hospital',
                 },
                 {
                     id: 3,
-                    image: require('../../../../assets/Actimg/boat.png'),
+                    image: require('../../../assets/ActImg/boat.png'),
                     question:
                         'Seleccione el medio de transporte que se utiliza para navegar en el agua',
                 },
@@ -485,19 +485,19 @@ const Act1G = ({ navigation }) => {
             objects: [
                 {
                     id: 1,
-                    image: require('../../../../assets/Actimg/doctor.png'),
+                    image: require('../../../assets/ActImg/doctor.png'),
                     question:
                         'Ayuda a las personas cuando están enfermas, duerme poco y es muy amable',
                 },
                 {
                     id: 2,
-                    image: require('../../../../assets/Actimg/teacher.png'),
+                    image: require('../../../assets/ActImg/teacher.png'),
                     question:
                         'Ayuda a las personas a aprender, tiene paciencia y es muy sabio',
                 },
                 {
                     id: 3,
-                    image: require('../../../../assets/Actimg/boat-captain.png'),
+                    image: require('../../../assets/ActImg/boat-captain.png'),
                     question:
                         'Dirige un barco, tiene mucha experiencia y es responsable',
                 },
@@ -510,26 +510,26 @@ const Act1G = ({ navigation }) => {
             {
                 id: 1,
                 images: [
-                    require('../../../../assets/Actimg/ambulance.png'),
-                    require('../../../../assets/Actimg/doctor.png'),
+                    require('../../../assets/ActImg/ambulance.png'),
+                    require('../../../assets/ActImg/doctor.png'),
                 ],
-                placeImage: require('../../../../assets/Actimg/hospital.png'),
+                placeImage: require('../../../assets/ActImg/hospital.png'),
             },
             {
                 id: 2,
                 images: [
-                    require('../../../../assets/Actimg/bus.png'),
-                    require('../../../../assets/Actimg/teacher.png'),
+                    require('../../../assets/ActImg/bus.png'),
+                    require('../../../assets/ActImg/teacher.png'),
                 ],
-                placeImage: require('../../../../assets/Actimg/school.png'),
+                placeImage: require('../../../assets/ActImg/school.png'),
             },
             {
                 id: 3,
                 images: [
-                    require('../../../../assets/Actimg/boat.png'),
-                    require('../../../../assets/Actimg/boat-captain.png'),
+                    require('../../../assets/ActImg/boat.png'),
+                    require('../../../assets/ActImg/boat-captain.png'),
                 ],
-                placeImage: require('../../../../assets/Actimg/boat-place.png'),
+                placeImage: require('../../../assets/ActImg/boat-place.png'),
             },
         ],
     }
@@ -571,15 +571,15 @@ const Act1G = ({ navigation }) => {
     ]
 
     const estampillasImages = {
-        amarillo: require('../../../../assets/estampillas/estampillaAmarilla.png'),
-        azul: require('../../../../assets/estampillas/estampillaAzul.png'),
-        morado: require('../../../../assets/estampillas/estampillaMorada.png'),
+        amarillo: require('../../../assets/estampillas/estampillaAmarilla.png'),
+        azul: require('../../../assets/estampillas/estampillaAzul.png'),
+        morado: require('../../../assets/estampillas/estampillaMorada.png'),
     }
 
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper1.png')}
+            source={require('../../../assets/Actfondos/wallpaper1.png')}
             style={styles.container}
         >
             <View style={styles.header}>
@@ -588,7 +588,7 @@ const Act1G = ({ navigation }) => {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image
-                        source={require('../../../../assets/Actimg/error-icon.png')}
+                        source={require('../../../assets/ActImg/error-icon.png')}
                         style={styles.errorIcon}
                     />
                     <Text style={styles.errorText}>{errorCount}/10</Text>

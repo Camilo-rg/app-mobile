@@ -444,7 +444,7 @@ const CelebrationPage = ({ navigation }) => {
         >
             <View style={styles.celebrationContainer}>
                 <LottieView
-                    source={require('../../../../src/component/Celebration.json')}
+                    source={require('../../../../src/components/Celebration.json')}
                     autoPlay
                     loop
                     style={styles.celebrationAnimation}
@@ -608,141 +608,141 @@ const Act2C = ({ navigation }) => {
     }
 
     const config = {
-        reference: require('../../../../assets/Actimg/blender.png'),
+        reference: require('../../../assets/ActImg/blender.png'),
         options: [
             {
                 id: 1,
-                image: require('../../../../assets/Actimg/apple.png'),
+                image: require('../../../assets/ActImg/apple.png'),
                 color: 'red',
             },
             {
                 id: 2,
-                image: require('../../../../assets/Actimg/avocado.png'),
+                image: require('../../../assets/ActImg/avocado.png'),
                 color: 'green',
             },
             {
                 id: 3,
-                image: require('../../../../assets/Actimg/bananas.png'),
+                image: require('../../../assets/ActImg/bananas.png'),
                 color: 'yellow',
             },
             {
                 id: 4,
-                image: require('../../../../assets/Actimg/blue-apple.png'),
+                image: require('../../../assets/ActImg/blue-apple.png'),
                 color: 'blue',
             },
             {
                 id: 5,
-                image: require('../../../../assets/Actimg/blue-grapes.png'),
+                image: require('../../../assets/ActImg/blue-grapes.png'),
                 color: 'blue',
             },
             {
                 id: 6,
-                image: require('../../../../assets/Actimg/blueberries.png'),
+                image: require('../../../assets/ActImg/blueberries.png'),
                 color: 'blue',
             },
             {
                 id: 7,
-                image: require('../../../../assets/Actimg/cherries.png'),
+                image: require('../../../assets/ActImg/cherries.png'),
                 color: 'red',
             },
             {
                 id: 8,
-                image: require('../../../../assets/Actimg/cramberries.png'),
+                image: require('../../../assets/ActImg/cramberries.png'),
                 color: 'red',
             },
             {
                 id: 9,
-                image: require('../../../../assets/Actimg/green-apple.png'),
+                image: require('../../../assets/ActImg/green-apple.png'),
                 color: 'green',
             },
             {
                 id: 10,
-                image: require('../../../../assets/Actimg/green-grapes.png'),
+                image: require('../../../assets/ActImg/green-grapes.png'),
                 color: 'green',
             },
             {
                 id: 11,
-                image: require('../../../../assets/Actimg/kiwi.png'),
+                image: require('../../../assets/ActImg/kiwi.png'),
                 color: 'green',
             },
             {
                 id: 12,
-                image: require('../../../../assets/Actimg/lemon.png'),
+                image: require('../../../assets/ActImg/lemon.png'),
                 color: 'green',
             },
             {
                 id: 13,
-                image: require('../../../../assets/Actimg/mango.png'),
+                image: require('../../../assets/ActImg/mango.png'),
                 color: 'yellow',
             },
             {
                 id: 14,
-                image: require('../../../../assets/Actimg/orange-mango.png'),
+                image: require('../../../assets/ActImg/orange-mango.png'),
                 color: 'orange',
             },
             {
                 id: 15,
-                image: require('../../../../assets/Actimg/orange-mandarina.png'),
+                image: require('../../../assets/ActImg/orange-mandarina.png'),
                 color: 'orange',
             },
             {
                 id: 16,
-                image: require('../../../../assets/Actimg/orange.png'),
+                image: require('../../../assets/ActImg/orange.png'),
                 color: 'orange',
             },
             {
                 id: 17,
-                image: require('../../../../assets/Actimg/passion-fruit.png'),
+                image: require('../../../assets/ActImg/passion-fruit.png'),
                 color: 'yellow',
             },
             {
                 id: 18,
-                image: require('../../../../assets/Actimg/pear.png'),
+                image: require('../../../assets/ActImg/pear.png'),
                 color: 'green',
             },
             {
                 id: 19,
-                image: require('../../../../assets/Actimg/pineapple.png'),
+                image: require('../../../assets/ActImg/pineapple.png'),
                 color: 'yellow',
             },
             {
                 id: 20,
-                image: require('../../../../assets/Actimg/plum.png'),
+                image: require('../../../assets/ActImg/plum.png'),
                 color: 'red',
             },
             {
                 id: 21,
-                image: require('../../../../assets/Actimg/purple-fruit.png'),
+                image: require('../../../assets/ActImg/purple-fruit.png'),
                 color: 'purple',
             },
             {
                 id: 22,
-                image: require('../../../../assets/Actimg/purple-grapes.png'),
+                image: require('../../../assets/ActImg/purple-grapes.png'),
                 color: 'purple',
             },
             {
                 id: 23,
-                image: require('../../../../assets/Actimg/raspberry.png'),
+                image: require('../../../assets/ActImg/raspberry.png'),
                 color: 'red',
             },
             {
                 id: 24,
-                image: require('../../../../assets/Actimg/strawberry.png'),
+                image: require('../../../assets/ActImg/strawberry.png'),
                 color: 'red',
             },
             {
                 id: 25,
-                image: require('../../../../assets/Actimg/yellow-apple.png'),
+                image: require('../../../assets/ActImg/yellow-apple.png'),
                 color: 'yellow',
             },
             {
                 id: 26,
-                image: require('../../../../assets/Actimg/yellow-lemon.png'),
+                image: require('../../../assets/ActImg/yellow-lemon.png'),
                 color: 'yellow',
             },
             {
                 id: 27,
-                image: require('../../../../assets/Actimg/zarzamora.png'),
+                image: require('../../../assets/ActImg/zarzamora.png'),
                 color: 'purple',
             },
         ],
@@ -750,15 +750,15 @@ const Act2C = ({ navigation }) => {
 
     const levelsProps = ['green', 'yellow', 'red', 'blue', 'orange', 'purple']
     const estampillasImages = {
-        amarillo: require('../../../../assets/estampillas/estampillaAmarilla.png'),
-        azul: require('../../../../assets/estampillas/estampillaAzul.png'),
-        morado: require('../../../../assets/estampillas/estampillaMorada.png'),
+        amarillo: require('../../../assets/estampillas/estampillaAmarilla.png'),
+        azul: require('../../../assets/estampillas/estampillaAzul.png'),
+        morado: require('../../../assets/estampillas/estampillaMorada.png'),
     }
 
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper1.png')}
+            source={require('../../../assets/Actfondos/wallpaper1.png')}
             style={styles.container}
         >
             <View style={styles.header}>
@@ -767,7 +767,7 @@ const Act2C = ({ navigation }) => {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image
-                        source={require('../../../../assets/Actimg/error-icon.png')}
+                        source={require('../../../assets/ActImg/error-icon.png')}
                         style={styles.errorIcon}
                     />
                     <Text style={styles.errorText}>{errorCount}/10</Text>

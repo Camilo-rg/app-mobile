@@ -1,47 +1,24 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import {
     View,
     StyleSheet,
-    StatusBar,
-    PanResponder,
-    Animated,
     Image,
     Text,
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-import { LinearGradient } from 'expo-linear-gradient'
+import { DragDropImg } from '../../../components/DragDropImg/DragDropImg'
+import { headerShows } from '../../../utils/functions/headerShows'
+import { useDragDrop } from '../../../hooks/useDragDrop'
 
 const Act2A = ({ navigation }) => {
-    // Siguiente pantalla después de un delay
-    /*useEffect(() => {
-      const timer = setTimeout(() => {
-        navigation.navigate('Actividad1A');
-      }, 3000);
-  
-      return () => clearTimeout(timer); // Limpieza al salir de la pantalla
-    }, [navigation]);*/
-
     useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
-        ScreenOrientation.getOrientationAsync().then(orientation => {
-            if (orientation !== ScreenOrientation.Orientation.LANDSCAPE) {
-                ScreenOrientation.lockAsync(
-                    ScreenOrientation.OrientationLock.LANDSCAPE
-                )
-            }
-        })
-
-        /* return () => {
-            ScreenOrientation.unlockAsync()
-        } */
+        headerShows(navigation)
     }, [])
+
+    const { handleDrop } = useDragDrop()
 
     const animaciones = {
         animation: 'rotate',
@@ -53,7 +30,7 @@ const Act2A = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper3.png')}
+            source={require('../../../assets/Actfondos/wallpaper3.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -72,45 +49,46 @@ const Act2A = ({ navigation }) => {
                         </View>
                         <View style={{ flex: 0.2 }}>
                             <ImageBackground
-                                source={require('../../../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></ImageBackground>
                         </View>
                     </View>
                     <View style={styles.viewJuego}>
-                        <View id='imgb&w' style={styles.ViewimgBW}>
+                        <View style={styles.ViewimgBW}>
+                            <DragDropImg
+                                onDropEnd={handleDrop}
+                                imageUrl={require('../../../assets/ActImg/orejaBN.png')}
+                            />
+
                             <Image
-                                source={require('../../../../assets/Actimg/orejaBN.png')}
+                                source={require('../../../assets/ActImg/narizBN.png')}
                                 style={styles.imagActivi}
                             ></Image>
                             <Image
-                                source={require('../../../../assets/Actimg/narizBN.png')}
+                                source={require('../../../assets/ActImg/ojoBN.png')}
                                 style={styles.imagActivi}
                             ></Image>
                             <Image
-                                source={require('../../../../assets/Actimg/ojoBN.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/manoBN.png')}
+                                source={require('../../../assets/ActImg/manoBN.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View id='imgColor' style={styles.ViewimgColor}>
                             <Image
-                                source={require('../../../../assets/Actimg/manocolor.png')}
+                                source={require('../../../assets/ActImg/manocolor.png')}
                                 style={styles.imagActivi}
                             ></Image>
                             <Image
-                                source={require('../../../../assets/Actimg/ojocolor.png')}
+                                source={require('../../../assets/ActImg/ojocolor.png')}
                                 style={styles.imagActivi}
                             ></Image>
                             <Image
-                                source={require('../../../../assets/Actimg/narizcolor.png')}
+                                source={require('../../../assets/ActImg/narizcolor.png')}
                                 style={styles.imagActivi}
                             ></Image>
                             <Image
-                                source={require('../../../../assets/Actimg/orejacolor.png')}
+                                source={require('../../../assets/ActImg/orejacolor.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
@@ -128,7 +106,7 @@ const Act2A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -143,7 +121,7 @@ const Act2A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -158,7 +136,7 @@ const Act2A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

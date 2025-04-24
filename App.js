@@ -1,36 +1,24 @@
 import { NavigationContainer } from '@react-navigation/native'
-import { createStackNavigator } from '@react-navigation/stack'
 import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
-
-import { FontProvider } from './src/context/FontContext/FontContext'
+import { I18nextProvider } from 'react-i18next'
 import store from './src/store/Store'
-import { options } from './routes'
-
+import { StackNavigator } from './src/views/StackNavigator'
+import i18n from './src/i18n/config'
+import { useFonts } from 'expo-font'
+import { Akaju, Ocean } from './src/utils/constants/font.constants'
 export default function App() {
-    const Stack = createStackNavigator()
+    const [loaded] = useFonts({ Akaju, Ocean })
+
+    if (!loaded) return null
 
     return (
         <Provider store={store}>
-            <FontProvider>
+            <I18nextProvider i18n={i18n}>
                 <NavigationContainer>
-                    <Stack.Navigator>
-                        {options.map(({ component, name, title }, id) => (
-                            <Stack.Screen
-                                key={id}
-                                name={name}
-                                component={component}
-                                options={{
-                                    title,
-                                    headerTintColor: 'white',
-                                    headerTitleAlign: 'center',
-                                    headerStyle: { backgroundColor: '#525FE1' },
-                                }}
-                            />
-                        ))}
-                    </Stack.Navigator>
+                    <StackNavigator />
                 </NavigationContainer>
-            </FontProvider>
+            </I18nextProvider>
         </Provider>
     )
 }

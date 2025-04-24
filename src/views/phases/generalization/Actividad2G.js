@@ -50,7 +50,7 @@ const CelebrationPage = ({ navigation }) => {
         >
             <View style={styles.celebrationContainer}>
                 <LottieView
-                    source={require('../../../../src/component/Celebration.json')}
+                    source={require('../../../../src/components/Celebration.json')}
                     autoPlay
                     loop
                     style={styles.celebrationAnimation}
@@ -140,7 +140,7 @@ const BuildGeneralizationSoundGame = ({
                     onPress={() => handlePlaySound(correctAnimal.sound)}
                 >
                     <Image
-                        source={require('../../../../assets/bocina.png')}
+                        source={require('../../../assets/bocina.png')}
                         id='bocina'
                         style={styles.soundImage}
                     />
@@ -516,51 +516,51 @@ const Act2G = ({ navigation }) => {
         animals: [
             {
                 id: 1,
-                image: require('../../../../assets/Actimg/cat2.png'),
-                sound: require('../../../../assets/sounds/cat.mp3'),
-                foodImage: require('../../../../assets/Actimg/cat-food.png'),
+                image: require('../../../assets/ActImg/cat2.png'),
+                sound: require('../../../assets/sounds/cat.mp3'),
+                foodImage: require('../../../assets/ActImg/cat-food.png'),
             },
             {
                 id: 2,
-                image: require('../../../../assets/Actimg//cow.png'),
-                sound: require('../../../../assets/sounds/cow.mp3'),
-                foodImage: require('../../../../assets/Actimg/cow-food.png'),
+                image: require('../../../assets/ActImg//cow.png'),
+                sound: require('../../../assets/sounds/cow.mp3'),
+                foodImage: require('../../../assets/ActImg/cow-food.png'),
             },
             {
                 id: 3,
-                image: require('../../../../assets/Actimg/dog2.png'),
-                sound: require('../../../../assets/sounds/dog.mp3'),
-                foodImage: require('../../../../assets/Actimg/dog-food.png'),
+                image: require('../../../assets/ActImg/dog2.png'),
+                sound: require('../../../assets/sounds/dog.mp3'),
+                foodImage: require('../../../assets/ActImg/dog-food.png'),
             },
             {
                 id: 4,
-                image: require('../../../../assets/Actimg/duck.png'),
-                sound: require('../../../../assets/sounds/pato.mp3'),
-                foodImage: require('../../../../assets/Actimg/duck-food.png'),
+                image: require('../../../assets/ActImg/duck.png'),
+                sound: require('../../../assets/sounds/pato.mp3'),
+                foodImage: require('../../../assets/ActImg/duck-food.png'),
             },
             {
                 id: 5,
-                image: require('../../../../assets/Actimg/goat.png'),
-                sound: require('../../../../assets/sounds/oveja.mp3'),
-                foodImage: require('../../../../assets/Actimg/goat-food.png'),
+                image: require('../../../assets/ActImg/goat.png'),
+                sound: require('../../../assets/sounds/oveja.mp3'),
+                foodImage: require('../../../assets/ActImg/goat-food.png'),
             },
             {
                 id: 6,
-                image: require('../../../../assets/Actimg/hen.png'),
-                sound: require('../../../../assets/sounds/hen.mp3'),
-                foodImage: require('../../../../assets/Actimg/hen-food.png'),
+                image: require('../../../assets/ActImg/hen.png'),
+                sound: require('../../../assets/sounds/hen.mp3'),
+                foodImage: require('../../../assets/ActImg/hen-food.png'),
             },
             {
                 id: 7,
-                image: require('../../../../assets/Actimg/pig.png'),
-                sound: require('../../../../assets/sounds/cerdo.mp3'),
-                foodImage: require('../../../../assets/Actimg/pig-food.png'),
+                image: require('../../../assets/ActImg/pig.png'),
+                sound: require('../../../assets/sounds/cerdo.mp3'),
+                foodImage: require('../../../assets/ActImg/pig-food.png'),
             },
             {
                 id: 8,
-                image: require('../../../../assets/Actimg/turkey.png'),
-                sound: require('../../../../assets/sounds/pavo.mp3'),
-                foodImage: require('../../../../assets/Actimg/turkey-food.png'),
+                image: require('../../../assets/ActImg/turkey.png'),
+                sound: require('../../../assets/sounds/pavo.mp3'),
+                foodImage: require('../../../assets/ActImg/turkey-food.png'),
             },
         ],
     }
@@ -605,15 +605,15 @@ const Act2G = ({ navigation }) => {
     ]
 
     const estampillasImages = {
-        amarillo: require('../../../../assets/estampillas/estampillaAmarilla.png'),
-        azul: require('../../../../assets/estampillas/estampillaAzul.png'),
-        morado: require('../../../../assets/estampillas/estampillaMorada.png'),
+        amarillo: require('../../../assets/estampillas/estampillaAmarilla.png'),
+        azul: require('../../../assets/estampillas/estampillaAzul.png'),
+        morado: require('../../../assets/estampillas/estampillaMorada.png'),
     }
 
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper1.png')}
+            source={require('../../../assets/Actfondos/wallpaper1.png')}
             style={styles.container}
         >
             <View style={styles.header}>
@@ -622,7 +622,7 @@ const Act2G = ({ navigation }) => {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image
-                        source={require('../../../../assets/Actimg/error-icon.png')}
+                        source={require('../../../assets/ActImg/error-icon.png')}
                         style={styles.errorIcon}
                     />
                     <Text style={styles.errorText}>{errorCount}/10</Text>

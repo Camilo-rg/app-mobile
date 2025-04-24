@@ -44,31 +44,31 @@ const Act3A = ({ navigation }) => {
     }
 
     const imageUrls2 = [
-        require('../../../../assets/Actimg/ojocolor.png'), //0
-        require('../../../../assets/Actimg/cara1.png'), //1
-        require('../../../../assets/Actimg/lugar1.png'), //2
-        require('../../../../assets/Actimg/1.png'), //3
-        require('../../../../assets/Actimg/vehiculo2.png'), //4
+        require('../../../assets/ActImg/ojocolor.png'), //0
+        require('../../../assets/ActImg/cara1.png'), //1
+        require('../../../assets/ActImg/lugar1.png'), //2
+        require('../../../assets/ActImg/1.png'), //3
+        require('../../../assets/ActImg/vehiculo2.png'), //4
         // ... Add more img
     ]
 
     const imageUrls = [
-        require('../../../../assets/Actimg/manocolor.png'),
-        require('../../../../assets/Actimg/2.png'),
-        require('../../../../assets/Actimg/cara2.png'),
-        require('../../../../assets/Actimg/lugar2.png'),
-        require('../../../../assets/Actimg/vehiculo1.png'),
-        require('../../../../assets/Actimg/orejacolor.png'),
-        require('../../../../assets/Actimg/3.png'),
-        require('../../../../assets/Actimg/bocacolor.png'),
-        require('../../../../assets/Actimg/cara3.png'),
-        require('../../../../assets/Actimg/lugar3.png'),
-        require('../../../../assets/Actimg/4.png'),
-        require('../../../../assets/Actimg/lugar4.png'),
-        require('../../../../assets/Actimg/vehiculo4.png'),
-        require('../../../../assets/Actimg/cara4.png'),
-        require('../../../../assets/Actimg/narizcolor.png'),
-        require('../../../../assets/Actimg/vehiculo3.png'),
+        require('../../../assets/ActImg/manocolor.png'),
+        require('../../../assets/ActImg/2.png'),
+        require('../../../assets/ActImg/cara2.png'),
+        require('../../../assets/ActImg/lugar2.png'),
+        require('../../../assets/ActImg/vehiculo1.png'),
+        require('../../../assets/ActImg/orejacolor.png'),
+        require('../../../assets/ActImg/3.png'),
+        require('../../../assets/ActImg/bocacolor.png'),
+        require('../../../assets/ActImg/cara3.png'),
+        require('../../../assets/ActImg/lugar3.png'),
+        require('../../../assets/ActImg/4.png'),
+        require('../../../assets/ActImg/lugar4.png'),
+        require('../../../assets/ActImg/vehiculo4.png'),
+        require('../../../assets/ActImg/cara4.png'),
+        require('../../../assets/ActImg/narizcolor.png'),
+        require('../../../assets/ActImg/vehiculo3.png'),
 
         // ... Add more img
     ]
@@ -76,7 +76,7 @@ const Act3A = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper4.png')}
+            source={require('../../../assets/Actfondos/wallpaper4.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -89,7 +89,7 @@ const Act3A = ({ navigation }) => {
                     <View id='izquierdo' style={{ flex: 0.6 }}>
                         <View style={styles.viewInstru2}>
                             <ImageBackground
-                                source={require('../../../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></ImageBackground>
                             <Text style={{ borderWidth: 1, width: '80%' }}>
@@ -163,7 +163,7 @@ const Act3A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -178,7 +178,7 @@ const Act3A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -193,7 +193,7 @@ const Act3A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

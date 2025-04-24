@@ -15,25 +15,25 @@ import LottieView from 'lottie-react-native'
 import * as Animatable from 'react-native-animatable'
 import { useFonts } from 'expo-font'
 
-const bear = require('../../../../assets/Actimg/bear.png')
-const sueter = require('../../../../assets/Actimg/sueter.png')
-const lapiz = require('../../../../assets/Actimg/lapiz.png')
-const bus = require('../../../../assets/Actimg/vehiculo4.png')
-const pelota = require('../../../../assets/Actimg/juguetes_obj2.png')
-const cow = require('../../../../assets/Actimg/vaca.png')
-const manguera = require('../../../../assets/Actimg/hose.png')
-const telefono = require('../../../../assets/Actimg/phone.png')
-const buso = require('../../../../assets/Actimg/papa_obj1.png')
-const sofa = require('../../../../assets/Actimg/Act1-Silla.png')
-const fresas = require('../../../../assets/Actimg/Act2-Fresa.png')
-const casa = require('../../../../assets/Actimg/lugar1.png')
-const purina = require('../../../../assets/Actimg/purina.png')
-const auto = require('../../../../assets/Actimg/vehiculo3.png')
-const dog = require('../../../../assets/Actimg//doghungry.png')
-const girlcold = require('../../../../assets/Actimg//girlcold.png')
-const kid = require('../../../../assets/Actimg//kid.png')
-const familia = require('../../../../assets/Actimg//familia.png')
-const fondo = require('../../../../assets/Actfondos/wallpaper3.png')
+const bear = require('../../../assets/ActImg/bear.png')
+const sueter = require('../../../assets/ActImg/sueter.png')
+const lapiz = require('../../../assets/ActImg/lapiz.png')
+const bus = require('../../../assets/ActImg/vehiculo4.png')
+const pelota = require('../../../assets/ActImg/juguetes_obj2.png')
+const cow = require('../../../assets/ActImg/vaca.png')
+const manguera = require('../../../assets/ActImg/hose.png')
+const telefono = require('../../../assets/ActImg/phone.png')
+const buso = require('../../../assets/ActImg/papa_obj1.png')
+const sofa = require('../../../assets/ActImg/Act1-Silla.png')
+const fresas = require('../../../assets/ActImg/Act2-Fresa.png')
+const casa = require('../../../assets/ActImg/lugar1.png')
+const purina = require('../../../assets/ActImg/purina.png')
+const auto = require('../../../assets/ActImg/vehiculo3.png')
+const dog = require('../../../assets/ActImg//doghungry.png')
+const girlcold = require('../../../assets/ActImg//girlcold.png')
+const kid = require('../../../assets/ActImg//kid.png')
+const familia = require('../../../assets/ActImg//familia.png')
+const fondo = require('../../../assets/Actfondos/wallpaper3.png')
 
 // Bloqueo de orientación a horizontal
 const bloquearOrientacionHorizontal = async () => {
@@ -229,7 +229,7 @@ const Act1S = ({ navigation }) => {
                                     style={StyleSheet.absoluteFill}
                                 >
                                     <LottieView
-                                        source={require('../../../../src/component/Celebration.json')}
+                                        source={require('../../../../src/components/Celebration.json')}
                                         autoPlay
                                         loop
                                         style={styles.lottie}
@@ -260,7 +260,7 @@ const Act1S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -275,7 +275,7 @@ const Act1S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -290,7 +290,7 @@ const Act1S = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

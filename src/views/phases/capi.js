@@ -15,13 +15,13 @@ const CapibaraScreen = ({ navigation }) => {
     return (
         <TouchableOpacity
             style={styles.container}
-            onPress={() => navigation.navigate('Fases')}
+            onPress={() => navigation.navigate('phases')}
             activeOpacity={0.7}
         >
             <Animatable.Image
                 animation='bounceInLeft'
                 duration={2000}
-                source={require('../../../assets/capibara.png')}
+                source={require('../../assets/capibara.png')}
                 style={styles.avatar}
             />
         </TouchableOpacity>

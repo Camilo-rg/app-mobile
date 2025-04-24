@@ -8,22 +8,20 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
+
+import { useDispatch } from 'react-redux'
+import { logout } from '../../services/Auth/auth.slice'
+import { useOrientation } from '../../hooks/useOrientation'
+import { headerShows } from '../../utils/functions/headerShows'
 
 const Phases = ({ navigation }) => {
-    useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
-        return () => {
-            ScreenOrientation.unlockAsync()
-        }
-    }, [])
+    const dispatch = useDispatch()
+    const handleLogout = () => dispatch(logout())
+    useEffect(() => { headerShows(navigation) }, [])
 
     return (
         <ImageBackground
-            source={require('../../../assets/Actfondos/fases2.png')}
+            source={require('../../assets/Actfondos/fases2.png')}
             style={styles.container}
         >
             <StatusBar hidden={true} />
@@ -31,13 +29,13 @@ const Phases = ({ navigation }) => {
                 <View style={styles.headerContent}>
                     <Image
                         style={styles.avatar}
-                        source={require('../../../assets/Actimg/cocodrilo.png')}
+                        source={require('../../assets/ActImg/cocodrilo.png')}
                     />
-
-                    <Text style={styles.name}>FASES</Text>
+                    <TouchableOpacity onPress={handleLogout}>
+                        <Text style={styles.name}>FASES</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
-
             <View style={styles.body}>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
@@ -46,7 +44,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/asociacion.png')}
+                                source={require('../../assets/fases/asociacion.png')}
                             />
                             <Text style={styles.info}>Asociación</Text>
                         </View>
@@ -57,7 +55,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/seleccion.png')}
+                                source={require('../../assets/fases/seleccion.png')}
                             />
                             <Text style={styles.info}>Selección</Text>
                         </View>
@@ -70,7 +68,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/clasificacion.png')}
+                                source={require('../../assets/fases/clasificacion.png')}
                             />
                             <Text style={styles.info}>Clasificación</Text>
                         </View>
@@ -83,7 +81,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/denominacion.png')}
+                                source={require('../../assets/fases/denominacion.png')}
                             />
                             <Text style={styles.info}>Denominación</Text>
                         </View>
@@ -94,7 +92,7 @@ const Phases = ({ navigation }) => {
                         <View style={styles.menuBox}>
                             <Image
                                 style={styles.icon}
-                                source={require('../../../assets/fases/generalizacion.png')}
+                                source={require('../../assets/fases/generalizacion.png')}
                             />
                             <Text style={styles.info}>Generalización</Text>
                         </View>

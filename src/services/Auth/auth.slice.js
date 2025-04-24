@@ -1,35 +1,33 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { IsValidToken } from '../../utils/storage/storage'
 import { AUTH } from '../../utils/constants/redux.constants'
+import { defaultState, getInitialState } from '../../utils/services/state.util'
 
-export const initialState = {
-    authentication: IsValidToken(), //verification token
-    error: false,
-    loading: false,
-    message: '',
-    success: false,
-    token: '', //the token
-    user: '',
-}
+export const initialState = getInitialState()
 
 export const AuthSlice = createSlice({
     name: AUTH,
     initialState,
     reducers: {
-        login: (state, { payload }) => ({
-            ...state,
-            error: false,
-            loading: true,
-            user: payload.username,
-        }),
-        loginFailed: (state, { payload }) => ({
-            ...state,
-            error: payload.error,
-            success: false,
-            loading: false,
-            message: payload.message,
-            user: '',
-        }),
+        login: (state, { payload }) => {
+            return {
+                ...state,
+                error: false,
+                loading: true,
+                user: payload.username,
+                authentication: false,
+            }
+        },
+        loginFailed: (state, { payload }) => {
+            return {
+                ...state,
+                authentication: false,
+                error: payload.error,
+                success: false,
+                loading: false,
+                message: payload.message,
+                user: '',
+            }
+        },
         loginSuccess: (state, { payload }) => ({
             ...state,
             authentication: true,
@@ -39,7 +37,10 @@ export const AuthSlice = createSlice({
             token: payload.token,
             message: payload.message,
         }),
-        logout: state => ({ ...state, ...initialState }),
+        logout: state => {
+
+            return { ...state, ...defaultState }
+        },
     },
 })
 

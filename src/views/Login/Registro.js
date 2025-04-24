@@ -30,7 +30,7 @@ const Registro = ({ navigation }) => {
                 <View style={styles.container}>
                     <View>
                         <Image
-                            source={require('../../../assets/icoRegistro.png')}
+                            source={require('../../assets/icoRegistro.png')}
                             style={styles.profile}
                         />
                     </View>

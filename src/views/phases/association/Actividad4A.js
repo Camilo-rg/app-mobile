@@ -82,27 +82,32 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
 }
 
 const Act4A = ({ navigation }) => {
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
+    })
+
     // Arreglo que contiene las mezclas de colores disponibles en la actividad
     const mixes = [
         {
             name: 'rojoamarillo',
-            image: require('../../../../assets/Actimg/rojoamarillo.png'),
+            image: require('../../../assets/ActImg/rojoamarillo.png'),
         },
         {
             name: 'blancorojo',
-            image: require('../../../../assets/Actimg/blancorojo.png'),
+            image: require('../../../assets/ActImg/blancorojo.png'),
         },
         {
             name: 'negroblanco',
-            image: require('../../../../assets/Actimg/negroblanco.png'),
+            image: require('../../../assets/ActImg/negroblanco.png'),
         },
         {
             name: 'azulrojo',
-            image: require('../../../../assets/Actimg/azulrojo.png'),
+            image: require('../../../assets/ActImg/azulrojo.png'),
         },
         {
             name: 'azulamarillo',
-            image: require('../../../../assets/Actimg/azulamarillo.png'),
+            image: require('../../../assets/ActImg/azulamarillo.png'),
         },
     ]
 
@@ -110,23 +115,23 @@ const Act4A = ({ navigation }) => {
     const imageUrls = [
         {
             name: 'Act9-gris',
-            source: require('../../../../assets/Actimg/Act9-gris.png'),
+            source: require('../../../assets/ActImg/Act9-gris.png'),
         },
         {
             name: 'Act9-morado',
-            source: require('../../../../assets/Actimg/Act9-morado.png'),
+            source: require('../../../assets/ActImg/Act9-morado.png'),
         },
         {
             name: 'Act9-naranja',
-            source: require('../../../../assets/Actimg/Act9-naranja.png'),
+            source: require('../../../assets/ActImg/Act9-naranja.png'),
         },
         {
             name: 'Act9-rosa',
-            source: require('../../../../assets/Actimg/Act9-rosa.png'),
+            source: require('../../../assets/ActImg/Act9-rosa.png'),
         },
         {
             name: 'Act9-verde',
-            source: require('../../../../assets/Actimg/Act9-verde.png'),
+            source: require('../../../assets/ActImg/Act9-verde.png'),
         },
         // ... Añadir más imágenes si es necesario
     ]
@@ -371,6 +376,10 @@ const Act4A = ({ navigation }) => {
         return () => clearTimeout(timeoutId)
     }, [gameProgress.level, gameProgress.currentCombination])
 
+    if (!fontsLoaded) {
+        return null
+    }
+
     const animaciones = {
         animation: 'rotate',
         duration: 3000,
@@ -561,7 +570,7 @@ const Act4A = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper4.png')}
+            source={require('../../../assets/Actfondos/wallpaper4.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -574,7 +583,7 @@ const Act4A = ({ navigation }) => {
                     <View style={styles.viewInstru2}>
                         <View style={{ flex: 0.2, marginTop: 20 }}>
                             <ImageBackground
-                                source={require('../../../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></ImageBackground>
                         </View>
@@ -689,7 +698,7 @@ const Act4A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -706,7 +715,7 @@ const Act4A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -723,7 +732,7 @@ const Act4A = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

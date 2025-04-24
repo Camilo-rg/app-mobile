@@ -37,8 +37,8 @@ const Act6 = ({ navigation }) => {
     }, [])
 
     const [fontsLoaded] = useFonts({
-        Akaju: require('../../../../assets/fonts/Akaju.otf'),
-        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+        Akaju: require('../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../assets/fonts/SuperOcean.ttf'),
     })
 
     if (!fontsLoaded) {
@@ -55,7 +55,7 @@ const Act6 = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper5.png')}
+            source={require('../../../assets/Actfondos/wallpaper5.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -73,7 +73,7 @@ const Act6 = ({ navigation }) => {
                         </View>
                         <View style={{ flex: 0.2 }}>
                             <ImageBackground
-                                source={require('../../../../assets/bocina.png')}
+                                source={require('../../../assets/bocina.png')}
                                 style={styles.imageBocina}
                             ></ImageBackground>
                         </View>
@@ -81,32 +81,32 @@ const Act6 = ({ navigation }) => {
                     <View style={styles.viewJuego}>
                         <View style={styles.viewImg1}>
                             <Image
-                                source={require('../../../../assets/Actimg/Act6-conejo.png')}
+                                source={require('../../../assets/ActImg/Act6-conejo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
                         <View style={styles.viewImg2}>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-pollospar.png')}
+                                    source={require('../../../assets/ActImg/Act6-pollospar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-pezpar.png')}
+                                    source={require('../../../assets/ActImg/Act6-pezpar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-conejospar.png')}
+                                    source={require('../../../assets/ActImg/Act6-conejospar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
                             <View style={styles.viewImgInternas}>
                                 <Image
-                                    source={require('../../../../assets/Actimg/Act6-caballospar.png')}
+                                    source={require('../../../assets/ActImg/Act6-caballospar.png')}
                                     style={styles.imagActivi}
                                 ></Image>
                             </View>
@@ -125,7 +125,7 @@ const Act6 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -140,7 +140,7 @@ const Act6 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -155,7 +155,7 @@ const Act6 = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

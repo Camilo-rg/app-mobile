@@ -10,13 +10,12 @@ import {
 } from '../../utils/notifications/message.actions'
 
 function* fetchLogin({ payload }) {
+    console.warn(payload)
     try {
         const res = yield api.auth.login({
             ...payload,
             device: 'Mobile',
         })
-        console.log(res)
-
         if (res && res.status === ENUM_STATUS.success && res?.payload) {
             yield put(
                 loginSuccess({
@@ -31,8 +30,6 @@ function* fetchLogin({ payload }) {
             SaveItem({ newItem: res?.payload.token })
             successMessage(res.message)
         } else {
-            console.log(res)
-
             yield put(loginFailed({ error: true, message: res.message }))
             errorMessage(res.message)
         }

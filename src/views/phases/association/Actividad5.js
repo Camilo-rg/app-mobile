@@ -14,9 +14,58 @@ import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-import { LinearGradient } from 'expo-linear-gradient'
 
-const Act5 = ({ navigation }) => {
+const DragAndDropImage = ({ imageUrl }) => {
+    const position = useRef(new Animated.ValueXY()).current
+    const [dragging, setDragging] = useState(false)
+
+    //La magia
+    const panResponder = useRef(
+        PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onMoveShouldSetPanResponder: () => true,
+            onPanResponderGrant: () => {
+                position.setOffset({
+                    x: position.x._value,
+                    y: position.y._value,
+                })
+                position.setValue({ x: 0, y: 0 })
+                setDragging(true)
+            },
+            onPanResponderMove: Animated.event(
+                [
+                    null,
+                    {
+                        dx: position.x,
+                        dy: position.y,
+                    },
+                ],
+                { useNativeDriver: false }
+            ),
+            onPanResponderRelease: () => {
+                position.flattenOffset()
+                setDragging(false)
+            },
+        })
+    ).current
+
+    return (
+        <Animated.View
+            style={[
+                styles.imageContainer,
+                {
+                    transform: position.getTranslateTransform(),
+                    opacity: dragging ? 0.6 : 3,
+                },
+            ]}
+            {...panResponder.panHandlers}
+        >
+            <Image style={styles.image} source={imageUrl} />
+        </Animated.View>
+    )
+}
+
+const Act4A = ({ navigation }) => {
     // Siguiente pantalla después de un delay
     /*useEffect(() => {
       const timer = setTimeout(() => {
@@ -37,106 +86,94 @@ const Act5 = ({ navigation }) => {
         }
     }, [])
 
+    const [fontsLoaded] = useFonts({
+        Akaju: require('../../../../assets/fonts/Akaju.otf'),
+        Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
+    })
+
+    if (!fontsLoaded) {
+        return null
+    }
+
     const animaciones = {
         animation: 'rotate',
         duration: 3000,
         easing: 'linear',
         iterationCount: 'infinite',
     }
+    const imageUrls = [
+        require('../../../../assets/Actimg/Act9-gris.png'), //0
+        require('../../../../assets/Actimg/Act9-morado.png'), //1
+        require('../../../../assets/Actimg/Act9-naranja.png'), //2
+        require('../../../../assets/Actimg/Act9-rosa.png'), //3
+        require('../../../../assets/Actimg/Act9-verde.png'), //4
+        // ... Add more img
+    ]
 
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper3.png')}
+            source={require('../../../../assets/Actfondos/wallpaper4.png')}
             style={styles.container}
         >
             <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-                <Text style={styles.instructions1}>Actividad 5: Encajando</Text>
+                <Text style={styles.instructions1}>
+                    Actividad 4: Experiencias Coloridas
+                </Text>
             </View>
             <View style={styles.innerContainer}>
-                <View id='Contenedor actividad' style={styles.contenedorActividad}>
-                    <View id='imgb&w' style={styles.ViewimgBW}>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-circuloBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-trianguloBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-ovaloBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-cuadradoBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-paralelogramoBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-romboBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-trapecioBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
-                        <Image
-                            source={require('../../../../assets/Actimg/Act5-rectanguloBN.png')}
-                            style={styles.imagActivi}
-                        ></Image>
+                <View style={styles.contenedorActividad}>
+                    <View style={styles.viewInstru2}>
+                        <View style={{ flex: 0.2, marginTop: 20 }}>
+                            <ImageBackground
+                                source={require('../../../../assets/bocina.png')}
+                                style={styles.imageBocina}
+                            ></ImageBackground>
+                        </View>
+                        <View style={{ borderWidth: 1, flex: 0.5 }}>
+                            <Text style={{ fontWeight: 'bold', marginLeft: 5 }}>
+                                Despues de usar colores o pinturas, deberas colocar
+                                al frente de las combinaciones de colores, los
+                                resultados correspondientes.
+                            </Text>
+                        </View>
                     </View>
-                    <View id='imgColor' style={styles.ViewimgColor}>
-                        <View style={styles.viewInstru2}>
-                            <View style={{ flex: 0.2 }}>
-                                <ImageBackground
-                                    source={require('../../../../assets/bocina.png')}
-                                    style={styles.imageBocina}
-                                ></ImageBackground>
-                            </View>
-                            <View style={{ flex: 1 }}>
-                                <Text style={{ fontWeight: 'bold', fontSize: 18 }}>
-                                    Junta las figuras correctas
-                                </Text>
-                            </View>
-                        </View>
-                        <View style={styles.viewJuego}>
+                    <View style={{ flex: 1 }}>
+                        <View style={styles.viewImgs}>
                             <Image
-                                source={require('../../../../assets/Actimg/Act5-triangulo.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-circulo.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-cuadrado.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-trapecio.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-rectangulo.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-ovalo.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-rombo.png')}
-                                style={styles.imagActivi}
-                            ></Image>
-                            <Image
-                                source={require('../../../../assets/Actimg/Act5-paralelogramo.png')}
+                                source={require('../../../../assets/Actimg/rojoamarillo.png')}
                                 style={styles.imagActivi}
                             ></Image>
                         </View>
+                        <View style={styles.viewImgs}>
+                            <Image
+                                source={require('../../../../assets/Actimg/blancorojo.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                        </View>
+                        <View style={styles.viewImgs}>
+                            <Image
+                                source={require('../../../../assets/Actimg/negroblanco.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                        </View>
+                        <View style={styles.viewImgs}>
+                            <Image
+                                source={require('../../../../assets/Actimg/azulrojo.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                        </View>
+                        <View style={styles.viewImgs}>
+                            <Image
+                                source={require('../../../../assets/Actimg/azulamarillo.png')}
+                                style={styles.imagActivi}
+                            ></Image>
+                        </View>
+                    </View>
+                    <View style={styles.viewColor}>
+                        {imageUrls.slice(0, 5).map((imageUrl, index) => (
+                            <DragAndDropImage key={index} imageUrl={imageUrl} />
+                        ))}
                     </View>
                 </View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
@@ -197,7 +234,7 @@ const Act5 = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad6')
+                        navigation.navigate('Actividad5A')
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
@@ -218,11 +255,27 @@ const styles = StyleSheet.create({
     instructions1: {
         fontSize: 30,
         fontFamily: 'Akaju',
-        color: '#32cd32',
+        color: '#00bfff',
         textAlign: 'left',
         textShadowColor: 'rgba(0, 0, 0, 0.2)',
         textShadowOffset: { width: 1, height: 2 },
         textShadowRadius: 10,
+    },
+    viewInstru2: {
+        flex: 0.5,
+        //flexDirection: 'row',
+        //backgroundColor: 'red',
+        alignItems: 'center',
+        //marginLeft: 10,
+
+        //borderColor: 'red',
+        //justifyContent: 'space-between',
+    },
+    imageBocina: {
+        width: 40,
+        height: 40,
+        resizeMode: 'contain',
+        marginStart: 10,
     },
     innerContainer: {
         //backgroundColor: 'gray',
@@ -234,10 +287,11 @@ const styles = StyleSheet.create({
     contenedorActividad: {
         flexDirection: 'row',
         flex: 0.78,
-        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        backgroundColor: 'rgba(255, 255, 255, 0.85)',
         borderRadius: 30,
         alignContent: 'space-between',
-        /* borderWidth: 2,
+        /* borderStyle: 'dashed',
+        borderWidth: 2,
         borderColor: '#5f9ea0', */
     },
     blurPuntaje: {
@@ -245,6 +299,9 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         borderRadius: 30,
         alignItems: 'center',
+        /* borderStyle: 'dashed',
+        borderWidth: 2,
+        borderColor: '#5f9ea0', */
     },
     viewScore: {
         alignItems: 'center',
@@ -280,40 +337,28 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 20,
     },
-    viewInstru2: {
-        flex: 0.2,
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    viewJuego: {
-        flex: 1,
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        alignContent: 'space-around',
-        borderColor: 'blue',
-    },
-    imageBocina: {
-        width: 40,
-        height: 40,
-        resizeMode: 'contain',
-        marginLeft: 5,
-    },
     imagActivi: {
-        width: 80,
-        height: 80,
+        width: 250,
+        height: 70,
         resizeMode: 'contain',
     },
-    ViewimgBW: {
+    viewImgs: {
         flex: 1,
-        flexWrap: 'wrap',
+        alignItems: 'center',
         justifyContent: 'center',
-        alignContent: 'space-around',
-        borderRightWidth: 1,
-        borderColor: 'gray',
     },
-    ViewimgColor: {
-        flex: 1,
+    image: {
+        width: 60,
+        height: 60,
+        resizeMode: 'contain',
+    },
+    viewColor: {
+        borderWidth: 4,
+        flex: 0.5,
+        alignItems: 'center',
+        borderRadius: 20,
+        margin: 10,
     },
 })
 
-export default Act5
+export default Act4A

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react'
+import { useState, useEffect } from 'react'
 import {
     View,
     Text,
@@ -15,80 +15,78 @@ import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import * as ScreenOrientation from 'expo-screen-orientation'
 
-import { FontContext } from '../../../context/FontContext/FontContext'
-
 const allAnimals = [
     {
         name: 'Perro',
-        sound: require('../../../../assets/sounds/perro.mp3'),
+        sound: require('../../../assets/sounds/perro.mp3'),
         characteristics: ['Ladra', 'Tiene collar'],
-        image: require('../../../../assets/Actimg/perro.png'),
+        image: require('../../../assets/ActImg/perro.png'),
     },
     {
         name: 'Cerdo',
-        sound: require('../../../../assets/sounds/cerdo.mp3'),
+        sound: require('../../../assets/sounds/cerdo.mp3'),
         characteristics: ['Es rosado', 'Come mucho'],
-        image: require('../../../../assets/Actimg/cerdo.jpg'),
+        image: require('../../../assets/ActImg/cerdo.jpg'),
     },
     {
         name: 'Vaca',
-        sound: require('../../../../assets/sounds/vaca.mp3'),
+        sound: require('../../../assets/sounds/vaca.mp3'),
         characteristics: ['Da leche', 'Tiene Manchitas de color negro'],
-        image: require('../../../../assets/Actimg/vaca.png'),
+        image: require('../../../assets/ActImg/vaca.png'),
     },
     {
         name: 'Gallo',
-        sound: require('../../../../assets/sounds/gallo.mp3'),
+        sound: require('../../../assets/sounds/gallo.mp3'),
         characteristics: ['Canta al amanecer', 'Tiene cresta'],
-        image: require('../../../../assets/Actimg/gallo.png'),
+        image: require('../../../assets/ActImg/gallo.png'),
     },
     {
         name: 'Oveja',
-        sound: require('../../../../assets/sounds/oveja.mp3'),
+        sound: require('../../../assets/sounds/oveja.mp3'),
         characteristics: ['Tiene lana'],
-        image: require('../../../../assets/Actimg/oveja.png'),
+        image: require('../../../assets/ActImg/oveja.png'),
     },
     {
         name: 'Pato',
-        sound: require('../../../../assets/sounds/pato.mp3'),
+        sound: require('../../../assets/sounds/pato.mp3'),
         characteristics: ['Le gusta nadar'],
-        image: require('../../../../assets/Actimg/pato.png'),
+        image: require('../../../assets/ActImg/pato.png'),
     },
     {
         name: 'Caballo',
-        sound: require('../../../../assets/sounds/caballo.mp3'),
+        sound: require('../../../assets/sounds/caballo.mp3'),
         characteristics: ['Tiene melena'],
-        image: require('../../../../assets/Actimg/caballo.png'),
+        image: require('../../../assets/ActImg/caballo.png'),
     },
     {
         name: 'Gato',
-        sound: require('../../../../assets/sounds/gato.mp3'),
+        sound: require('../../../assets/sounds/gato.mp3'),
         characteristics: ['Caza ratones'],
-        image: require('../../../../assets/Actimg/gato.png'),
+        image: require('../../../assets/ActImg/gato.png'),
     },
     {
         name: 'Burro',
-        sound: require('../../../../assets/sounds/burro.mp3'),
+        sound: require('../../../assets/sounds/burro.mp3'),
         characteristics: ['Su pelaje es de color gris'],
-        image: require('../../../../assets/Actimg/burro.png'),
+        image: require('../../../assets/ActImg/burro.png'),
     },
     {
         name: 'Pavo',
-        sound: require('../../../../assets/sounds/pavo.mp3'),
+        sound: require('../../../assets/sounds/pavo.mp3'),
         characteristics: ['Tiene plumas de color negro y café'],
-        image: require('../../../../assets/Actimg/pavo.png'),
+        image: require('../../../assets/ActImg/pavo.png'),
     },
     {
         name: 'Paloma',
-        sound: require('../../../../assets/sounds/paloma.mp3'),
+        sound: require('../../../assets/sounds/paloma.mp3'),
         characteristics: ['Puede volar'],
-        image: require('../../../../assets/Actimg/paloma.png'),
+        image: require('../../../assets/ActImg/paloma.png'),
     },
     {
         name: 'Gallina',
-        sound: require('../../../../assets/sounds/gallina.mp3'),
+        sound: require('../../../assets/sounds/gallina.mp3'),
         characteristics: ['Pone huevos'],
-        image: require('../../../../assets/Actimg/gallina.png'),
+        image: require('../../../assets/ActImg/gallina.png'),
     },
 ]
 
@@ -280,7 +278,7 @@ const Act1D = ({ navigation }) => {
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper4.png')}
+            source={require('../../../assets/Actfondos/wallpaper4.png')}
             style={styles.container}
         >
             <View
@@ -298,7 +296,7 @@ const Act1D = ({ navigation }) => {
                 <View style={styles.contenedorActividad}>
                     <StatusBar hidden={true} />
                     <Image
-                        source={require('../../../../assets/fondo.png')}
+                        source={require('../../../assets/fondo.png')}
                         style={styles.backgroundImage}
                     />
                     <Modal
@@ -337,7 +335,7 @@ const Act1D = ({ navigation }) => {
                                 </Animatable.Text>
 
                                 <ImageBackground
-                                    source={require('../../../../assets/fondoModal.png')}
+                                    source={require('../../../assets/fondoModal.png')}
                                     style={styles.background}
                                 >
                                     <View style={styles.animalModalImg}>
@@ -353,7 +351,7 @@ const Act1D = ({ navigation }) => {
                                                     }}
                                                 >
                                                     <Image
-                                                        source={require('../../../../assets/flecha.png')}
+                                                        source={require('../../../assets/flecha.png')}
                                                         style={[
                                                             styles.soundImageModal,
                                                             {
@@ -370,7 +368,7 @@ const Act1D = ({ navigation }) => {
                                                 onPress={() => startGame()}
                                             >
                                                 <Image
-                                                    source={require('../../../../assets/Actimg/perro.png')}
+                                                    source={require('../../../assets/ActImg/perro.png')}
                                                     style={{ width: 90, height: 90 }}
                                                 />
                                             </TouchableOpacity>
@@ -388,7 +386,7 @@ const Act1D = ({ navigation }) => {
                                                     }}
                                                 >
                                                     <Image
-                                                        source={require('../../../../assets/flecha.png')}
+                                                        source={require('../../../assets/flecha.png')}
                                                         style={
                                                             styles.soundImageModal
                                                         }
@@ -401,7 +399,7 @@ const Act1D = ({ navigation }) => {
                                                 onPress={() => arrowPress()}
                                             >
                                                 <Image
-                                                    source={require('../../../../assets/bocina.png')}
+                                                    source={require('../../../assets/bocina.png')}
                                                     style={styles.soundImageModal}
                                                 />
                                             </TouchableOpacity>
@@ -434,10 +432,10 @@ const Act1D = ({ navigation }) => {
                             <Image
                                 source={
                                     animalCorrect <= 4 || level <= 2
-                                        ? require('../../../../assets/estampillas/estampillaAmarilla.png')
+                                        ? require('../../../assets/estampillas/estampillaAmarilla.png')
                                         : animalCorrect <= 8 || level <= 4
-                                        ? require('../../../../assets/estampillas/estampillaAzul.png')
-                                        : require('../../../../assets/estampillas/estampillaMorada.png')
+                                        ? require('../../../assets/estampillas/estampillaAzul.png')
+                                        : require('../../../assets/estampillas/estampillaMorada.png')
                                 }
                                 style={{ width: 70, height: 70 }}
                             />
@@ -506,7 +504,7 @@ const Act1D = ({ navigation }) => {
                                             ]}
                                         >
                                             <Image
-                                                source={require('../../../../assets/bocina.png')}
+                                                source={require('../../../assets/bocina.png')}
                                                 style={{ width: 15, height: 15 }}
                                             />
                                         </TouchableOpacity>
@@ -555,7 +553,7 @@ const Act1D = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                                source={require('../../../assets/estampillas/estampillaAmarilla.png')}
                             />
                         </View>
                         <View
@@ -570,7 +568,7 @@ const Act1D = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                                source={require('../../../assets/estampillas/estampillaAzul.png')}
                             />
                         </View>
                         <View
@@ -585,7 +583,7 @@ const Act1D = ({ navigation }) => {
                             <Animatable.Image
                                 {...animaciones}
                                 style={styles.estampillas}
-                                source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                                source={require('../../../assets/estampillas/estampillaMorada.png')}
                             />
                         </View>
                         <View

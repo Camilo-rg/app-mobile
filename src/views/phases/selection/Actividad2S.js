@@ -141,12 +141,12 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper4.png')}
+            source={require('../../../assets/Actfondos/wallpaper4.png')}
             style={styles.gameBackground}
         >
             <TouchableOpacity onPress={() => !isDisabled && playSound()}>
                 <Image
-                    source={require('../../../../assets/bocina.png')}
+                    source={require('../../../assets/bocina.png')}
                     style={styles.soundIcon}
                 />
             </TouchableOpacity>
@@ -309,30 +309,30 @@ const Act2S = ({ navigation }) => {
 
     const config = {
         imagesInfo: [
-            { id: 1, image: require('../../../../assets/Actimg/elephant.png') },
-            { id: 2, image: require('../../../../assets/Actimg/tiger.png') },
-            { id: 3, image: require('../../../../assets/Actimg/taxi.png') },
-            { id: 4, image: require('../../../../assets/Actimg/truck.png') },
-            { id: 5, image: require('../../../../assets/Actimg/dog.png') },
-            { id: 6, image: require('../../../../assets/Actimg/cat.png') },
-            { id: 7, image: require('../../../../assets/Actimg/bird.png') },
+            { id: 1, image: require('../../../assets/ActImg/elephant.png') },
+            { id: 2, image: require('../../../assets/ActImg/tiger.png') },
+            { id: 3, image: require('../../../assets/ActImg/taxi.png') },
+            { id: 4, image: require('../../../assets/ActImg/truck.png') },
+            { id: 5, image: require('../../../assets/ActImg/dog.png') },
+            { id: 6, image: require('../../../assets/ActImg/cat.png') },
+            { id: 7, image: require('../../../assets/ActImg/bird.png') },
         ],
         sounds: [
-            { id: 1, sound: require('../../../../assets/sounds/elephant.mp3') },
-            { id: 2, sound: require('../../../../assets/sounds/tiger.mp3') },
-            { id: 3, sound: require('../../../../assets/sounds/car.mp3') },
-            { id: 4, sound: require('../../../../assets/sounds/truck.mp3') },
-            { id: 5, sound: require('../../../../assets/sounds/dog.mp3') },
-            { id: 6, sound: require('../../../../assets/sounds/cat.mp3') },
-            { id: 7, sound: require('../../../../assets/sounds/bird.mp3') },
+            { id: 1, sound: require('../../../assets/sounds/elephant.mp3') },
+            { id: 2, sound: require('../../../assets/sounds/tiger.mp3') },
+            { id: 3, sound: require('../../../assets/sounds/car.mp3') },
+            { id: 4, sound: require('../../../assets/sounds/truck.mp3') },
+            { id: 5, sound: require('../../../assets/sounds/dog.mp3') },
+            { id: 6, sound: require('../../../assets/sounds/cat.mp3') },
+            { id: 7, sound: require('../../../assets/sounds/bird.mp3') },
         ],
         onSelect: handleImageSelection,
     }
 
     const estampillasImages = {
-        amarillo: require('../../../../assets/estampillas/estampillaAmarilla.png'),
-        azul: require('../../../../assets/estampillas/estampillaAzul.png'),
-        morado: require('../../../../assets/estampillas/estampillaMorada.png'),
+        amarillo: require('../../../assets/estampillas/estampillaAmarilla.png'),
+        azul: require('../../../assets/estampillas/estampillaAzul.png'),
+        morado: require('../../../assets/estampillas/estampillaMorada.png'),
     }
 
     const handleShake = (ref, duration = 800) => {
@@ -370,7 +370,7 @@ const Act2S = ({ navigation }) => {
 
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper1.png')}
+            source={require('../../../assets/Actfondos/wallpaper1.png')}
             style={styles.container}
         >
             <View style={styles.header}>
@@ -379,7 +379,7 @@ const Act2S = ({ navigation }) => {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image
-                        source={require('../../../../assets/Actimg/error-icon.png')}
+                        source={require('../../../assets/ActImg/error-icon.png')}
                         style={styles.errorIcon}
                     />
                     <Text style={styles.errorText}>{errorCount}/10</Text>
@@ -413,7 +413,7 @@ const Act2S = ({ navigation }) => {
                                         style={StyleSheet.absoluteFill}
                                     >
                                         <LottieView
-                                            source={require('../../../../src/component/Celebration.json')}
+                                            source={require('../../../../src/components/Celebration.json')}
                                             autoPlay
                                             loop
                                             style={styles.lottie}

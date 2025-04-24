@@ -18,6 +18,6 @@ export const getUrl = ({ url, params }) => {
         Object.keys(params).forEach(key =>
             _url.searchParams.append(key, params[key])
         )
-        return _url
     }
+    return _url
 }

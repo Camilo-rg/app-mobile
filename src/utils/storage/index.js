@@ -3,17 +3,16 @@ import {
     GetItem,
     RemoveItem,
     SaveItem,
-    TokenIsValid,
-    ValidateToken,
+    IsValidToken,
+
 } from './storage'
 
-export { ClearData, GetItem, RemoveItem, SaveItem, TokenIsValid, ValidateToken }
+export { ClearData, GetItem, RemoveItem, SaveItem, IsValidToken, }
 
 export default {
     ClearData,
     GetItem,
     RemoveItem,
     SaveItem,
-    TokenIsValid,
-    ValidateToken,
+    IsValidToken,
 }
