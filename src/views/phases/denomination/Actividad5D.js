@@ -119,6 +119,15 @@ const Act5D = ({ navigation }) => {
         posicion: null,
     })
 
+    useEffect(() => {
+        setSelecciones({
+            nombre: null,
+            color: null,
+            categoria: null,
+            posicion: null,
+        })
+    }, [nivel])
+
     const iniciarActividad = () => {
         Speech.speak('Bienvenido', {
             language: 'es-ES',
@@ -449,13 +458,7 @@ const Act5D = ({ navigation }) => {
                 </View>
                 <BlurView intensity={160} style={styles.blurPuntaje}>
                     <View>
-                        <TouchableOpacity
-                            onPress={() => {
-                                navigation.navigate('phases')
-                            }}
-                        >
-                            <Text style={styles.txtpuntaje}>PUNTAJE</Text>
-                        </TouchableOpacity>
+                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
                     </View>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>
@@ -559,7 +562,7 @@ const styles = StyleSheet.create({
     contenedorActividad: {
         flex: 0.82,
         backgroundColor: 'rgba(255, 255, 255, 0.8)',
-        borderRadius: 30,
+        //borderRadius: 30,
         alignItems: 'center',
         justifyContent: 'center',
         padding: 10,

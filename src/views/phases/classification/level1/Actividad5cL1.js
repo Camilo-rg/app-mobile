@@ -267,7 +267,7 @@ const Act5cL1 = ({ navigation }) => {
 
     return (
         <View style={{ flex: 1 }} onLayout={onLayout}>
-            <StatusBar />
+            <StatusBar hidden={true} />
             <SafeAreaView>
                 <ImageBackground
                     source={require('../../../../../assets/Actfondos/wallpaper1.png')}
@@ -284,7 +284,7 @@ const Act5cL1 = ({ navigation }) => {
                             paddingHorizontal: 20,
                         }}
                     >
-                        <View style={{ flexDirection: 'column' }}>
+                        <View style={{ flexDirection: 'column', paddingLeft: 40 }}>
                             <Text style={styles.text}>
                                 Actividad 5:Visitando lugares{' '}
                             </Text>

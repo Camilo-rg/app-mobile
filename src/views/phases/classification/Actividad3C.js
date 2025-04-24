@@ -7,18 +7,17 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import { imagenes, fonts, celebracion } from '../../../component/assets'
+import { imagenes, celebracion } from '../../../component/assets.js'
 import {
     Draggable,
     DragDropContextProvider,
     Droppable,
-} from '../../../component/dragAndDrope'
+} from '../../../component/dragAndDrope.js'
 import styles from '../../../component/styles.js'
 
 // Frutas
@@ -39,7 +38,6 @@ const Act3C = ({ navigation }) => {
     const [errores, setErrores] = useState(0)
     const [bolsasDeFrutas, setBolsasDeFrutas] = useState(frutasInitialList)
     const [frutas, setFrutas] = useState(frutasInitialList)
-    const [fontsLoaded] = useFonts(fonts)
     const [showCelebration, setShowCelebration] = useState(false)
     const [textMessage, setTextMessage] = useState('')
     const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
@@ -101,9 +99,9 @@ const Act3C = ({ navigation }) => {
         const arrayListFrutas = obtenerFrutas(
             arrayListbolsas,
             frutasPorBolsa.current,
-            0,
-            80,
-            0,
+            10,
+            40,
+            10,
             40
         )
         setBolsasDeFrutas(arrayListbolsas)
@@ -135,10 +133,6 @@ const Act3C = ({ navigation }) => {
                     x: x,
                     y: y,
                 }
-                /* ...fruta,
-                id: idCounter++,
-                x: Math.floor(Math.random() * (maxX - minX + 1)) + minX,
-                y: Math.floor(Math.random() * (maxY - minY + 1)) + minY, */
             })
         )
     }
@@ -204,8 +198,6 @@ const Act3C = ({ navigation }) => {
             iterationCount: 'infinite',
         },
     }
-
-    if (!fontsLoaded) return null
 
     // region PANTALLA
     return (
@@ -376,7 +368,7 @@ const Act3C = ({ navigation }) => {
             )}
 
             {/* Botón de navegación */}
-            {/* <View style={{ alignSelf: 'flex-end' }}>
+            <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
@@ -386,7 +378,7 @@ const Act3C = ({ navigation }) => {
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View> */}
+            </View>
         </ImageBackground>
     )
 }

@@ -473,7 +473,7 @@ const Act2D = ({ navigation }) => {
                             style={styles.closeButton}
                             onPress={() => {
                                 setModalState(false)
-                                navigation.navigate('Actividad5D')
+                                navigation.navigate('Actividad3D')
                             }}
                         >
                             <Text style={styles.closeButtonText}>Aceptar</Text>

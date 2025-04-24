@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { View, Animated } from "react-native";
+import { View, Animated, Dimensions } from "react-native";
 import {
   GestureHandlerRootView,
   PanGestureHandler,
@@ -23,20 +23,29 @@ export const DragDropContextProvider = ({ children, style }) => {
 
   const registerDropZone = (zone) => {
     setDropZones((prev) => {
-      const zoneIndex = prev.findIndex((z) => z.id === zone.id);
-      if (zoneIndex !== -1) {
-        return prev.map((z) => (z.id === zone.id ? { ...z, ...zone } : z));
-      } else {
-        return [...prev, zone];
-      }
+      const updatedZones = prev.filter((z) => z.id !== zone.id);
+      return [...updatedZones, zone];
     });
   };
+
+  const removeDropZone = (id) => {
+    setDropZones((prev) => prev.filter((z) => z.id !== id));
+  };
+
+  useEffect(() => {
+    const updateAllDropZones = () => {
+      setDropZones((prev) => prev.map((z) => ({ ...z, layout: z.layout })));
+    };
+
+    const subscription = Dimensions.addEventListener("change", updateAllDropZones);
+    return () => subscription.remove();
+  }, []);
 
   return (
     <View ref={containerRef} style={style}>
       <GestureHandlerRootView style={{ flex: 1, flexDirection: "row" }}>
         <DragDropContext.Provider
-          value={{ draggedItem, startDrag, endDrag, registerDropZone, dropZones, containerRef }}
+          value={{ draggedItem, startDrag, endDrag, registerDropZone, removeDropZone, dropZones, containerRef }}
         >
           {children}
         </DragDropContext.Provider>
@@ -46,7 +55,7 @@ export const DragDropContextProvider = ({ children, style }) => {
 };
 
 export const Droppable = ({ id, droppableId, children, style }) => {
-  const { registerDropZone } = useContext(DragDropContext);
+  const { registerDropZone, removeDropZone } = useContext(DragDropContext);
   const viewRef = useRef(null);
   const [layout, setLayout] = useState({ x: 0, y: 0, width: 0, height: 0 });
 
@@ -58,6 +67,10 @@ export const Droppable = ({ id, droppableId, children, style }) => {
 
   useEffect(() => {
     registerDropZone({ id, droppableId, layout });
+
+    return () => {
+      removeDropZone(id);
+    };
   }, [layout]);
 
   return (

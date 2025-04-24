@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
   },
   caracteristicasDragZone: {
     backgroundColor: "#fff",
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
     position: "absolute",
     borderWidth: 2,
     borderColor: "#000",

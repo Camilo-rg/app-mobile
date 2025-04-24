@@ -173,7 +173,7 @@ const Act5S = ({ navigation }) => {
                         duration={3000}
                         style={styles.floatingText}
                     >
-                        ¡Felicidades Lo lograste manito!
+                        ¡Felicidades Lo lograste!
                     </Animatable.Text>
                 </View>
             ) : (
@@ -412,7 +412,7 @@ const Act5S = ({ navigation }) => {
             <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
-                    onPress={() => navigation.navigate('Actividad3')}
+                    onPress={() => navigation.navigate('phases')}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>

@@ -7,7 +7,6 @@ import {
     TouchableOpacity,
     StyleSheet,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -191,7 +190,7 @@ const Act3S = ({ navigation }) => {
                 </View>
             ) : (
                 <>
-                    <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
+                    <View style={{ marginLeft: 46, alignSelf: 'flex-start' }}>
                         <Text style={styles.instructions1}>
                             Actividad 3: Seleccionador inteligente
                         </Text>
@@ -313,7 +312,7 @@ const styles = StyleSheet.create({
     instructions1: {
         fontSize: 30,
         fontFamily: 'Akaju',
-        color: '#da70d6',
+        color: '#f51',
         textAlign: 'left',
     },
     innerContainer: {

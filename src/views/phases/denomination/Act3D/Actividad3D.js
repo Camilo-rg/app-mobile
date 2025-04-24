@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { View, Image, Text, ImageBackground, TouchableOpacity } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -8,11 +7,11 @@ import {
     DragDropContextProvider,
     Draggable,
     Droppable,
-} from '../Act3D/componentes3D/dragAndDrope'
+} from './componentes3D/dragAndDrope'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import styles from '../Act3D/componentes3D/styles'
-import { imagenes, celebracion } from '../Act3D/componentes3D/assets'
+import styles from './componentes3D/styles'
+import { imagenes, celebracion } from './componentes3D/assets'
 
 const listaDeFrutas = [
     {
@@ -65,6 +64,7 @@ const Act3D = ({ navigation }) => {
     const [showCelebration, setShowCelebration] = useState(false)
     const [textMessage, setTextMessage] = useState('')
     const canastasCompletadas = useRef(0)
+
     //
     const [canastas, SetCanastas] = useState([])
     const [caracteristicas, setCaracteristicas] = useState([])
@@ -73,15 +73,6 @@ const Act3D = ({ navigation }) => {
     const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
     const [estampillasAzules, setEstampillasAzules] = useState(0)
     const [estampillasMoradas, setEstampillasMoradas] = useState(0)
-
-    //region VOZ
-    const mostrarMensaje = (mensaje, time) => {
-        setTextMessage(mensaje)
-        Speech.speak(mensaje, { language: 'es' })
-        setTimeout(() => {
-            setTextMessage('')
-        }, time)
-    }
 
     useEffect(() => {
         navigation.setOptions({
@@ -98,6 +89,15 @@ const Act3D = ({ navigation }) => {
         }
     }, [])
 
+    //region VOZ
+    const mostrarMensaje = (mensaje, time) => {
+        setTextMessage(mensaje)
+        Speech.speak(mensaje, { language: 'es' })
+        setTimeout(() => {
+            setTextMessage('')
+        }, time)
+    }
+
     useEffect(() => {
         if (nivelSuperado) {
             setShowCelebration(true)
@@ -109,7 +109,7 @@ const Act3D = ({ navigation }) => {
         canastasCompletadas.current = 0
         const canastas = obtenerCanastas()
         SetCanastas(canastas)
-        const caracteristicas = obtenerCaracteristicas(canastas, 0, 90, 20, 50)
+        const caracteristicas = obtenerCaracteristicas(canastas, 0, 20, 90, 70)
         setCaracteristicas(caracteristicas)
     }
 
@@ -129,20 +129,36 @@ const Act3D = ({ navigation }) => {
         return canastas
     }
 
-    const obtenerCaracteristicas = (canastas, minX, maxX, minY, maxY) => {
+    const obtenerCaracteristicas = (canastas, minX, minY, maxX, maxY) => {
         let caracteristicas = []
         let index = 0
+        const centroX = (minX + maxX) / 2
+        const centroY = (minY + maxY) / 2
+        const radioX = (maxX - minX) / 2
+        const radioY = (maxY - minY) / 2
+
+        let totalCaracteristicas = canastas.reduce(
+            (sum, canasta) => sum + canasta.caracteristicas.length,
+            0
+        )
+        let anguloIncremento = (2 * Math.PI) / totalCaracteristicas
+        let anguloActual = 0
+
         for (let i = 0; i < canastas.length; i++) {
             canastas[i].caracteristicas.forEach(caracteristica => {
+                const x = centroX + radioX * Math.cos(anguloActual)
+                const y = centroY + radioY * Math.sin(anguloActual)
+
                 caracteristicas.push({
                     id: index,
                     nombre: caracteristica.nombre,
                     target: canastas[i].nombre,
-                    x: Math.floor(Math.random() * (maxX - minX + 1)) + minX,
-                    y: Math.floor(Math.random() * (maxY - minY + 1)) + minY,
+                    x: Math.round(x),
+                    y: Math.round(y),
                     color: caracteristica.color,
                 })
                 index++
+                anguloActual += anguloIncremento
             })
         }
         return caracteristicas
@@ -429,7 +445,7 @@ const Act3D = ({ navigation }) => {
             <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
-                    onPress={() => navigation.navigate('Actividad3')}
+                    onPress={() => navigation.navigate('Actividad4D')}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>

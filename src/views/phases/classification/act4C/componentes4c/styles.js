@@ -105,18 +105,19 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     categoriasDropZone: {
-        width: 90,
-        height: 90,
+        width: 150,
+        height: 100,
+        padding: 5,
         position: 'absolute',
     },
     categoriasImagen: {
         height: '100%',
-        width: '100%',
+        width: '70%',
         resizeMode: 'stretch',
     },
 
     librosDragZone: {
-        width: 100,
+        width: 120,
         height: 100,
         position: 'absolute',
         // top: 100,
