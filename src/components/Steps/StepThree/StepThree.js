@@ -6,18 +6,12 @@ import { useIntl } from '../../../hooks/useIntl'
 import { CheckBox } from 'react-native-elements'
 import { ErrorMessages } from '../../ErrorMessage'
 
-export const StepThree = ({
-    values,
-    handleChange,
-    handleBlur,
-    errors,
-    touched,
-    styles,
-}) => {
+export const StepThree = ({ ...props }) => {
     const { formatMessage } = useIntl()
-    return (
-        <ScrollView style={styles.list}>
-            {/* Family History */}
+    const { values, handleChange, handleBlur, errors, touched, styles } = props
+
+    const stepThree = () => (
+        <>
             <Text style={styles.label}>
                 {formatMessage({ id: 'text.familyHistory' })}
             </Text>
@@ -29,7 +23,6 @@ export const StepThree = ({
             />
             <ErrorMessages message={errors.familyHistory} />
 
-            {/* Comorbidity */}
             <CheckBox
                 checked={values.comorbidity}
                 title={formatMessage({ id: 'text.comorbidity' })}
@@ -46,7 +39,7 @@ export const StepThree = ({
             {errors?.comorbidity && touched?.comorbidity && (
                 <ErrorMessages style={styles.error} message={errors.comorbidity} />
             )}
-            {/*Intelligence Test*/}
+
             <CustomCheckbox
                 title={formatMessage({ id: 'text.intelligenceTest' })}
                 isChecked={values.intelligenceTest.yes}
@@ -58,9 +51,11 @@ export const StepThree = ({
                 error={errors.presentsPsychiatricDiagnosis?.description}
                 touched={touched.presentsPsychiatricDiagnosis?.description}
             />
-            {/* Psychiatric Diagnosis */}
+
             <CustomCheckbox
-                title={formatMessage({ id: 'text.presentsPsychiatricDiagnosis' })}
+                title={formatMessage({
+                    id: 'text.presentsPsychiatricDiagnosis',
+                })}
                 isChecked={values.presentsPsychiatricDiagnosis.yes}
                 description={values.presentsPsychiatricDiagnosis.description}
                 handleChange={handleChange}
@@ -70,18 +65,36 @@ export const StepThree = ({
                 error={errors.presentsPsychiatricDiagnosis?.description}
                 touched={touched.presentsPsychiatricDiagnosis?.description}
             />
-            {/* Neurological Diagnosis */}
+
             <CustomCheckbox
-                title={formatMessage({ id: 'text.presentsNeurologicalDiagnosis' })}
+                title={formatMessage({
+                    id: 'text.presentsNeurologicalDiagnosis',
+                })}
                 isChecked={values.presentsNeurologicalDiagnosis.yes}
                 description={values.presentsNeurologicalDiagnosis.description}
                 handleChange={handleChange}
                 handleBlur={handleBlur}
                 name='presentsNeurologicalDiagnosis.yes'
+                descriptionName='values.presentsNeurologicalDiagnosis.description'
                 error={errors.presentsNeurologicalDiagnosis?.description}
                 touched={touched.presentsNeurologicalDiagnosis?.description}
             />
-        </ScrollView>
+            <CustomCheckbox
+                title={formatMessage({
+                    id: 'text.useMedications',
+                })}
+                isChecked={values.useMedications.yes}
+                description={values.useMedications}
+                handleChange={handleChange}
+                handleBlur={handleBlur}
+                name='useMedications.yes'
+                descriptionName='values.useMedications.dosage'
+                error={errors}
+                touched={touched}
+            />
+        </>
     )
+
+    return <ScrollView style={styles.list}>{stepThree()}</ScrollView>
 }
 export default StepThree

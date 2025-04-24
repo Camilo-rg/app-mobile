@@ -7,14 +7,14 @@ import Steps from '../../../components/Steps'
 import Titles from '../../../components/Titles/Titles'
 import { StepOne, StepTwo, StepThree } from '../../../components/Steps'
 
+import api from '../../../api'
 import useIntl from '../../../hooks/useIntl'
 import useStep from '../../../hooks/useStep/useStep'
+import { useMutation } from '../../../hooks/useMutation'
 import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
-import { useMutation } from '../../../hooks/useMutation'
-import api from '../../../api'
 
 export const SignPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
@@ -23,10 +23,14 @@ export const SignPlayer = ({ navigation }) => {
         formatMessage({ id: 'text.educationAndSocioeconomicInformation' }),
         formatMessage({ id: 'text.medicalInformation' }),
     ]
+
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
+
     const onCompleted = () => console.log('success', data)
+
     const onError = () => console.log('Fail', error)
+
     const [mutation, { loading, error, data }] = useMutation(
         { functionFetch: api.signUp.signUpPlayer },
         onCompleted,
@@ -65,7 +69,7 @@ export const SignPlayer = ({ navigation }) => {
 
     const renderStepContent = () => {
         switch (currentStep) {
-            case 0:
+            /*   case 0:
                 return (
                     <StepOne
                         values={values}
@@ -85,8 +89,8 @@ export const SignPlayer = ({ navigation }) => {
                         setFieldValue={setFieldValue}
                         setFieldTouched={setFieldTouched}
                     />
-                )
-            case 2:
+                ) */
+            case 0:
                 return (
                     <StepThree
                         styles={styles}
@@ -136,27 +140,3 @@ export const SignPlayer = ({ navigation }) => {
 }
 
 export default SignPlayer
-
-/* {
-    "comorbidity": true,
-    "familyHistory": "string",
-    "intelligenceTest": {
-      "yes": true,
-      "description": "string"
-    },
-    "presentsPsychiatricDiagnosis": {
-      "yes": true,
-      "description": "string"
-    },
-    "presentsNeurologicalDiagnosis": {
-      "yes": true,
-      "description": "string"
-    },
-    "useMedications": {
-      "yes": true,
-      "whichOnes": "string",
-      "dosage": "string",
-      "timeUsing": "string"
-    },
-  }
-   */

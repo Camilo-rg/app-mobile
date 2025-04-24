@@ -39,7 +39,7 @@ export const Steps = ({ steps, currentStep }) => {
                         >
                             <Text style={styles.circleText}>{index + 1}</Text>
                         </View>
-                        <Text style={styles.stepLabel}>{step}</Text>
+                        {/*    <Text style={styles.stepLabel}>{step}</Text> */}
                     </View>
                 ))}
             </View>

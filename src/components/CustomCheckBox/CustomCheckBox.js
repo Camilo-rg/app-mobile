@@ -1,9 +1,9 @@
 import { View, TextInput } from 'react-native'
-import { CheckBox } from 'react-native-elements'
-
-import { ErrorMessages } from '../ErrorMessage'
+import { Text } from 'react-native-elements'
 
 import { styles } from './Styles'
+import ChecksValidations from './Checks/ChecksValidations'
+import CheckItems from './Checks/CheckItems/CheckItems'
 
 const CustomCheckbox = ({ ...props }) => {
     const {
@@ -28,26 +28,41 @@ const CustomCheckbox = ({ ...props }) => {
 
     return (
         <View style={styles.container}>
-            <CheckBox
-                checked={isChecked}
-                title={title}
-                onPress={handleOnPress}
-                checkedColor='green'
+            <Text children={title} style={styles.checkboxText} />
+            <ChecksValidations
+                titleT='Si'
+                titleF='No'
+                isChecked={isChecked}
+                handleOnPress={handleOnPress}
             />
-            {isChecked && (
-                <View>
-                    <TextInput
-                        style={styles.textArea}
-                        placeholder={`Describe: ${title}`}
-                        multiline
-                        value={description}
-                        onChangeText={handleChange(descriptionName)}
-                        onBlur={handleBlur(descriptionName)}
+
+            {isChecked ? (
+                name === 'useMedications.yes' ? (
+                    Object.entries(description).forEach(element => {
+                        console.log(element)
+                        return (
+                            <CheckItems
+                                title={element.flat(item => item)}
+                                touched={touched}
+                                handleBlur={handleBlur}
+                                description={description}
+                                handleChange={handleChange}
+                                descriptionName={descriptionName}
+                            />
+                        )
+                    })
+                ) : (
+                    <CheckItems
+                        title={title}
+                        touched={touched}
+                        handleBlur={handleBlur}
+                        description={description}
+                        handleChange={handleChange}
+                        descriptionName={descriptionName}
                     />
-                    {touched && (
-                        <ErrorMessages style={styles.error} message={error} />
-                    )}
-                </View>
+                )
+            ) : (
+                <></>
             )}
         </View>
     )

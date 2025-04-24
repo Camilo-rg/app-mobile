@@ -165,4 +165,10 @@ export const initialValues = {
         yes: false,
         description: '',
     },
+    useMedications: {
+        yes: true,
+        whichOnes: '',
+        dosage: '',
+        timeUsing: '',
+    },
 }

@@ -32,13 +32,14 @@ export const publicRoutes = [
 ]
 
 export const privateRoutes = [
-    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
     {
         name: RP.signUpPlayer,
         component: SignPlayer,
         orientation: 'PORTRAIT',
         title: '',
     },
+    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
+
     {
         name: RP.findThePair,
         component: FinThePair,

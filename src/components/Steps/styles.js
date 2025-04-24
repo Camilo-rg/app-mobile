@@ -28,6 +28,7 @@ export const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 2,
+        marginBottom: 25,
     },
     circleText: {
         color: '#FFF',

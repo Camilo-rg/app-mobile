@@ -68,4 +68,5 @@ export const Texts = {
     educationAndSocioeconomicInformation: 'Información Educativa y Socioeconómica',
     signPlayer: 'Registro de Jugador',
     notAccount: '¿No tienes una cuenta?',
+    useMedications: '¿Usa medicamentos?',
 }

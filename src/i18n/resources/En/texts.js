@@ -67,4 +67,5 @@ export const Texts = {
     educationAndSocioeconomicInformation: 'Education and Socioeconomic Information',
     signPlayer: 'Sign player',
     notAccount: 'You don´t have an account?',
+    useMedications: 'Use Medications?',
 }
