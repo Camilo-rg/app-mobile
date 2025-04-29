@@ -3,6 +3,7 @@ export const RP = {
     signup: 'signUp',
     phases: 'phases',
     signUpPlayer: 'signUp-player',
+    listPlayers: 'list-players',
     findThePair: 'find-the-pair',
     actividad2A: 'actividad2A',
     actividad3A: 'actividad3A',

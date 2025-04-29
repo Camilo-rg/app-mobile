@@ -23,6 +23,7 @@ import Act4C from '../views/phases/classification/act4C/Actividad4C'
 import Act5cL1 from '../views/phases/classification/level1/Actividad5cL1'
 import Act5cL2 from '../views/phases/classification/level2/Actividad5cL2'
 import Act5cL3 from '../views/phases/classification/level3/Actividad5cL3'
+import { ListPlayers } from '../views/private/ListPlayers'
 
 import { RP } from '../utils/constants/routes.constants'
 
@@ -32,13 +33,19 @@ export const publicRoutes = [
 ]
 
 export const privateRoutes = [
+    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
+    {
+        name: RP.listPlayers,
+        component: ListPlayers,
+        orientation: 'PORTRAIT',
+        title: 'asdas',
+    },
     {
         name: RP.signUpPlayer,
         component: SignPlayer,
         orientation: 'PORTRAIT',
         title: '',
     },
-    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
 
     {
         name: RP.findThePair,
