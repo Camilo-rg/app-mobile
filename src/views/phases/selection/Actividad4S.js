@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
-import congratulationAnimation from '../../../../src/component/Celebration.json'
+import congratulationAnimation from '../../../../src/components/Celebration.json'
 
 const Act4S = ({ navigation }) => {
     const [selectedEnunciado, setSelectedEnunciado] = useState(null)

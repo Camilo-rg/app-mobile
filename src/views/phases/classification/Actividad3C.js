@@ -12,13 +12,13 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-import { imagenes, celebracion } from '../../../component/assets.js'
+import { imagenes, celebracion } from '../../../components/assets.js'
 import {
     Draggable,
     DragDropContextProvider,
     Droppable,
-} from '../../../component/dragAndDrope.js'
-import styles from '../../../component/styles.js'
+} from '../../../components/dragAndDrope.js'
+import styles from '../../../components/styles.js'
 
 // Frutas
 const frutasInitialList = [
