@@ -1,4 +1,4 @@
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
 import { ChildCard } from '../../../components/ChildCard/ChildCard'
 import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'
@@ -16,19 +16,20 @@ export const ListPlayers = ({ navigation }) => {
                         objVars: { field: formatMessage({ id: 'button.player' }) },
                     })}
                 />
-                <View
+                <ScrollView
                     style={{
                         flex: 0.95,
                         width: '85%',
                         marginBottom: 50,
                         borderRadius: 20,
                         alignSelf: 'center',
-                        alignItems: 'center',
-                        backgroundColor: 'rgba(255, 232, 255,  0.5)',
                     }}
                 >
                     <ChildCard name='Celeste Perez ' gender='Female' />
-                </View>
+                    <ChildCard name='Celeste Perez ' gender='Female' />
+                    <ChildCard name='Celeste Perez ' gender='Female' />
+                    <ChildCard name='Celeste Perez ' gender='Female' />
+                </ScrollView>
             </View>
         </ImgBackground>
     )
