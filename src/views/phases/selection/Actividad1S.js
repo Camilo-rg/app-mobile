@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
     View,
     Text,
@@ -7,13 +7,16 @@ import {
     Alert,
     StyleSheet,
     ImageBackground,
+    Animated,
+    Easing,
 } from 'react-native'
 import * as Speech from 'expo-speech'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
 import * as Animatable from 'react-native-animatable'
-import { useFonts } from 'expo-font'
+import { RP } from '../../../utils/constants/routes.constants'
+
 
 const bear = require('../../../assets/ActImg/bear.png')
 const sueter = require('../../../assets/ActImg/sueter.png')
@@ -38,6 +41,9 @@ const fondo = require('../../../assets/Actfondos/wallpaper3.png')
 // Bloqueo de orientación a horizontal
 const bloquearOrientacionHorizontal = async () => {
     await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+    return () => {
+        ScreenOrientation.unlockAsync()
+    }
 }
 
 const InteractiveImage = ({ level, textData }) => {
@@ -60,23 +66,70 @@ const InteractiveImage = ({ level, textData }) => {
 }
 
 const Act1S = ({ navigation }) => {
-    useEffect(() => {
-        navigation.setOptions({
-            headerShown: false,
-        })
-        bloquearOrientacionHorizontal()
-        iniciarActividad()
-
-        return () => {
-            ScreenOrientation.unlockAsync()
-        }
-    }, [])
-
     const [level, setLevel] = useState(1)
     const [errors, setErrors] = useState(0)
     const [incorrectSelection, setIncorrectSelection] = useState(null)
     const [correctSelection, setCorrectSelection] = useState(null)
     const [showCelebration, setShowCelebration] = useState(false)
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const translateYAnim = useRef(new Animated.Value(100)).current;
+
+    useEffect(() => {
+        if (showCelebration) {
+            fadeAnim.setValue(0);
+            translateYAnim.setValue(100);
+            Animated.parallel([
+              Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 800,
+                useNativeDriver: true,
+                easing: Easing.inOut(Easing.ease),
+              }),
+              Animated.timing(translateYAnim, {
+                toValue: 0,
+                duration: 800,
+                useNativeDriver: true,
+                easing: Easing.out(Easing.ease),
+              }),
+            ]).start(() => {
+                // Fase 2: rebote tipo gelatina
+                Animated.sequence([
+                  Animated.spring(translateYAnim, {
+                    toValue: -10, // Sube un poco más
+                    speed: 8,
+                    bounciness: 20,
+                    useNativeDriver: true,
+                  }),
+                  Animated.spring(translateYAnim, {
+                    toValue: 5, // Baja un poco debajo del centro
+                    speed: 6,
+                    bounciness: 15,
+                    useNativeDriver: true,
+                  }),
+                  Animated.spring(translateYAnim, {
+                    toValue: 0, // Se estabiliza exactamente en el centro
+                    speed: 5,
+                    bounciness: 5,
+                    useNativeDriver: true,
+                  }),
+                ]).start();
+              });
+            }
+      }, [showCelebration]);
+
+    
+    useEffect(() => {
+        navigation.setOptions({
+            headerShown: false,
+        })
+
+        bloquearOrientacionHorizontal()
+        iniciarActividad()
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
+    }, [])
+
 
     const textData = {
         1: [{ text: 'La niña tiene frio', image: girlcold }],
@@ -218,14 +271,14 @@ const Act1S = ({ navigation }) => {
                         ))}
                     </View>
 
-                    {showCelebration && (
+                    {showCelebration && (                        
                         <View style={StyleSheet.absoluteFill}>
                             <TouchableOpacity
                                 style={StyleSheet.absoluteFill}
-                                onPress={() => navigation.navigate('Actividad2S')}
+                                onPress={() => navigation.navigate(RP.actividad2S)}
                             >
                                 <BlurView
-                                    intensity={100}
+                                    intensity={180}
                                     style={StyleSheet.absoluteFill}
                                 >
                                     <LottieView
@@ -234,9 +287,14 @@ const Act1S = ({ navigation }) => {
                                         loop
                                         style={styles.lottie}
                                     />
-                                    <Text style={styles.floatingText}>
-                                        ¡Felicidades! Lo lograste!
-                                    </Text>
+                                    <Animatable.Text 
+                                    animation={"rubberBand"}
+                                    duration={2000}
+                                    iterationCount={2}
+                                    style={styles.floatingText}
+                                    >                                       
+                                    ¡Felicidades Lograste !
+                                    </Animatable.Text>
                                 </BlurView>
                             </TouchableOpacity>
                         </View>
@@ -246,7 +304,7 @@ const Act1S = ({ navigation }) => {
                     <View>
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('Actividad2S')
+                                navigation.navigate(RP.actividad2S)
                             }}
                         >
                             <Text style={styles.txtpuntaje}>PUNTAJE</Text>
@@ -306,7 +364,6 @@ const Act1S = ({ navigation }) => {
     )
 }
 
-//aca
 const styles = StyleSheet.create({
     floatingText: {
         fontSize: 30,
@@ -315,9 +372,10 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         position: 'absolute', // Asegura que el texto se posicione sobre la animación
         top: '40%', // Ajusta según lo necesites
-        left: '50%', // Centra horizontalmente
-        transform: [{ translateX: -150 }], // Ajusta para centrar el texto con un valor de desplazamiento
+        //left: '50%', // Centra horizontalmente
+        //transform: [{ translateX: -100 }], // Ajusta para centrar el texto con un valor de desplazamiento
         zIndex: 10, // Asegura que el texto esté por encima de la animación
+        width: '100%',
     },
     textWithIconContainer: {
         flexDirection: 'row', // Alinea el texto y el ícono horizontalmente

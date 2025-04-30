@@ -12,7 +12,7 @@ export const ScreenWrapper = ({ orientation, Component, ...props }) => {
             if (orientation === 'PORTRAIT') {
                 lockVerticalOrientation()
             } else if (orientation === 'LANDSCAPE') {
-                lockHorizontalOrientation()
+                lockHorizontalOrientation()                
             }
         }
 

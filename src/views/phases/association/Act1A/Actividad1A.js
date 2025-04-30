@@ -12,7 +12,7 @@ import { headerShows } from '../../../../utils/functions/headerShows'
 import { styles } from './Styles'
 import { RP } from '../../../../utils/constants/routes.constants'
 
-export const FindThePair = ({ navigation }) => {
+export const Act1A = ({ navigation }) => {
     useEffect(() => {
         headerShows(navigation)
     }, [])
@@ -101,4 +101,4 @@ export const FindThePair = ({ navigation }) => {
     )
 }
 
-export default FindThePair
+export default Act1A

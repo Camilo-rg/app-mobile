@@ -14,6 +14,7 @@ import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const Act3A = ({ navigation }) => {
     // Siguiente pantalla después de un delay
@@ -209,7 +210,7 @@ const Act3A = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad4A')
+                        navigation.navigate(RP.actividad4A)
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>

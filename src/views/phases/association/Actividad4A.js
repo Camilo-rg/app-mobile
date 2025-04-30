@@ -16,6 +16,7 @@ import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const DragAndDropImage = ({ image, onDrop, isActive }) => {
     const position = useRef(new Animated.ValueXY()).current
@@ -750,7 +751,7 @@ const Act4A = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad5A')
+                        navigation.navigate(RP.actividad5A)
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>

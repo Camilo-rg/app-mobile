@@ -12,6 +12,7 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const wait = async time => {
     await new Promise(resolve => setTimeout(resolve, time))
@@ -34,7 +35,7 @@ const CelebrationPage = ({ navigation }) => {
     return (
         <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate('Actividad2G')}
+            onPress={() => navigation.navigate(RP.actividad2G)}
         >
             <View style={styles.celebrationContainer}>
                 <LottieView
@@ -45,7 +46,7 @@ const CelebrationPage = ({ navigation }) => {
                 />
 
                 <Text style={styles.congratsText}>¡Felicidades!</Text>
-                <Text style={styles.subText}>¡Lo lograste, campeón!</Text>
+                <Text style={styles.subText}>¡Lo lograste!</Text>
             </View>
         </TouchableOpacity>
     )

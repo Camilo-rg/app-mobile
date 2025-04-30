@@ -13,6 +13,7 @@ import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import { imagenes } from '../../../components/assets'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const objetosAprendizaje = [
     {
@@ -173,7 +174,9 @@ const Act3S = ({ navigation }) => {
             style={styles.container}
         >
             {showCelebration ? (
+                
                 <View style={styles.celebracionContainer}>
+                    <TouchableOpacity onPress={() => navigation.navigate(RP.actividad4S)}>
                     <LottieView
                         source={require('../../../../src/components/Celebration.json')}
                         autoPlay
@@ -187,6 +190,7 @@ const Act3S = ({ navigation }) => {
                     >
                         ¡Felicidades Lo lograste!
                     </Animatable.Text>
+                    </TouchableOpacity>
                 </View>
             ) : (
                 <>
@@ -226,9 +230,15 @@ const Act3S = ({ navigation }) => {
                         </View>
 
                         <BlurView intensity={200} style={styles.blurPuntaje}>
+                            <TouchableOpacity
+                                                        onPress={() => {
+                                                            navigation.navigate(RP.actividad4S)
+                                                        }}
+                                                    >
                             <View>
                                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
                             </View>
+                            </TouchableOpacity>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>
                                     {currentLevel + 1}
@@ -290,14 +300,14 @@ const Act3S = ({ navigation }) => {
                 </>
             )}
 
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
-                    onPress={() => navigation.navigate('Actividad4S')}
+                    onPress={() => navigation.navigate(RP.actividad4S)}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

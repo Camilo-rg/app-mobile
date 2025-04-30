@@ -14,6 +14,7 @@ import * as Animatable from 'react-native-animatable'
 import { Audio } from 'expo-av'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
+import { RP } from '../../../utils/constants/routes.constants'
 
 /**
  * Componente reutilizable para la construccion del juego de seleccion
@@ -405,7 +406,7 @@ const Act2S = ({ navigation }) => {
                                 <TouchableOpacity
                                     style={StyleSheet.absoluteFill}
                                     onPress={() =>
-                                        navigation.navigate('Actividad3S')
+                                        navigation.navigate(RP.actividad3S)
                                     }
                                 >
                                     <BlurView
@@ -428,7 +429,13 @@ const Act2S = ({ navigation }) => {
                     </Animatable.View>
                 </View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
+                    <TouchableOpacity
+                                                onPress={() => {
+                                                    navigation.navigate(RP.actividad3S)
+                                                }}
+                                            >
                     <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>{score}</Text>
                     </View>
@@ -476,13 +483,14 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFF',
     },
     header: {
-        marginLeft: 40,
+        marginLeft: 45,        
         alignSelf: 'flex-start',
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-evenly',
+        justifyContent: 'space-between',
         width: '90%',
         marginBottom: 5,
+//        borderWidth: 2,
     },
     instructions1: {
         fontSize: 30,
@@ -592,6 +600,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         color: '#d32f2f',
+        marginRight: 30,
     },
     lottie: { width: 700, height: 700 },
     floatingText: {

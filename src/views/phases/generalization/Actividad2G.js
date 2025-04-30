@@ -16,6 +16,7 @@ import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { Audio } from 'expo-av'
 import { Path, Svg } from 'react-native-svg'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const getRandom = range => {
     return Math.floor(Math.random() * range)
@@ -46,7 +47,7 @@ const CelebrationPage = ({ navigation }) => {
     return (
         <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate('phases')}
+            onPress={() => navigation.navigate(RP.actividad4G)}
         >
             <View style={styles.celebrationContainer}>
                 <LottieView

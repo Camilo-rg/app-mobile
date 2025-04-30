@@ -14,6 +14,7 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const getRandom = range => {
     return Math.floor(Math.random() * range)
@@ -440,7 +441,7 @@ const CelebrationPage = ({ navigation }) => {
     return (
         <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate('Actividad3C')}
+            onPress={() => navigation.navigate(RP.actividad3C)}
         >
             <View style={styles.celebrationContainer}>
                 <LottieView
@@ -793,7 +794,13 @@ const Act2C = ({ navigation }) => {
                     )}
                 </Animatable.View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
+                    <TouchableOpacity
+                                                onPress={() => {
+                                                navigation.navigate(RP.actividad3C)
+                                                }}
+                                            >
                     <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>{score}</Text>
                     </View>

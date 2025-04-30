@@ -19,6 +19,7 @@ import * as Animatable from 'react-native-animatable'
 import StarSegmented from '../../../components/estrella'
 import LottieView from 'lottie-react-native'
 import explo from '../../../components/Celebration.json'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const imageUrls = [
     require('../../../assets/ActImg/CajaSala.png'), //0** estrella1
@@ -553,7 +554,7 @@ const Act5A = ({ navigation }) => {
                 <View style={styles.celebrationContainer}>
                     <TouchableOpacity
                         style={StyleSheet.absoluteFill}
-                        onPress={() => navigation.navigate('phases')}
+                        onPress={() => navigation.navigate(RP.phases)}
                     >
                         <BlurView intensity={100} style={StyleSheet.absoluteFill}>
                             <LottieView

@@ -12,6 +12,7 @@ import * as Animatable from 'react-native-animatable'
 import { DragDropImg } from '../../../components/DragDropImg/DragDropImg'
 import { headerShows } from '../../../utils/functions/headerShows'
 import { useDragDrop } from '../../../hooks/useDragDrop'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const Act2A = ({ navigation }) => {
     useEffect(() => {
@@ -152,7 +153,7 @@ const Act2A = ({ navigation }) => {
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
-                        navigation.navigate('Actividad3A')
+                        navigation.navigate(RP.actividad3A)
                     }}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>

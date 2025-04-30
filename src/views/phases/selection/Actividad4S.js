@@ -14,7 +14,8 @@ import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
-import congratulationAnimation from '../../../../src/component/Celebration.json'
+import congratulationAnimation from '../../../../src/components/Celebration.json'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const Act4S = ({ navigation }) => {
     const [selectedEnunciado, setSelectedEnunciado] = useState(null)
@@ -311,7 +312,7 @@ const Act4S = ({ navigation }) => {
                         <BlurView intensity={100} style={StyleSheet.absoluteFill}>
                             <TouchableOpacity
                                 style={StyleSheet.absoluteFill}
-                                onPress={() => navigation.navigate('Actividad5S')}
+                                onPress={() => navigation.navigate(RP.phases)}
                             >
                                 <Animatable.View
                                     animation='zoomIn'
@@ -340,7 +341,7 @@ const Act4S = ({ navigation }) => {
                     <View>
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate('phases')
+                                navigation.navigate(RP.phases)
                             }}
                         >
                             <Text style={styles.txtpuntaje}>PUNTAJE</Text>

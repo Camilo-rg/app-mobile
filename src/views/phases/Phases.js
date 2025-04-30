@@ -8,18 +8,26 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-
+import * as NavigationBar from 'expo-navigation-bar';
 import { useDispatch } from 'react-redux'
 import { logout } from '../../services/Auth/auth.slice'
 import { headerShows } from '../../utils/functions/headerShows'
+import * as ScreenOrientation from 'expo-screen-orientation'
 import { RP } from '../../utils/constants/routes.constants'
+
+
 
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
     const handleLogout = () => dispatch(logout())
 
     useEffect(() => {
+        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
         headerShows(navigation)
+        NavigationBar.setVisibilityAsync('hidden');
+        return () => {
+            ScreenOrientation.unlockAsync()
+        }
     }, [])
 
     return (
@@ -42,7 +50,7 @@ const Phases = ({ navigation }) => {
             <View style={styles.body}>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate(RP.findThePair)}
+                        onPress={() => navigation.navigate(RP.actividad3A)}
                     >
                         <View style={styles.menuBox}>
                             <Image
@@ -66,7 +74,7 @@ const Phases = ({ navigation }) => {
                 </View>
                 <View style={styles.bodyContainer}>
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('Actividad1C')}
+                        onPress={() => navigation.navigate(RP.actividad1C)}
                     >
                         <View style={styles.menuBox}>
                             <Image

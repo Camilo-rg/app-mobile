@@ -9,13 +9,13 @@ import {
     ImageBackground,
     TouchableOpacity,
 } from 'react-native'
-import { useFonts } from 'expo-font'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { Audio } from 'expo-av'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const getRandom = range => {
     return Math.floor(Math.random() * range)
@@ -44,9 +44,10 @@ const playSound = async soundFile => {
 
 const CelebrationPage = () => {
     return (
+        
         <View style={styles.celebrationContainer}>
             <LottieView
-                source={require('../../../component/Celebration.json')}
+                source={require('../../../components/Celebration.json')}
                 autoPlay
                 loop
                 style={styles.celebrationAnimation}
@@ -311,7 +312,7 @@ const BuildBagCatchingGame = ({
                 id='bag'
             >
                 <Image
-                    source={require('../../../../assets/Actimg/bag.png')}
+                    source={require('../../../assets/ActImg/bag.png')}
                     style={{ width: 100, height: 100 }}
                 />
             </View>
@@ -480,85 +481,85 @@ const Act1C = ({ navigation }) => {
             {
                 id: 1,
                 categorie: 'bodyParts',
-                image: require('../../../../assets/Actimg/hand.png'),
+                image: require('../../../assets/ActImg/hand.png'),
             },
             {
                 id: 2,
                 categorie: 'bodyParts',
-                image: require('../../../../assets/Actimg/ear.png'),
+                image: require('../../../assets/ActImg/ear.png'),
             },
             {
                 id: 3,
                 categorie: 'bodyParts',
-                image: require('../../../../assets/Actimg/eye.png'),
+                image: require('../../../assets/ActImg/eye.png'),
             },
             {
                 id: 4,
                 categorie: 'bodyParts',
-                image: require('../../../../assets/Actimg/nose.png'),
+                image: require('../../../assets/ActImg/nose.png'),
             },
             {
                 id: 5,
                 categorie: 'bodyParts',
-                image: require('../../../../assets/Actimg/lips.png'),
+                image: require('../../../assets/ActImg/lips.png'),
             },
             {
                 id: 6,
                 categorie: 'emotions',
-                image: require('../../../../assets/Actimg/happy.png'),
+                image: require('../../../assets/ActImg/happy.png'),
             },
             {
                 id: 7,
                 categorie: 'emotions',
-                image: require('../../../../assets/Actimg/angry.png'),
+                image: require('../../../assets/ActImg/angry.png'),
             },
             {
                 id: 8,
                 categorie: 'emotions',
-                image: require('../../../../assets/Actimg/sad.png'),
+                image: require('../../../assets/ActImg/sad.png'),
             },
             {
                 id: 9,
                 categorie: 'emotions',
-                image: require('../../../../assets/Actimg/surprised.png'),
+                image: require('../../../assets/ActImg/surprised.png'),
             },
             {
                 id: 10,
                 categorie: 'emotions',
-                image: require('../../../../assets/Actimg/love.png'),
+                image: require('../../../assets/ActImg/love.png'),
             },
             {
                 id: 11,
                 categorie: 'transport',
-                image: require('../../../../assets/Actimg/bike.png'),
+                image: require('../../../assets/ActImg/bike.png'),
             },
             {
                 id: 12,
                 categorie: 'transport',
-                image: require('../../../../assets/Actimg/bycicle.png'),
+                image: require('../../../assets/ActImg/bycicle.png'),
             },
             {
                 id: 13,
                 categorie: 'transport',
-                image: require('../../../../assets/Actimg/car.png'),
+                image: require('../../../assets/ActImg/car.png'),
             },
             {
                 id: 14,
                 categorie: 'transport',
-                image: require('../../../../assets/Actimg/boat.png'),
+                image: require('../../../assets/ActImg/boat.png'),
             },
             {
                 id: 15,
                 categorie: 'transport',
-                image: require('../../../../assets/Actimg/plane.png'),
+                image: require('../../../assets/ActImg/plane.png'),
             },
         ],
     }
 
     const estampillasImages = {
-        amarillo: require('../../../../assets/estampillas/estampillaAmarilla.png'),
-        azul: require('../../../../assets/estampillas/estampillaAzul.png'),
-        morado: require('../../../../assets/estampillas/estampillaMorada.png'),
+        amarillo: require('../../../assets/estampillas/estampillaAmarilla.png'),
+        azul: require('../../../assets/estampillas/estampillaAzul.png'),
+        morado: require('../../../assets/estampillas/estampillaMorada.png'),
     }
 
     const levels = [
@@ -586,13 +587,18 @@ const Act1C = ({ navigation }) => {
             Max={10}
             MaxCorrects={5}
         />,
-        <CelebrationPage />,
+        <TouchableOpacity
+        style={StyleSheet.absoluteFill}
+        onPress={() => navigation.navigate(RP.actividad2C)}
+        >
+        <CelebrationPage  />,
+        </TouchableOpacity>,
     ]
 
     //region PANTALLA
     return (
         <ImageBackground
-            source={require('../../../../assets/Actfondos/wallpaper1.png')}
+            source={require('../../../assets/Actfondos/wallpaper1.png')}
             style={styles.container}
         >
             <View style={styles.header}>
@@ -601,7 +607,7 @@ const Act1C = ({ navigation }) => {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image
-                        source={require('../../../../assets/Actimg/error-icon.png')}
+                        source={require('../../../assets/ActImg/error-icon.png')}
                         style={styles.errorIcon}
                     />
                     <Text style={styles.errorText}>{errorCount}/3</Text>
@@ -619,7 +625,13 @@ const Act1C = ({ navigation }) => {
                     {levels[index]}
                 </Animatable.View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
+                    <TouchableOpacity
+                                                onPress={() => {
+                                                    navigation.navigate(RP.actividad2C)
+                                                }}
+                                            >
                     <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>{score}</Text>
                     </View>
@@ -647,7 +659,7 @@ const Act1C = ({ navigation }) => {
                     ))}
                 </BlurView>
             </View>
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
@@ -656,7 +668,7 @@ const Act1C = ({ navigation }) => {
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

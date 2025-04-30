@@ -1,7 +1,7 @@
 import { useFormik } from 'formik'
 import { useDispatch } from 'react-redux'
-import { useLinkTo } from '@react-navigation/native'
-import { TextInput, TouchableOpacity, View, Image, Text, Button } from 'react-native'
+import { useLinkTo, useNavigation } from '@react-navigation/native'
+import { TextInput, TouchableOpacity, View, Image, Text, Button, StatusBar } from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
 
@@ -14,10 +14,11 @@ import { RP } from '../../../utils/constants/routes.constants'
 
 const Login = () => {
     const dispatch = useDispatch()
-    const navigation = useLinkTo()
+    /* const navigation = useLinkTo() */
+    const {navigate} = useNavigation()
     const { formatMessage } = useIntl()
 
-    const handleClickNoAccount = () => navigation.navigate(RP.signup)
+    /* const handleClickNoAccount = () => navigation.navigate(RP.signup) */
 
     const handleFinish = values => dispatch(login({ ...values }))
 
@@ -29,6 +30,7 @@ const Login = () => {
 
     return (
         <View style={styles.loginContainer}>
+            <StatusBar hidden={true}/>
             <View>
                 <Image
                     source={require('../../../assets/logo-login.png')}
@@ -65,7 +67,8 @@ const Login = () => {
                 <View style={styles.loginContentButton}>
                     <Button
                         title={formatMessage({ id: 'button.login' })}
-                        onPress={handleSubmit}
+                        /* onPress={handleSubmit} */
+                        onPress={() => navigate(RP.signUpPlayer)}
                         style={styles.loginButton}
                     />
 
@@ -73,7 +76,7 @@ const Login = () => {
                         {formatMessage({ id: 'text.notAccount' })}
                     </Text>
 
-                    <TouchableOpacity onPress={handleClickNoAccount}>
+                    <TouchableOpacity onPress={() => navigate(RP.signup)}>
                         <Text style={styles.signup}>
                             {formatMessage({ id: 'button.signUp' })}
                         </Text>

@@ -15,6 +15,7 @@ import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
+import { RP } from '../../../utils/constants/routes.constants'
 
 export const SignPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
@@ -65,11 +66,12 @@ export const SignPlayer = ({ navigation }) => {
     const onNext = () =>
         nextStep(SignPlayerSchema[currentStep], values, setErrors, setTouched)
 
-    const onFinish = () => (isLastStep ? handleSubmit() : onNext())
+    const onFinish = () => (isLastStep ? /* handleSubmit() */ navigation.navigate(RP.phases) : onNext())
+    
 
     const renderStepContent = () => {
         switch (currentStep) {
-            /*   case 0:
+              case 0:
                 return (
                     <StepOne
                         values={values}
@@ -89,8 +91,8 @@ export const SignPlayer = ({ navigation }) => {
                         setFieldValue={setFieldValue}
                         setFieldTouched={setFieldTouched}
                     />
-                ) */
-            case 0:
+                )
+            case 2:
                 return (
                     <StepThree
                         styles={styles}

@@ -14,6 +14,7 @@ import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import * as ScreenOrientation from 'expo-screen-orientation'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const allAnimals = [
     {
@@ -542,9 +543,14 @@ const Act1D = ({ navigation }) => {
                     </Modal>
                 </View>
                 <BlurView intensity={160} style={styles.blurPuntaje}>
+                <TouchableOpacity onPress={() => {
+                                navigation.navigate(RP.actividad2D)
+                            }}> 
+                
                     <View>
                         <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
                     </View>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>
                     </View>
