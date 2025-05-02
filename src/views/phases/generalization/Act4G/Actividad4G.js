@@ -93,8 +93,7 @@ const Act4G = ({ navigation }) => {
                             autoPlay
                             loop
                             style={styles.celebrationAnimation}
-                        />
-        
+                        />        
                         <Text style={styles.congratsText}>¡Felicidades!</Text>
                         <Text style={styles.subText}>¡Lo lograste!</Text>
                     </View>
@@ -154,9 +153,14 @@ const Act4G = ({ navigation }) => {
 
             {/* PUNTUACIÓN*/}
             <BlurView intensity={200} style={styles.blurPuntaje}>
-              <View>
-                <Text style={styles.txtpuntaje}>PUNTAJE</Text>
-              </View>
+              <TouchableOpacity 
+              onPress={() => {
+                navigation.navigate(RP.phases)
+                }}>
+                  <View>
+                    <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                    </View>
+                </TouchableOpacity>
               <View style={styles.viewScore}>
                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
               </View>
@@ -207,14 +211,14 @@ const Act4G = ({ navigation }) => {
       )}
 
       {/* Botón de navegación */}
-      <View style={{ alignSelf: "flex-end" }}>
+      {/* <View style={{ alignSelf: "flex-end" }}>
         <TouchableOpacity
           style={styles.cajaBoton}
           //onPress={() => navigation.navigate("Actividad3")}
         >
           <Text style={styles.TextoBoton}>----►</Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
     </ImageBackground>
   );
 };

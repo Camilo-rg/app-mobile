@@ -43,8 +43,7 @@ const playSound = async soundFile => {
 }
 
 const CelebrationPage = () => {
-    return (
-        
+    return (        
         <View style={styles.celebrationContainer}>
             <LottieView
                 source={require('../../../components/Celebration.json')}
@@ -52,7 +51,6 @@ const CelebrationPage = () => {
                 loop
                 style={styles.celebrationAnimation}
             />
-
             <Text style={styles.congratsText}>¡Felicidades!</Text>
             <Text style={styles.subText}>¡Lo lograste!</Text>
         </View>
@@ -476,81 +474,81 @@ const Act1C = ({ navigation }) => {
 
     //region Imagenes
     const config = {
-        categories: ['bodyParts', 'emotions', 'transport'],
+        categories: ['Partes Cuerpo', 'Emociones', 'Transportee'],
         objects: [
             {
                 id: 1,
-                categorie: 'bodyParts',
+                categorie: 'Partes Cuerpos',
                 image: require('../../../assets/ActImg/hand.png'),
             },
             {
                 id: 2,
-                categorie: 'bodyParts',
+                categorie: 'Partes Cuerpo',
                 image: require('../../../assets/ActImg/ear.png'),
             },
             {
                 id: 3,
-                categorie: 'bodyParts',
+                categorie: 'Partes Cuerpo',
                 image: require('../../../assets/ActImg/eye.png'),
             },
             {
                 id: 4,
-                categorie: 'bodyParts',
+                categorie: 'Partes Cuerpo',
                 image: require('../../../assets/ActImg/nose.png'),
             },
             {
                 id: 5,
-                categorie: 'bodyParts',
+                categorie: 'Partes Cuerpo',
                 image: require('../../../assets/ActImg/lips.png'),
             },
             {
                 id: 6,
-                categorie: 'emotions',
+                categorie: 'Emociones',
                 image: require('../../../assets/ActImg/happy.png'),
             },
             {
                 id: 7,
-                categorie: 'emotions',
+                categorie: 'Emociones',
                 image: require('../../../assets/ActImg/angry.png'),
             },
             {
                 id: 8,
-                categorie: 'emotions',
+                categorie: 'Emociones',
                 image: require('../../../assets/ActImg/sad.png'),
             },
             {
                 id: 9,
-                categorie: 'emotions',
+                categorie: 'Emociones',
                 image: require('../../../assets/ActImg/surprised.png'),
             },
             {
                 id: 10,
-                categorie: 'emotions',
+                categorie: 'Emociones',
                 image: require('../../../assets/ActImg/love.png'),
             },
             {
                 id: 11,
-                categorie: 'transport',
+                categorie: 'Transporte',
                 image: require('../../../assets/ActImg/bike.png'),
             },
             {
                 id: 12,
-                categorie: 'transport',
+                categorie: 'Transporte',
                 image: require('../../../assets/ActImg/bycicle.png'),
             },
             {
                 id: 13,
-                categorie: 'transport',
+                categorie: 'Transporte',
                 image: require('../../../assets/ActImg/car.png'),
             },
             {
                 id: 14,
-                categorie: 'transport',
+                categorie: 'Transporte',
                 image: require('../../../assets/ActImg/boat.png'),
             },
             {
                 id: 15,
-                categorie: 'transport',
+                categorie: 'Transporte',
                 image: require('../../../assets/ActImg/plane.png'),
             },
         ],
@@ -566,7 +564,7 @@ const Act1C = ({ navigation }) => {
         <BuildBagCatchingGame
             OnSelect={handleResponse}
             config={config}
-            CorrectCategory='bodyParts'
+            CorrectCategory='Partes Cuerpo'
             onWin={win}
             Max={10}
             MaxCorrects={5}
@@ -574,7 +572,7 @@ const Act1C = ({ navigation }) => {
         <BuildBagCatchingGame
             OnSelect={handleResponse}
             config={config}
-            CorrectCategory='emotions'
+            CorrectCategory='Emociones'
             onWin={win}
             Max={10}
             MaxCorrects={5}
@@ -582,7 +580,7 @@ const Act1C = ({ navigation }) => {
         <BuildBagCatchingGame
             OnSelect={handleResponse}
             config={config}
-            CorrectCategory='transport'
+            CorrectCategory='Transporte'
             onWin={win}
             Max={10}
             MaxCorrects={5}

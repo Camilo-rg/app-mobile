@@ -19,6 +19,7 @@ import {
     Droppable,
 } from './componentes3c/dragAndDrope.js'
 import styles from './componentes3c/styles.js'
+import { RP } from '../../../../utils/constants/routes.constants.js'
 
 
 // Frutas
@@ -64,10 +65,8 @@ const Act3C = ({ navigation }) => {
 
         Speech.speak(mensaje, {
             language: 'es-ES',
-            voice: 'es-es-x-ana#female_2-local',
-            rate: 1.3,
+            rate: 1.0,
             pitch: 1,
-            volume: 5,
         })
 
         setTimeout(() => {
@@ -176,7 +175,7 @@ const Act3C = ({ navigation }) => {
         // si todas las bolsas estan llenas
         if (bolsasLlenas.current === bolsasDeFrutas.length) {
             setNivel(nivel + 1)
-            mostrarMensaje('Excelente, Ana', 2000)
+            mostrarMensaje('Felicidades, lo lograste', 2000)
         } else {
             setFrutas(newFrutas)
             setBolsasDeFrutas(newBolsasDeFrutas)
@@ -204,26 +203,32 @@ const Act3C = ({ navigation }) => {
     return (
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             {showCelebration ? (
+                <BlurView intensity={180} style={StyleSheet.absoluteFill}>
                 <TouchableOpacity
                     style={StyleSheet.absoluteFill}
-                    onPress={() => navigation.navigate('Actividad4C')}
+                    onPress={() => navigation.navigate(RP.actividad4C)}
                 >
-                    <View style={styles.celebrationContainer}>
+                    <Animatable.View
+                        animation='zoomIn'
+                        duration={1500}
+                        style={styles.congratulationsContainer}
+                    >
                         <LottieView
                             source={celebracion}
                             autoPlay
-                            loop={false}
-                            style={{ width: 500, height: 340 }}
+                            loop
+                            style={styles.lottieAnimation}
                         />
-                        <Animatable.Text
+                            <Animatable.Text
                             animation='bounceIn'
                             duration={3000}
-                            style={styles.floatingText}
-                        >
-                            ¡Felicidades Lo lograste!
-                        </Animatable.Text>
-                    </View>
-                </TouchableOpacity>
+                            style={styles.congratulationsText}
+                            >
+                        🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                            </Animatable.Text>
+                        </Animatable.View>
+                    </TouchableOpacity>
+                </BlurView>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -241,8 +246,8 @@ const Act3C = ({ navigation }) => {
                                 />
                                 <Text style={styles.bocinaText}>{textMessage}</Text>
                             </View>
-                        )}
-                        <DragDropContextProvider style={styles.contenedorActividad}>
+                        )} 
+                        <DragDropContextProvider key={nivel} style={styles.contenedorActividad}>
                             {/* Contenedor de frutas */}
 
                             <ImageBackground
@@ -304,7 +309,13 @@ const Act3C = ({ navigation }) => {
                         {/* Puntuación */}
                         <BlurView intensity={200} style={styles.blurPuntaje}>
                             <View>
+                                <TouchableOpacity
+                                    onPress={() => {
+                                    navigation.navigate(RP.actividad4C)
+                                }}
+                                >
                                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                                </TouchableOpacity>
                             </View>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
@@ -369,7 +380,7 @@ const Act3C = ({ navigation }) => {
             )}
 
             {/* Botón de navegación */}
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
@@ -379,7 +390,7 @@ const Act3C = ({ navigation }) => {
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

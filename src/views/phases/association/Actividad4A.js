@@ -689,7 +689,13 @@ const Act4A = ({ navigation }) => {
                 </View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
                     <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    <TouchableOpacity
+                    onPress={() => {
+                    navigation.navigate(RP.phases)
+                    }}
+                    >
+                <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                </TouchableOpacity>
                     </View>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>{gameProgress.score}</Text>
@@ -747,7 +753,7 @@ const Act4A = ({ navigation }) => {
                     </View>
                 </BlurView>
             </View>
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
@@ -756,7 +762,7 @@ const Act4A = ({ navigation }) => {
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

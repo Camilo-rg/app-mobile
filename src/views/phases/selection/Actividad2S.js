@@ -463,12 +463,12 @@ const Act2S = ({ navigation }) => {
                     ))}
                 </BlurView>
             </View>
-            <TouchableOpacity
+            {/* <TouchableOpacity
                 style={styles.cajaBoton}
                 onPress={() => navigation.navigate('Actividad3S')}
             >
                 <Text style={styles.TextoBoton}>--►</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
         </ImageBackground>
     )
 }

@@ -30,8 +30,7 @@ const Act4S = ({ navigation }) => {
         })
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
         Speech.speak(
-            'Te presento ',
-            //a la familia de Juanita. Escucha los comandos y selecciona lo que se te pide.
+            'Te presento , a la familia de Juanita. Escucha los comandos y selecciona lo que se te pide.',
             {
                 language: 'es-ES',
                 voice: 'es-es-x-ana#female_2-local',
@@ -41,7 +40,9 @@ const Act4S = ({ navigation }) => {
             }
         )
 
-        ScreenOrientation.unlockAsync()
+        return () => {
+                    ScreenOrientation.unlockAsync()
+                }
     }, [])
 
     const enunciados = [
@@ -180,10 +181,8 @@ const Act4S = ({ navigation }) => {
         setSelectedEnunciado(enunciado.id)
         Speech.speak(enunciado.text, {
             language: 'es-ES',
-            voice: 'es-es-x-ana#female_2-local',
-            rate: 1.5,
+            rate: 1.0,
             pitch: 1,
-            volume: 1,
         })
     }
 
@@ -309,10 +308,10 @@ const Act4S = ({ navigation }) => {
                     </View>
 
                     {showCongratulations && (
-                        <BlurView intensity={100} style={StyleSheet.absoluteFill}>
+                        <BlurView intensity={180} style={StyleSheet.absoluteFill}>
                             <TouchableOpacity
                                 style={StyleSheet.absoluteFill}
-                                onPress={() => navigation.navigate(RP.phases)}
+                                onPress={() => navigation.navigate(RP.actividad5S)}
                             >
                                 <Animatable.View
                                     animation='zoomIn'

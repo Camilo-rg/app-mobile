@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
   txtPuntajeInterno: {
     fontSize: 30,
     fontWeight: "bold",
+    
     color: "#06AED5",
   },
   txtpuntaje: {
@@ -90,6 +91,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     marginLeft: 10,
   },
+  lottie: { width: 700, height: 700, alignSelf: 'center', marginTop: '10%' },
   floatingText: {
     fontSize: 30,
     fontWeight: 'bold',

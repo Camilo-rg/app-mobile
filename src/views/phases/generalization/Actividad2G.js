@@ -640,7 +640,14 @@ const Act2G = ({ navigation }) => {
                     {!isUpdating && levels[index]}
                 </Animatable.View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
-                    <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    <TouchableOpacity 
+                    onPress={() => {
+                        navigation.navigate(RP.actividad4G)
+                        }}>
+                            <View>
+                                <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                            </View>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>{score}</Text>
                     </View>
@@ -668,7 +675,7 @@ const Act2G = ({ navigation }) => {
                     ))}
                 </BlurView>
             </View>
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => {
@@ -677,7 +684,7 @@ const Act2G = ({ navigation }) => {
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

@@ -13,6 +13,7 @@ import {
     Alert,
     Modal,
     Button,
+    TouchableOpacity,
 } from 'react-native'
 import styles from './appStyle'
 import { useNavigation } from '@react-navigation/native'
@@ -21,6 +22,7 @@ import { useFonts } from 'expo-font'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import * as SplashScreen from 'expo-splash-screen'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 const Act5cL2 = ({ navigation }) => {
     const [scenarios, setScenarios] = useState({
@@ -431,10 +433,10 @@ const Act5cL2 = ({ navigation }) => {
                                                         setModalVisible(false)
                                                         if (stamp === 'morada') {
                                                             navigation.navigate(
-                                                                'Actividad5cL3'
+                                                                RP.actividad5cL3
                                                             )
                                                             console.log(
-                                                                'Navegación a level3'
+                                                                'Navegación a level 3'
                                                             )
                                                             resetItemsPosition()
                                                             shuffleItems()
@@ -451,7 +453,13 @@ const Act5cL2 = ({ navigation }) => {
                         </View>
                         <BlurView intensity={200} style={styles.blurPuntaje}>
                             <View>
+                            <TouchableOpacity
+                                    onPress={() => {
+                                    navigation.navigate(RP.actividad5cL3)
+                                    }}
+                                >
                                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                                </TouchableOpacity>
                             </View>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>0</Text>

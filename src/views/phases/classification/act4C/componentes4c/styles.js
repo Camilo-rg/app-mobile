@@ -94,6 +94,27 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         marginLeft: 10,
     },
+    congratulationsContainer: {
+        position: 'absolute',
+        top: 50,
+        left: 0,
+        right: 0,
+        bottom: 200,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+      lottieAnimation: {
+        width: 500,
+        height: 400,
+        // Añade un margen inferior para separar la animación del texto
+    },
+      congratulationsText: {
+        fontSize: 28, // Aumenta el tamaño de la fuente si deseas que sea más visible
+        color: '#000000',
+        marginTop: 10,
+        textAlign: 'center',
+        fontWeight: 'bold',
+    },
 
     //region JUEGO
     contenedorLibros: {

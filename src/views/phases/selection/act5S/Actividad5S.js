@@ -6,6 +6,7 @@ import {
     ImageBackground,
     TouchableOpacity,
     StatusBar,
+    StyleSheet,
 } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
@@ -19,6 +20,7 @@ import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import styles from './componente5S/styles'
 import { imagenes, fonts, celebracion } from './componente5S/assets'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 // kits
 const kitsList = [
@@ -161,21 +163,32 @@ const Act5S = ({ navigation }) => {
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             <StatusBar hidden={true} />
             {showCelebration ? (
-                <View style={styles.celebrationContainer}>
-                    <LottieView
-                        source={celebracion}
-                        autoPlay
-                        loop={false}
-                        style={{ width: 500, height: 340 }}
-                    />
-                    <Animatable.Text
-                        animation='bounceIn'
-                        duration={3000}
-                        style={styles.floatingText}
+                <BlurView intensity={100} style={StyleSheet.absoluteFill}>
+                <TouchableOpacity
+                    style={StyleSheet.absoluteFill}
+                    onPress={() => navigation.navigate(RP.phases)}
+                >
+                    <Animatable.View
+                        animation='zoomIn'
+                        duration={1500}
+                        style={styles.congratulationsContainer}
                     >
-                        ¡Felicidades Lo lograste!
-                    </Animatable.Text>
-                </View>
+                        <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop
+                            style={styles.lottieAnimation}
+                        />
+                        <Animatable.Text
+                            animation='pulse'
+                            iterationCount='infinite'
+                            style={styles.congratulationsText}
+                        >
+                            🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                        </Animatable.Text>
+                    </Animatable.View>
+                </TouchableOpacity>
+            </BlurView>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -409,14 +422,14 @@ const Act5S = ({ navigation }) => {
             )}
 
             {/* Botón de navegación */}
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => navigation.navigate('phases')}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

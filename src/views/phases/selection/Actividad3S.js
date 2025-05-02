@@ -105,7 +105,7 @@ const Act3S = ({ navigation }) => {
         Speech.speak(mensaje, {
             language: 'es-ES',
             voice: 'es-es-x-ana#female_2-local',
-            rate: 1.2,
+            rate: 1,
             pitch: 1,
             volume: 5,
         })

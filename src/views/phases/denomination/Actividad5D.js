@@ -15,6 +15,7 @@ import { BlurView } from 'expo-blur'
 import { useFonts } from 'expo-font'
 import * as Animatable from 'react-native-animatable'
 import * as ScreenOrientation from 'expo-screen-orientation'
+import { RP } from '../../../utils/constants/routes.constants'
 
 const frutilla = require('../../../assets/ActImg/frutilla.png')
 const banana = require('../../../assets/ActImg/banana.png')
@@ -195,7 +196,7 @@ const Act5D = ({ navigation }) => {
     }
 
     const avanzarNivel = () => {
-        if (nivel === 5) {
+        if (nivel === 4) {
             Alert.alert('¡Felicidades!', '¡Has completado el juego!', [
                 {
                     text: 'OK',
@@ -203,7 +204,7 @@ const Act5D = ({ navigation }) => {
                         setNivel(0)
                         setErrores(0)
                         cambiarObjeto()
-                        navigation.navigate('phases') // Navegación segura aquí
+                        navigation.navigate(RP.phases) // Navegación segura aquí
                     },
                 },
             ])
@@ -395,7 +396,7 @@ const Act5D = ({ navigation }) => {
                         <Text style={styles.nivelTexto}>Nivel: {nivel}/5</Text>
                     </View>
                     <View style={styles.nivelErrores}>
-                        <Text style={styles.nivelTexto}>Errores: {errores}/10</Text>
+                        <Text style={styles.nivelTexto}>Intentos: {errores}/10</Text>
                     </View>
                     <Text style={styles.instrucciones}>
                         Presiona el bocina debajo, luego de escuchar la pregunta,
@@ -457,9 +458,14 @@ const Act5D = ({ navigation }) => {
                     </View>
                 </View>
                 <BlurView intensity={160} style={styles.blurPuntaje}>
-                    <View>
-                        <Text style={styles.txtpuntaje}>PUNTAJE</Text>
-                    </View>
+                    <TouchableOpacity 
+                    onPress={() => {
+                    navigation.navigate(RP.phases)
+                    }}>
+                        <View>
+                        <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                        </View>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>0</Text>
                     </View>

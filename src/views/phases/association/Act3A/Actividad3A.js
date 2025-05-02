@@ -15,9 +15,10 @@ import * as Speech from "expo-speech";
 import styles from "./componentes3a/styles";
 import { imagenes, celebracion, animaciones } from "./componentes3a/assets";
 import Juego from "./componentes3a/Juego";
+import { RP } from "../../../../utils/constants/routes.constants";
 
 const MAX_ERRORES = 15;
-const TITULO = "Actividad 3: Juntando correspondencias";
+const TITULO = "Actividad 3: Juntando correspondientes"; 
 
 // region COMPONENTE
 const Act3A = ({ navigation }) => {
@@ -29,19 +30,10 @@ const Act3A = ({ navigation }) => {
   const [estampillasAzules, setEstampillasAzules] = useState(0);
   const [estampillasMoradas, setEstampillasMoradas] = useState(0);
 
-  // Siguiente pantalla después de un delay
-  /*useEffect(() => {
-      const timer = setTimeout(() => {
-        navigation.navigate('Actividad1A');
-      }, 3000);
-  
-      return () => clearTimeout(timer); // Limpieza al salir de la pantalla
-    }, [navigation]);*/
-
   useEffect(() => {
-     navigation.setOptions({
-         headerShown: false,
-     })
+    navigation.setOptions({
+        headerShown: false,
+    })
     ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
     return () => {
       ScreenOrientation.unlockAsync();
@@ -64,17 +56,17 @@ const Act3A = ({ navigation }) => {
   };
 
   //region VOZ
-   const mostrarMensaje = (mensaje, time) => {
-      setTextMessage(mensaje);
-      Speech.speak(mensaje, {
-        language: 'es-ES',
-        pitch: 1.0,
-        rate: 1.0,
-    });
-      setTimeout(() => {
-        setTextMessage("");
-      }, time);
-    };
+  const mostrarMensaje = (mensaje, time) => {
+    setTextMessage(mensaje);
+    Speech.speak(mensaje, {
+      language: 'es-ES',
+      pitch: 1.0,
+      rate: 1.0,
+  });
+    setTimeout(() => {
+      setTextMessage("");
+    }, time);
+  };
 
 
   // region PANTALLA
@@ -82,26 +74,31 @@ const Act3A = ({ navigation }) => {
     <ImageBackground source={imagenes.fondo} style={styles.pantalla}>
       {nivelSuperado ? (
         <View style={StyleSheet.absoluteFill}>
-          <BlurView
-            intensity={180}
-            style={StyleSheet.absoluteFill}
-          >
-          <LottieView
-            source={celebracion}
-            autoPlay
-            loop={false}
-            style={{ width: 500, height: 340 }}
-          />
-          <Animatable.Text
-           animation={"rubberBand"}
-           duration={2000}
-           iterationCount={2}
-           style={styles.floatingText}
-          >
-            ¡Felicidades Lo lograste!
-          </Animatable.Text>
-          </BlurView>
-        </View>
+                                    <TouchableOpacity
+                                        style={StyleSheet.absoluteFill}
+                                        onPress={() => navigation.navigate(RP.actividad4A)}
+                                    >
+                                        <BlurView
+                                            intensity={180}
+                                            style={StyleSheet.absoluteFill}
+                                        >
+                                            <LottieView
+                                                source={celebracion}
+                                                autoPlay
+                                                loop
+                                                style={styles.lottie}
+                                            />
+                                            <Animatable.Text 
+                                            animation={"rubberBand"}
+                                            duration={2000} 
+                                            iterationCount={2}
+                                            style={styles.floatingText}
+                                            >                                       
+                                            ¡Felicidades lo Lograste !
+                                            </Animatable.Text>
+                                        </BlurView>
+                                    </TouchableOpacity>
+                                </View>
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: "flex-start" }}>
@@ -136,7 +133,13 @@ const Act3A = ({ navigation }) => {
             {/* PUNTUACIÓN*/}
             <BlurView intensity={200} style={styles.blurPuntaje}>
               <View>
+                <TouchableOpacity
+                    onPress={() => {
+                    navigation.navigate(RP.phases)
+                    }}
+                    >
                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                </TouchableOpacity>
               </View>
               <View style={styles.viewScore}>
                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
@@ -188,14 +191,14 @@ const Act3A = ({ navigation }) => {
       )}
 
       {/* Botón de navegación */}
-      <View style={{ alignSelf: "flex-end" }}>
+      {/* <View style={{ alignSelf: "flex-end" }}>
         <TouchableOpacity
           style={styles.cajaBoton}
           onPress={() => navigation.navigate("Actividad3")}
         >
           <Text style={styles.TextoBoton}>--►</Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
     </ImageBackground>
   );
 };

@@ -13,12 +13,14 @@ import {
     Alert,
     Modal,
     Button,
+    TouchableOpacity,
 } from 'react-native'
 import styles from './appStyle'
 import { useFonts } from 'expo-font'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import * as SplashScreen from 'expo-splash-screen'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 const Act5cL3 = ({ navigation }) => {
     const [scenarios, setScenarios] = useState({
@@ -471,7 +473,7 @@ const Act5cL3 = ({ navigation }) => {
                                                         shuffleItems()
                                                         setAttempts(10)
                                                         setCorrectPlacements(0)
-                                                        navigation.navigate('phases')
+                                                        navigation.navigate(RP.phases)
                                                     }}
                                                 />
                                             </View>
@@ -482,7 +484,13 @@ const Act5cL3 = ({ navigation }) => {
                         </View>
                         <BlurView intensity={200} style={styles.blurPuntaje}>
                             <View>
+                            <TouchableOpacity
+                                    onPress={() => {
+                                    navigation.navigate(RP.phases)
+                                    }}
+                                >
                                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                                </TouchableOpacity>
                             </View>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>0</Text>

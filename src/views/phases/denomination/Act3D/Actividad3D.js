@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { View, Image, Text, ImageBackground, TouchableOpacity } from 'react-native'
+import { View, Image, Text, ImageBackground, TouchableOpacity, StyleSheet } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -12,6 +12,7 @@ import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import styles from './componentes3D/styles'
 import { imagenes, celebracion } from './componentes3D/assets'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 const listaDeFrutas = [
     {
@@ -259,21 +260,32 @@ const Act3D = ({ navigation }) => {
     return (
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             {showCelebration ? (
-                <View style={styles.celebrationContainer}>
-                    <LottieView
-                        source={celebracion}
-                        autoPlay
-                        loop={false}
-                        style={{ width: 500, height: 340 }}
-                    />
-                    <Animatable.Text
-                        animation='bounceIn'
-                        duration={3000}
-                        style={styles.floatingText}
+                <BlurView intensity={180} style={StyleSheet.absoluteFill}>
+                <TouchableOpacity
+                    style={StyleSheet.absoluteFill}
+                    onPress={() => navigation.navigate(RP.actividad4D)}
+                >
+                    <Animatable.View
+                        animation='zoomIn'
+                        duration={1500}
+                        style={styles.congratulationsContainer}
                     >
-                        ¡Felicidades Lo lograste!
-                    </Animatable.Text>
-                </View>
+                        <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop
+                            style={styles.lottieAnimation}
+                        />
+                            <Animatable.Text
+                            animation='bounceIn'
+                            duration={3000}
+                            style={styles.congratulationsText}
+                            >
+                        🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                            </Animatable.Text>
+                        </Animatable.View>
+                    </TouchableOpacity>
+                </BlurView>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -377,7 +389,14 @@ const Act3D = ({ navigation }) => {
                         {/* Puntuación */}
                         <BlurView intensity={200} style={styles.blurPuntaje}>
                             <View>
-                                <Text style={styles.txtpuntaje}>PUNTAJE </Text>
+                                <TouchableOpacity 
+                                onPress={() => {
+                                navigation.navigate(RP.actividad4D)
+                                }}> 
+                                    <View>
+                                    <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                                    </View>
+                                </TouchableOpacity>
                             </View>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
@@ -442,14 +461,14 @@ const Act3D = ({ navigation }) => {
             )}
 
             {/* Botón de navegación */}
-            <View style={{ alignSelf: 'flex-end' }}>
+           {/*  <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => navigation.navigate('Actividad4D')}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

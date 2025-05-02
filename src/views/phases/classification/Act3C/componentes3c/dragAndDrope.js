@@ -41,7 +41,8 @@ export const DragDropContextProvider = ({ children, style }) => {
 
   return (
     <View ref={containerRef} style={style}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
+
+      <GestureHandlerRootView style={{ flex: 1, flexDirection: 'row' }}>
         <DragDropContext.Provider
           value={{
             draggedItem,
@@ -119,12 +120,13 @@ export const Draggable = ({ item, children, onDrop, style }) => {
     } else if (state === 5) {
       // FIN DEL ARRASTRE
       endDrag();
-      
+
       const finalX = initialPosition.current.x + translationX;
       const finalY = initialPosition.current.y + translationY;
       const centerX = finalX + initialPosition.current.width / 2;
       const centerY = finalY + initialPosition.current.height / 2;
-      
+
+
       // Verificar todas las zonas de drop
       dropZones.forEach((zone) => {
         if (
@@ -136,18 +138,19 @@ export const Draggable = ({ item, children, onDrop, style }) => {
           onDrop?.(item, zone.droppableId, zone.id);
         }
       });
-      
-        Animated.timing(translateX, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-        
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
+
+      Animated.timing(translateX, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+
+      }).start();
 
       lastTranslation.current = { x: translationX, y: translationY };
     }

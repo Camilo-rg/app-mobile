@@ -132,30 +132,22 @@ export const Draggable = ({ item, targetId, onDrop, onDropFail, children, style 
           if (zone.droppableId?.includes(targetId)) {
             onDrop?.(item, zone.droppableId, zone.id);
           } else {
-            onDropFail?.(item, zone.droppableId, zone.id);
+            onDropFail?.(item, zone.layout.droppableId, zone.id);
           }
         }
       });
-
+    //Confirmar categorias (color titulo) ambpliar recuardo layout, y vision en niños 
       translateX.flattenOffset();
       translateY.flattenOffset();
-
+    
       Animated.parallel([
-        Animated.timing(translateX, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
+        Animated.timing(translateX, { toValue: 0, duration: 200, useNativeDriver: true }),
+        Animated.timing(translateY, { toValue: 0, duration: 200, useNativeDriver: true }),
       ]).start((animationFinished) => {
         if (animationFinished.finished) isDraggingRef.current = false;
       });
     }
-  };
+  }
 
   return (
     <PanGestureHandler

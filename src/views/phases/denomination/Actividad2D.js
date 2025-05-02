@@ -14,7 +14,10 @@ import * as Speech from 'expo-speech'
 import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
 import * as ScreenOrientation from 'expo-screen-orientation'
+import LottieView from 'lottie-react-native'
+import { RP } from '../../../utils/constants/routes.constants'
 
+const celebracion = require("../../../components/Celebration.json");
 const arrayMainObject = [
     {
         name: 'guitarra',
@@ -358,7 +361,7 @@ const Act2D = ({ navigation }) => {
                 <View>
                     <TouchableOpacity
                         onPress={() => {
-                            navigation.navigate('Actividad5D')
+                            navigation.navigate(RP.actividad3D)
                         }}
                     >
                         <Text style={styles.txtpuntaje}>PUNTAJE</Text>
@@ -465,6 +468,12 @@ const Act2D = ({ navigation }) => {
             >
                 <View style={styles.modalContainer}>
                     <View style={styles.modalContent}>
+                    <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop
+                            style={styles.lottieAnimation}
+                        />
                         <Text style={styles.modalTitle}>¡Felicidades!</Text>
                         <Text style={styles.modalMessage}>
                             Has completado los niveles con éxito.
@@ -473,7 +482,7 @@ const Act2D = ({ navigation }) => {
                             style={styles.closeButton}
                             onPress={() => {
                                 setModalState(false)
-                                navigation.navigate('Actividad3D')
+                                navigation.navigate(RP.actividad3D)
                             }}
                         >
                             <Text style={styles.closeButtonText}>Aceptar</Text>
@@ -665,6 +674,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         alignItems: 'center',
         elevation: 5,
+        position: 'relative',
     },
     modalTitle: {
         fontSize: 24,
@@ -709,6 +719,18 @@ const styles = StyleSheet.create({
         lineHeight: 24,
         marginHorizontal: 10,
         paddingVertical: 10,
+    },
+    lottieAnimation: {
+        width: 500,
+        height: 500,
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform:[
+            {translateX: -250},
+            {translateY: -250},
+        ],
+        zIndex: 0,
     },
 })
 

@@ -179,8 +179,6 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     overflow: "hidden",
   },
-
-
   celebrationContainer: {
     flex: 1,
     backgroundColor: '#F9F8FD',
@@ -189,8 +187,8 @@ const styles = StyleSheet.create({
     width: '100%',
 },
 celebrationAnimation: {
-    width: 300,
-    height: 300,
+    width: 700,
+    height: 400,
     position: 'absolute',
 },
 congratsText: {

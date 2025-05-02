@@ -21,6 +21,7 @@ import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import styles from './componentes/styles'
 import { imagenes, celebracion } from './componentes/assets'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 // Vestidos
 const vestidosInitialList = [
@@ -370,26 +371,32 @@ const Act4D = ({ navigation }) => {
     return (
         <ImageBackground source={imagenes.fondo} style={styles.container}>
             {showCelebration ? (
+                <BlurView intensity={180} style={StyleSheet.absoluteFill}>
                 <TouchableOpacity
                     style={StyleSheet.absoluteFill}
-                    onPress={() => navigation.navigate('Actividad5D')}
+                    onPress={() => navigation.navigate(RP.actividad5D)}
                 >
-                    <View style={styles.celebracionContainer}>
+                    <Animatable.View
+                        animation='zoomIn'
+                        duration={1500}
+                        style={styles.congratulationsContainer}
+                    >
                         <LottieView
                             source={celebracion}
                             autoPlay
-                            loop={false}
-                            style={{ width: 500, height: 340 }}
+                            loop
+                            style={styles.lottieAnimation}
                         />
-                        <Animatable.Text
+                            <Animatable.Text
                             animation='bounceIn'
                             duration={3000}
-                            style={styles.textoCelebracion}
-                        >
-                            ¡Felicidades Lo lograste!
-                        </Animatable.Text>
-                    </View>
-                </TouchableOpacity>
+                            style={styles.congratulationsText}
+                            >
+                        🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                            </Animatable.Text>
+                        </Animatable.View>
+                    </TouchableOpacity>
+                </BlurView>
             ) : (
                 <>
                     <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -728,7 +735,14 @@ const Act4D = ({ navigation }) => {
                         {/* Puntuación */}
                         <BlurView intensity={200} style={styles.blurPuntaje}>
                             <View>
-                                <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                                <TouchableOpacity 
+                                onPress={() => {
+                                navigation.navigate(RP.actividad5D)
+                                }}>
+                                    <View>
+                                    <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                                    </View>
+                                 </TouchableOpacity>
                             </View>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
@@ -793,14 +807,14 @@ const Act4D = ({ navigation }) => {
             )}
 
             {/* Botón de navegación */}
-            <View style={{ alignSelf: 'flex-end' }}>
+            {/* <View style={{ alignSelf: 'flex-end' }}>
                 <TouchableOpacity
                     style={styles.cajaBoton}
                     onPress={() => navigation.navigate('Actividad3')}
                 >
                     <Text style={styles.TextoBoton}>--►</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
         </ImageBackground>
     )
 }

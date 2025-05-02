@@ -13,12 +13,14 @@ import {
     Button,
     SafeAreaView,
     ImageBackground,
+    TouchableOpacity,
 } from 'react-native'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as ScreenOrientation from 'expo-screen-orientation'
 
 import styles from './appStyle'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 const Act5cL1 = ({ navigation }) => {
     const [attempts, setAttempts] = useState(6)
@@ -241,13 +243,6 @@ const Act5cL1 = ({ navigation }) => {
         }))
     }
 
-    /*  useEffect(() => {
-        async function prepare() {
-            await SplashScreen.preventAutoHideAsync()
-        }
-        prepare()
-    }, []) */
-
     const animaciones = {
         animation: 'rotate',
         duration: 3000,
@@ -256,7 +251,7 @@ const Act5cL1 = ({ navigation }) => {
     }
 
     return (
-        <View style={{ flex: 1 }} onLayout={onLayout}>
+        <View style={{ flex: 1 }} >
             <StatusBar hidden={true} />
             <SafeAreaView>
                 <ImageBackground
@@ -397,7 +392,7 @@ const Act5cL1 = ({ navigation }) => {
                                                                 'Navegación a level2'
                                                             )
                                                             navigation.navigate(
-                                                                'Actividad5cL2'
+                                                                RP.actividad5cL2
                                                             )
                                                             resetItemsPosition()
                                                             shuffleItems()
@@ -413,7 +408,13 @@ const Act5cL1 = ({ navigation }) => {
                         </View>
                         <BlurView intensity={200} style={styles.blurPuntaje}>
                             <View>
+                            <TouchableOpacity
+                                    onPress={() => {
+                                    navigation.navigate(RP.actividad5cL2)
+                                    }}
+                                >
                                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                                </TouchableOpacity>
                             </View>
                             <View style={styles.viewScore}>
                                 <Text style={{ fontSize: 40 }}>0</Text>

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { View, Image, Text, ImageBackground, TouchableOpacity, StatusBar } from 'react-native'
+import { View, Image, Text, ImageBackground, TouchableOpacity, StatusBar, StyleSheet } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -8,6 +8,7 @@ import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import styles from './componentes4c/styles'
 import { imagenes, celebracion } from './componentes4c/assets'
+import { RP } from '../../../../utils/constants/routes.constants'
 
 // Libros
 const librosInitialList = [
@@ -78,7 +79,11 @@ const librosInitialList = [
     //region VOZ
     const mostrarMensaje = (mensaje, time) => {
       setTextMessage(mensaje);
-      Speech.speak(mensaje);
+      Speech.speak(mensaje, {
+        language:'es-ES',
+        rate: 1.0,
+        pitch: 1,
+      });
       setTimeout(() => {
         setTextMessage("");
       }, time);
@@ -211,21 +216,32 @@ const librosInitialList = [
     return (
       <ImageBackground source={imagenes.fondo} style={styles.container}>
         {showCelebration ? (
-          <View style={styles.celebrationContainer}>
-            <LottieView
-              source={celebracion}
-              autoPlay
-              loop={false}
-              style={{ width: 500, height: 340 }}
-            />
-            <Animatable.Text
-              animation="bounceIn"
-              duration={3000}
-              style={styles.floatingText}
-            >
-              ¡Felicidades Lo lograste!
-            </Animatable.Text>
-          </View>
+          <BlurView intensity={180} style={StyleSheet.absoluteFill}>
+          <TouchableOpacity
+              style={StyleSheet.absoluteFill}
+              onPress={() => navigation.navigate(RP.actividad5cL1)}
+          >
+              <Animatable.View
+                  animation='zoomIn'
+                  duration={1500}
+                  style={styles.congratulationsContainer}
+              >
+                  <LottieView
+                      source={celebracion}
+                      autoPlay
+                      loop
+                      style={styles.lottieAnimation}
+                  />
+                      <Animatable.Text
+                      animation='bounceIn'
+                      duration={3000}
+                      style={styles.congratulationsText}
+                      >
+                  🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                      </Animatable.Text>
+                  </Animatable.View>
+              </TouchableOpacity>
+          </BlurView>
         ) : (
           <>
             <View style={{ marginLeft: 40, alignSelf: "flex-start" }}>
@@ -437,7 +453,13 @@ const librosInitialList = [
               {/* Puntuación */}
               <BlurView intensity={200} style={styles.blurPuntaje}>
                 <View>
+                <TouchableOpacity
+                  onPress={() => {
+                  navigation.navigate(RP.actividad5cL1)
+                  }}
+                >
                   <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                </TouchableOpacity>
                 </View>
                 <View style={styles.viewScore}>
                   <Text style={{ fontSize: 40 }}>{puntaje}</Text>
@@ -489,14 +511,14 @@ const librosInitialList = [
         )}
   
         {/* Botón de navegación */}
-        <View style={{ alignSelf: "flex-end" }}>
+        {/* <View style={{ alignSelf: "flex-end" }}>
           <TouchableOpacity
             style={styles.cajaBoton}
             onPress={() => navigation.navigate("Actividad3")}
           >
             <Text style={styles.TextoBoton}>--►</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
       </ImageBackground>
     );
   };

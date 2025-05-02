@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ImageBackground, Text, View } from "react-native";
 import * as Animatable from "react-native-animatable";
-import { DragDropContextProvider, Draggable, Droppable } from "./dragAndDrope";
+import { DragDropContextProvider, Draggable, Droppable } from "../componentes3a/dragAndDrope";
 import { animacion_categorias, animaciones, imagenes } from "./assets";
 import styles from "./styles";
 import LottieView from "lottie-react-native";
@@ -65,7 +65,7 @@ const Juego = (props) => {
     } else {
       iniciarJuego();
     }
-  }, [nivel]);
+  }, [nivel]); 
 
   const iniciarJuego = () => {
     if (nivel === 0) {

@@ -13,8 +13,11 @@ import * as Speech from 'expo-speech'
 import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
+import LottieView from 'lottie-react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { RP } from '../../../utils/constants/routes.constants'
+
+const celebracion = require("../../../components/Celebration.json");
 
 const allAnimals = [
     {
@@ -420,16 +423,7 @@ const Act1D = ({ navigation }) => {
                         </View>
                     </Modal>
                     <View style={styles.overlay}>
-                        <View style={styles.childOverlay}>
-                            <TouchableOpacity
-                                onPress={() => {
-                                    navigation.navigate('Actividad2D')
-                                }}
-                            >
-                                <View>
-                                    <Text>PRECIONA</Text>
-                                </View>
-                            </TouchableOpacity>
+                        {/* <View style={styles.childOverlay}>
                             <Image
                                 source={
                                     animalCorrect <= 4 || level <= 2
@@ -442,8 +436,8 @@ const Act1D = ({ navigation }) => {
                             />
                             {/* <Text>anm: {animalCorrect}</Text> */}
                             {/* <Text>lev: {level}</Text> */}
-                            {/* <Text>Errores: {errorCount}</Text> */}
-                        </View>
+                            {/* <Text>Errores: {errorCount}</Text> 
+                        </View> */}
                     </View>
 
                     <View style={styles.animalGrid}>
@@ -523,6 +517,12 @@ const Act1D = ({ navigation }) => {
                     >
                         <View style={styles.modalContainer}>
                             <View style={styles.modalContent}>
+                        <LottieView
+                            source={celebracion}
+                            autoPlay
+                            loop
+                            style={styles.lottieAnimation}
+                        />
                                 <Text style={styles.modalTitle}>¡Felicidades!</Text>
                                 <Text style={styles.modalMessage}>
                                     Has completado el nivel con éxito.
@@ -531,7 +531,7 @@ const Act1D = ({ navigation }) => {
                                     style={styles.closeButton}
                                     onPress={() => {
                                         setModalState(false)
-                                        navigation.navigate('Actividad2D')
+                                        navigation.navigate(RP.actividad2D)
                                     }}
                                 >
                                     <Text style={styles.closeButtonText}>
@@ -803,21 +803,25 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         alignItems: 'center',
         elevation: 5,
+        position: 'relative',
     },
     modalTitle: {
         fontSize: 24,
         fontWeight: 'bold',
         marginBottom: 10,
+        zIndex: 1,
     },
     modalMessage: {
         fontSize: 16,
         textAlign: 'center',
         marginBottom: 20,
+        zIndex: 1,
     },
     closeButton: {
         padding: 10,
         backgroundColor: '#4CAF50',
         borderRadius: 5,
+        zIndex: 1,
     },
     closeButtonText: {
         color: 'white',
@@ -847,6 +851,18 @@ const styles = StyleSheet.create({
         lineHeight: 24,
         marginHorizontal: 10,
         paddingVertical: 10,
+    },
+    lottieAnimation: {
+        width: 500,
+        height: 500,
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform:[
+            {translateX: -250},
+            {translateY: -250},
+        ],
+        zIndex: 0,
     },
 })
 

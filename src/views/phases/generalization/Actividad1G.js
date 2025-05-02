@@ -606,7 +606,14 @@ const Act1G = ({ navigation }) => {
                     {levels[index]}
                 </Animatable.View>
                 <BlurView intensity={200} style={styles.blurPuntaje}>
-                    <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                    <TouchableOpacity 
+                    onPress={() => {
+                    navigation.navigate(RP.actividad2G)
+                    }}>
+                        <View>
+                        <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                        </View>
+                    </TouchableOpacity>
                     <View style={styles.viewScore}>
                         <Text style={{ fontSize: 40 }}>{score}</Text>
                     </View>
