@@ -1,3 +1,8 @@
+import i18next from 'i18next'
+
+export const formatMessage = ({ id, objVars }) =>
+    objVars ? i18next.t(id, objVars) : i18next.t(id)
+
 export const DataStep2 = [
     {
         id: 0,
@@ -37,26 +42,5 @@ export const DataStep2 = [
             { id: 5, label: 'Medio-alto', value: 'Medio-alto' },
             { id: 6, label: 'Alto', value: 'Alto' },
         ],
-    },
-]
-
-export const DataStep3 = [
-    {
-        id: 1,
-        title: 'intelligenceTest',
-        name: 'intelligentTest.yes',
-        description: 'intelligentTest.description',
-    },
-    {
-        id: 2,
-        title: 'presentsPsychiatricDiagnosis',
-        name: 'presentsPsychiatricDiagnosis.yes',
-        description: 'presentsPsychiatricDiagnosis.description',
-    },
-    {
-        id: 3,
-        title: 'presentsNeurologicalDiagnosis',
-        name: 'presentsNeurologicalDiagnosis.yes',
-        description: 'presentsNeurologicalDiagnosis.description',
     },
 ]

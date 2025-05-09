@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, StyleSheet, Image, Text, TouchableOpacity } from 'react-native'
+import { View, Image, Text, TouchableOpacity } from 'react-native'
 
 import { RP } from '../../utils/constants/routes.constants'
 import { ImgBackground } from '../../components/ImgBackground/ImgBackground'

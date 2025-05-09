@@ -1,13 +1,18 @@
-import React from 'react'
-import { SpeedDial } from '@rneui/themed'
-import { useVisible } from '../../hooks/useVisible'
-import { styles } from './styles'
+import { useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
+
+import useIntl from '../../hooks/useIntl'
+import { useVisible } from '../../hooks/useVisible'
 import { RP } from '../../utils/constants/routes.constants'
 
-export default route => {
-    const { navigate } = useNavigation()
+import { styles } from './styles'
+import { logout } from '../../services/Auth/auth.slice'
+import { SpeedDial } from 'react-native-elements'
 
+export default () => {
+    const { navigate } = useNavigation()
+    const { formatMessage } = useIntl()
+    const dispatch = useDispatch()
     const { visible, open, close } = useVisible()
 
     return (
@@ -18,14 +23,18 @@ export default route => {
             style={styles.container}
             color={styles.SpeedDial.color}
             icon={{ name: 'menu', color: styles.icon.color }}
-            openIcon={{ name: 'close', color: { color: styles.icon.color } }}
+            openIcon={{ name: 'close', color: styles.icon.color }}
         >
             <SpeedDial.Action
-                title='Jugadores'
+                title={formatMessage({ id: 'text.players' })}
                 color={styles.SpeedDial.color}
                 onPress={() => {
                     navigate(RP.listPlayers)
                     close()
+                }}
+                titleStyle={{
+                    backgroundColor: styles.icon.color,
+                    color: styles.SpeedDial.color,
                 }}
                 icon={{
                     name: 'people',
@@ -33,11 +42,14 @@ export default route => {
                 }}
             />
             <SpeedDial.Action
-                title='cerrar sesión'
-                titleStyle={{ backgroundColor: 'red', color: styles.icon.color }}
-                color='red'
+                title={formatMessage({ id: 'text.logout' })}
+                titleStyle={{
+                    backgroundColor: styles.icon.color,
+                    color: styles.SpeedDial.color,
+                }}
+                color={styles.SpeedDial.color}
                 icon={{ name: 'logout', color: styles.icon.color }}
-                onPress={() => console.log('Delete Something')}
+                onPress={() => dispatch(logout())}
             />
         </SpeedDial>
     )

@@ -16,6 +16,7 @@ export const SaveItem = async ({ key = JWT_KEY, newItem }) => {
 
 export const GetItem = async ({ key = JWT_KEY }) => {
     const { getItem } = useAsyncStorage(key)
+    console.log('=> => => ', getItem)
 
     return await getItem()
 }

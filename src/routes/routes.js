@@ -9,7 +9,7 @@ import Act2A from '../views/phases/association/Actividad2A'
 import Act3A from '../views/phases/association/Actividad3A'
 import Act4A from '../views/phases/association/Actividad4A'
 import Act5A from '../views/phases/association/Actividad5A'
-import SignPlayer from '../views/public/SignPlayer'
+import SignUpPlayer from '../views/public/SignUpPlayer'
 import Act1D from '../views/phases/denomination/Actividad1D'
 import Act2D from '../views/phases/denomination/Actividad2D'
 import Act5D from '../views/phases/denomination/Actividad5D'
@@ -38,11 +38,11 @@ export const privateRoutes = [
         name: RP.listPlayers,
         component: ListPlayers,
         orientation: 'PORTRAIT',
-        title: 'asdas',
+        title: '',
     },
     {
         name: RP.signUpPlayer,
-        component: SignPlayer,
+        component: SignUpPlayer,
         orientation: 'PORTRAIT',
         title: '',
     },

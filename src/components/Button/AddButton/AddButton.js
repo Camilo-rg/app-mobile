@@ -1,20 +1,19 @@
-import { Text, TouchableOpacity } from 'react-native'
+import { TouchableOpacity } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-
-import { RP } from '../../../utils/constants/routes.constants'
 
 import { styles } from './styles'
 import { Icon } from 'react-native-elements'
 
-export const AddButton = ({ buttonName }) => {
+export const AddButton = ({ ...props }) => {
+    const { buttonName, route } = props
     const { navigate } = useNavigation()
-    const handleOnPress = () => navigate(RP.signUpPlayer)
+    const handleOnPress = () => navigate(route)
 
     return (
         <TouchableOpacity style={styles.button} onPress={handleOnPress}>
             <Icon
-                name='add'
                 size={100}
+                name={buttonName}
                 style={styles.icon}
                 color={styles.icon.color}
             />

@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import SelectItems from '../../SelectItems'
-import { DataStep2 } from '../../../views/public/SignPlayer/mock'
+import { DataStep2 } from '../../../views/public/SignUpPlayer/mock'
 import { ErrorMessages } from '../../ErrorMessage/ErrorMessage'
 
 import { styles } from './styles'
@@ -12,7 +12,7 @@ export const StepTwo = ({
     setFieldValue,
     setFieldTouched = false,
 }) => {
-    const renderStepTwo = () =>
+    const renderStepTwo = styles =>
         DataStep2?.map(({ name, data, label }) => {
             const hasError = touched[name] && errors[name]
             return (
@@ -21,7 +21,6 @@ export const StepTwo = ({
                         name={name}
                         data={data}
                         title={label}
-                        styles={styles}
                         value={values[name]}
                         setFieldValue={setFieldValue}
                         setFieldTouched={setFieldTouched}
@@ -32,7 +31,7 @@ export const StepTwo = ({
             )
         })
 
-    return <View>{renderStepTwo()}</View>
+    return <View style={styles.container}>{renderStepTwo(styles)}</View>
 }
 
 export default StepTwo

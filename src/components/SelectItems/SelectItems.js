@@ -1,9 +1,10 @@
 import { Text, View } from 'react-native'
 import Select from 'react-native-picker-select'
 
+import { styles } from './styles'
+
 export const SelectItems = ({ ...props }) => {
-    const { styles, title, data, setFieldValue, setFieldTouched, name, value } =
-        props
+    const { title, data, setFieldValue, setFieldTouched, name, value } = props
 
     const formattedData =
         data?.map(item => {
@@ -19,16 +20,17 @@ export const SelectItems = ({ ...props }) => {
     }
 
     return (
-        <View>
-            <Text style={styles.label}>{title}</Text>
-            <Select
-                style={styles.input}
-                value={value}
-                onValueChange={handleValueChange}
-                items={formattedData}
-                placeholder={{ label: 'Select an option...', value: null }}
-            />
-        </View>
+        <>
+            <Text style={styles.title}>{title}</Text>
+            <View style={styles.selectItem}>
+                <Select
+                    value={value}
+                    items={formattedData}
+                    onValueChange={handleValueChange}
+                    placeholder={{ label: 'Select an option...', value: null }}
+                />
+            </View>
+        </>
     )
 }
 

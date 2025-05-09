@@ -6,8 +6,7 @@ import { MAX_TIME_FETCH } from '../../utils/constants/environment.constants'
 
 const Query = async ({ url, params }) => {
     const newUrl = getUrl({ url, params })
-    console.warn(newUrl)
-    return fetch(newUrl, { method: 'GET', ...getHeader(GetItem({})) })
+    return fetch(newUrl, { method: 'GET', ...getHeader(await GetItem({})) })
         .then(async res => {
             if (res.status === 401) {
                 store.dispatch(logout())

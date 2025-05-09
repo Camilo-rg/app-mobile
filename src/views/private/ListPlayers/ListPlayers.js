@@ -1,36 +1,43 @@
 import { ScrollView, View } from 'react-native'
 
 import { ChildCard } from '../../../components/ChildCard/ChildCard'
-import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'
 import { AddButton } from '../../../components/Button/AddButton/AddButton'
-import useIntl from '../../../hooks/useIntl'
+import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'
 
-export const ListPlayers = ({ navigation }) => {
+import api from '../../../api'
+import useIntl from '../../../hooks/useIntl'
+import { useQuery } from '../../../hooks/useQuery'
+
+import Loading from '../../../components/Loading/Loading'
+
+import { styles } from './styles'
+import { RP } from '../../../utils/constants/routes.constants'
+
+export const ListPlayers = () => {
     const { formatMessage } = useIntl()
-    return (
-        <ImgBackground title='Jugadores'>
-            <View style={{ flex: 1 }}>
-                <AddButton
-                    buttonName={formatMessage({
-                        id: 'button.add',
-                        objVars: { field: formatMessage({ id: 'button.player' }) },
-                    })}
-                />
-                <ScrollView
-                    style={{
-                        flex: 0.95,
-                        width: '85%',
-                        marginBottom: 50,
-                        borderRadius: 20,
-                        alignSelf: 'center',
-                    }}
-                >
-                    <ChildCard name='Celeste Perez ' gender='Female' />
-                    <ChildCard name='Celeste Perez ' gender='Female' />
-                    <ChildCard name='Celeste Perez ' gender='Female' />
-                    <ChildCard name='Celeste Perez ' gender='Female' />
-                </ScrollView>
+
+    const { data, loading, error } = useQuery({
+        functionFetch: api.player.playersByUser,
+    })
+
+    if (!data) return null
+
+    const renderList = () => (
+        <ImgBackground title={formatMessage({ id: 'text.players' })}>
+            <View style={styles.container}>
+                <AddButton buttonName='add' route={RP.signUpPlayer} />
+                {loading ? (
+                    <Loading loading={loading} />
+                ) : (
+                    <ScrollView style={styles.list}>
+                        {data.payload?.map(item => (
+                            <ChildCard key={item._id} {...item} />
+                        ))}
+                    </ScrollView>
+                )}
             </View>
         </ImgBackground>
     )
+
+    return renderList()
 }

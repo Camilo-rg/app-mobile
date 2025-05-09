@@ -1,13 +1,14 @@
 import { View } from 'react-native-animatable'
-import { styles } from './style'
-import { TextInput } from 'react-native-gesture-handler'
 import { ErrorMessages } from '../../../ErrorMessage'
+import { TextInput } from 'react-native-gesture-handler'
+
+import { styles } from './style'
 
 export const CheckItems = ({ ...props }) => {
     const {
         touched,
         title,
-        description,
+        value,
         descriptionName,
         error,
         handleChange,
@@ -18,7 +19,7 @@ export const CheckItems = ({ ...props }) => {
         <View>
             <TextInput
                 multiline
-                value={description}
+                value={value}
                 style={styles.textArea}
                 placeholder={`Describe: ${title}`}
                 onBlur={handleBlur(descriptionName)}

@@ -4,9 +4,6 @@ export const styles = StyleSheet.create({
     container: {
         marginBottom: 10,
     },
-    checkboxContainer: {
-        backgroundColor: 'transparent',
-    },
     checkboxText: {
         fontSize: 16,
         color: '#333',

@@ -4,7 +4,7 @@ import { VALIDATE_CASES } from '../utils/constants/http.constants'
 
 const useQuery = (
     { functionFetch },
-    { cancelFirstEffect, cancelError, onError, variables }
+    { cancelFirstEffect, cancelError, onError, variables } = {}
 ) => {
     const [req, setReq] = useState({
         data: [],

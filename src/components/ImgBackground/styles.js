@@ -1,26 +1,15 @@
 import { StyleSheet } from 'react-native'
 
 export const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'space-between',
-    },
-    header: { paddingTop: 40, backgroundColor: 'rgba(0, 191, 255, 0.8)' },
-    headerContent: {
-        padding: 30,
-        alignItems: 'center',
-    },
+    headerContent: { padding: 30, alignItems: 'center' },
+    container: { flex: 1, justifyContent: 'space-between' },
+    name: { fontSize: 30, color: '#FFFFFF', fontFamily: 'Ocean' },
+    header: { paddingTop: 8, backgroundColor: 'rgba(0, 191, 255, 0.8)' },
     avatar: {
-        width: 130,
-        height: 130,
+        width: 100,
+        height: 100,
         borderRadius: 63,
         borderWidth: 4,
         borderColor: 'white',
-        marginBottom: 5,
-    },
-    name: {
-        fontSize: 40,
-        color: '#FFFFFF',
-        fontFamily: 'Ocean',
     },
 })

@@ -1,9 +1,9 @@
 import auth from './auth'
-import signUp from './SignUpPlayer'
+import player from './player'
 
 const api = {
     auth,
-    signUp,
+    player,
 }
 
 export default api

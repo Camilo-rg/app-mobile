@@ -6,6 +6,13 @@ export const usePickImage = ({ handleChange }) => {
     const [image, setImage] = useState(null)
 
     const pickImage = async () => {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
+
+        if (status !== 'granted') {
+            alert('Permission to access media library is required!')
+            return
+        }
+
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: 'images',
             allowsEditing: true,
@@ -20,7 +27,6 @@ export const usePickImage = ({ handleChange }) => {
         }
         return null
     }
-
     const handleDelImagePick = () => {
         setImage(null)
         handleChange('')
