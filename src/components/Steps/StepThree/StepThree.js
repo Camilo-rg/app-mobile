@@ -6,95 +6,110 @@ import { useIntl } from '../../../hooks/useIntl'
 import { CheckBox } from 'react-native-elements'
 import { ErrorMessages } from '../../ErrorMessage'
 
+import { styles } from './styles'
+
 export const StepThree = ({ ...props }) => {
     const { formatMessage } = useIntl()
-    const { values, handleChange, handleBlur, errors, touched, styles } = props
+    const { values, handleChange, handleBlur, errors, touched } = props
 
-    const stepThree = () => (
-        <>
-            <Text style={styles.label}>
-                {formatMessage({ id: 'text.familyHistory' })}
-            </Text>
-            <TextInput
-                style={styles.input}
-                value={values.familyHistory}
-                onChangeText={handleChange('familyHistory')}
-                onBlur={handleBlur('familyHistory')}
-            />
-            <ErrorMessages message={errors.familyHistory} />
+    const stepThree = styles => {
+        // Convertir los values en un array de objetos para mapear
+        const checkboxFields = [
+            {
+                title: formatMessage({ id: 'text.intelligenceTest' }),
+                field: 'intelligenceTest',
+                descriptionName: 'intelligenceTest.description',
+            },
+            {
+                title: formatMessage({ id: 'text.presentsPsychiatricDiagnosis' }),
+                field: 'presentsPsychiatricDiagnosis',
+                descriptionName: 'presentsPsychiatricDiagnosis.description',
+            },
+            {
+                title: formatMessage({ id: 'text.presentsNeurologicalDiagnosis' }),
+                field: 'presentsNeurologicalDiagnosis',
+                descriptionName: 'presentsNeurologicalDiagnosis.description',
+            },
+            {
+                title: formatMessage({ id: 'text.useMedications' }),
+                field: 'useMedications',
+                descriptionName: [
+                    {
+                        placeholder: 'useMedications.dosage',
+                        description: 'useMedications.dosage',
+                        title: formatMessage({ id: 'text.dosage' }),
+                    },
+                    {
+                        placeholder: 'useMedications.timeUsing',
+                        description: 'useMedications.timeUsing',
+                        title: formatMessage({ id: 'text.timeUsing' }),
+                    },
+                    {
+                        placeholder: 'useMedications.whichOnes',
+                        description: 'useMedications.whichOnes',
+                        title: formatMessage({ id: 'text.whichOnes' }),
+                    },
+                ],
+            },
+        ]
 
-            <CheckBox
-                checked={values.comorbidity}
-                title={formatMessage({ id: 'text.comorbidity' })}
-                onPress={() =>
-                    handleChange({
-                        target: {
-                            name: 'comorbidity',
-                            value: !values.comorbidity,
-                        },
-                    })
-                }
-                checkedColor='green'
-            />
-            {errors?.comorbidity && touched?.comorbidity && (
-                <ErrorMessages style={styles.error} message={errors.comorbidity} />
-            )}
+        return (
+            <View>
+                <Text style={styles.label}>
+                    {formatMessage({ id: 'text.familyHistory' })}
+                </Text>
+                <TextInput
+                    style={styles.input}
+                    value={values.familyHistory}
+                    onChangeText={handleChange('familyHistory')}
+                    onBlur={handleBlur('familyHistory')}
+                    placeholder={formatMessage({ id: 'text.familyHistory' })}
+                />
+                <ErrorMessages message={errors.familyHistory} />
 
-            <CustomCheckbox
-                title={formatMessage({ id: 'text.intelligenceTest' })}
-                isChecked={values.intelligenceTest.yes}
-                description={values.intelligenceTest.description}
-                handleChange={handleChange}
-                handleBlur={handleBlur}
-                name='intelligenceTest.yes'
-                descriptionName='intelligenceTest.description'
-                error={errors.presentsPsychiatricDiagnosis?.description}
-                touched={touched.presentsPsychiatricDiagnosis?.description}
-            />
+                <CheckBox
+                    containerStyle={styles.input}
+                    checked={values.comorbidity}
+                    title={formatMessage({ id: 'text.comorbidity' })}
+                    onPress={() =>
+                        handleChange({
+                            target: {
+                                name: 'comorbidity',
+                                value: !values.comorbidity,
+                            },
+                        })
+                    }
+                    checkedColor='green'
+                />
+                {errors?.comorbidity && touched?.comorbidity && (
+                    <ErrorMessages
+                        style={styles.error}
+                        message={errors.comorbidity}
+                    />
+                )}
 
-            <CustomCheckbox
-                title={formatMessage({
-                    id: 'text.presentsPsychiatricDiagnosis',
-                })}
-                isChecked={values.presentsPsychiatricDiagnosis.yes}
-                description={values.presentsPsychiatricDiagnosis.description}
-                handleChange={handleChange}
-                handleBlur={handleBlur}
-                name='presentsPsychiatricDiagnosis.yes'
-                descriptionName='presentsPsychiatricDiagnosis.description'
-                error={errors.presentsPsychiatricDiagnosis?.description}
-                touched={touched.presentsPsychiatricDiagnosis?.description}
-            />
+                {checkboxFields.map((item, index) => (
+                    <CustomCheckbox
+                        key={index}
+                        title={item.title}
+                        isChecked={values[item.field]?.yes}
+                        description={values[item.field]?.description}
+                        name={`${item.field}.yes`}
+                        descriptionName={item.descriptionName}
+                        error={errors[item.field]}
+                        touched={touched[item.field]}
+                        handleBlur={handleBlur}
+                        handleChange={handleChange}
+                    />
+                ))}
+            </View>
+        )
+    }
 
-            <CustomCheckbox
-                title={formatMessage({
-                    id: 'text.presentsNeurologicalDiagnosis',
-                })}
-                isChecked={values.presentsNeurologicalDiagnosis.yes}
-                description={values.presentsNeurologicalDiagnosis.description}
-                handleChange={handleChange}
-                handleBlur={handleBlur}
-                name='presentsNeurologicalDiagnosis.yes'
-                descriptionName='values.presentsNeurologicalDiagnosis.description'
-                error={errors.presentsNeurologicalDiagnosis?.description}
-                touched={touched.presentsNeurologicalDiagnosis?.description}
-            />
-            <CustomCheckbox
-                title={formatMessage({
-                    id: 'text.useMedications',
-                })}
-                isChecked={values.useMedications.yes}
-                description={values.useMedications}
-                handleChange={handleChange}
-                handleBlur={handleBlur}
-                name='useMedications.yes'
-                descriptionName='values.useMedications.dosage'
-                error={errors}
-                touched={touched}
-            />
-        </>
+    return (
+        <View style={styles.container}>
+            <ScrollView>{stepThree(styles)}</ScrollView>
+        </View>
     )
-
-    return <ScrollView style={styles.list}>{stepThree()}</ScrollView>
 }
 export default StepThree

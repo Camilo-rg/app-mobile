@@ -1,5 +1,5 @@
 export const Button = {
-    add: 'Add',
+    add: 'Add {{field}}',
     prev: 'Back',
     send: 'Send',
     next: 'Next',
@@ -18,4 +18,5 @@ export const Button = {
     save: 'Save',
     saveObj: 'Save {{obj}}',
     changes: 'Changes',
+    player: 'Player',
 }

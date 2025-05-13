@@ -1,32 +1,40 @@
 import { StyleSheet } from 'react-native'
 
 export const styles = StyleSheet.create({
-    container: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 20,
-        paddingHorizontal: 10,
-        backgroundColor: '#F5F5F5',
-        borderRadius: 10,
-        marginBottom: 60,
-    },
     image: {
         width: 200,
         height: 200,
+        borderRadius: 100,
         resizeMode: 'cover',
-        borderRadius: 10,
+    },
+    card: {
+        width: 200,
+        height: 200,
+        display: 'flex',
+        borderRadius: 100,
+        marginBottom: 50,
+        alignItems: 'center',
+        marginInline: 'auto',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(0, 191, 255, 0.47)',
     },
     icon: {
-        color: '#E0E0E0',
+        width: 200,
+        height: 200,
+        padding: 45,
+        borderRadius: 100,
+        marginInline: 'auto',
+        color: 'rgba(0, 191, 255, 0.47)',
+        backgroundColor: 'rgba(255, 255, 255, 0.89)',
     },
 
     closeIcon: {
-        bottom: 170,
-        right: 30,
-        color: '#E0E0E0',
+        right: 0,
+        padding: 10,
         fontSize: 24,
-        fontWeight: 'bold',
-        backgroundColor: 'transparent',
+        color: 'white',
+        borderRadius: 100,
+        position: 'absolute',
+        backgroundColor: 'rgba(0, 191, 255, 0.47)',
     },
 })

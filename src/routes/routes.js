@@ -12,6 +12,7 @@ import Act2A from '../views/phases/association/Actividad2A'
 import Act3A from '../views/phases/association/Act3A/Actividad3A'
 import Act4A from '../views/phases/association/Actividad4A'
 import Act5A from '../views/phases/association/Actividad5A'
+import SignUpPlayer from '../views/public/SignUpPlayer'
 import Act1D from '../views/phases/denomination/Actividad1D'
 import Act2D from '../views/phases/denomination/Actividad2D'
 import Act3D from '../views/phases/denomination/Act3D/Actividad3D'
@@ -27,6 +28,7 @@ import Act5cL3 from '../views/phases/classification/level3/Actividad5cL3'
 import Act1G from '../views/phases/generalization/Actividad1G'
 import Act2G from '../views/phases/generalization/Actividad2G'
 import Act4G from '../views/phases/generalization/Act4G/Actividad4G'
+import { ListPlayers } from '../views/private/ListPlayers'
 
 import { RP } from '../utils/constants/routes.constants'
 
@@ -36,9 +38,10 @@ export const publicRoutes = [
     { name: RP.login, component: Login, orientation: '' },
     { name: RP.signup, component: Registro, orientation: '' },
 
-    /* {
+export const privateRoutes = [
+    {
         name: RP.signUpPlayer,
-        component: SignPlayer,
+        component: SignUpPlayer,
         orientation: 'PORTRAIT',
         title: '',
     }, */

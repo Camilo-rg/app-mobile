@@ -68,4 +68,9 @@ export const Texts = {
     signPlayer: 'Sign player',
     notAccount: 'You don´t have an account?',
     useMedications: 'Use Medications?',
+    players: 'Players',
+    logout: 'Logout',
+    dosage: 'Dosage',
+    timeUsing: 'Time using',
+    whichOnes: 'Which ones',
 }

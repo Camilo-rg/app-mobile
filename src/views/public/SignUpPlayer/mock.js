@@ -39,24 +39,3 @@ export const DataStep2 = [
         ],
     },
 ]
-
-export const DataStep3 = [
-    {
-        id: 1,
-        title: 'intelligenceTest',
-        name: 'intelligentTest.yes',
-        description: 'intelligentTest.description',
-    },
-    {
-        id: 2,
-        title: 'presentsPsychiatricDiagnosis',
-        name: 'presentsPsychiatricDiagnosis.yes',
-        description: 'presentsPsychiatricDiagnosis.description',
-    },
-    {
-        id: 3,
-        title: 'presentsNeurologicalDiagnosis',
-        name: 'presentsNeurologicalDiagnosis.yes',
-        description: 'presentsNeurologicalDiagnosis.description',
-    },
-]

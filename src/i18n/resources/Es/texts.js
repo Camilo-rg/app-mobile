@@ -69,4 +69,9 @@ export const Texts = {
     signPlayer: 'Registro de Jugador',
     notAccount: '¿No tienes una cuenta?',
     useMedications: '¿Usa medicamentos?',
+    players: 'Jugadores',
+    logout: 'Cerrar sesión',
+    dosage: 'Dosis',
+    timeUsing: 'Tiempo de uso',
+    whichOnes: 'Cuáles',
 }

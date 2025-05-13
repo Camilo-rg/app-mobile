@@ -6,8 +6,7 @@ import { MAX_TIME_FETCH } from '../../utils/constants/environment.constants'
 
 const Query = async ({ url, params }) => {
     const newUrl = getUrl({ url, params })
-    console.warn(newUrl)
-    return fetch(newUrl, { method: 'GET', ...getHeader(GetItem({})) })
+    return fetch(newUrl, { method: 'GET', ...getHeader(await GetItem({})) })
         .then(async res => {
             if (res.status === 401) {
                 store.dispatch(logout())
@@ -25,7 +24,7 @@ const Mutation = async ({ url, body, params, method }) => {
     return Promise.race([
         fetch(newUrl, {
             method,
-            ...getHeader(GetItem({})),
+            ...getHeader(await GetItem({})),
             body: JSON.stringify(body),
         }),
         new Promise((_res, rej) =>
@@ -33,12 +32,13 @@ const Mutation = async ({ url, body, params, method }) => {
         ),
     ])
         .then(async res => {
+            console.warn('==> start ', res)
             if (res.status === 401) {
                 store.dispatch(logout())
                 return res
             }
             res = await res.json()
-
+            console.warn('==> end ', res)
             return res
         })
         .catch(err => err)

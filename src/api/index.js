@@ -1,11 +1,13 @@
 import auth from './auth'
-import signUp from './SignUpPlayer'
+import player from './player'
+import location from './location'
 import phases from './phases'
 
 const api = {
     auth,
-    signUp,
+    player,
     phases,
+    location,
 }
 
 export default api

@@ -17,7 +17,8 @@ const CustomCheckbox = ({ ...props }) => {
         name,
         descriptionName,
     } = props
-
+    /*    console.log(title)
+     */
     const handleOnPress = () =>
         handleChange({
             target: {
@@ -37,17 +38,17 @@ const CustomCheckbox = ({ ...props }) => {
             />
 
             {isChecked ? (
-                name === 'useMedications.yes' ? (
-                    Object.entries(description).forEach(element => {
-                        console.log(element)
+                Array.isArray(descriptionName) ? (
+                    descriptionName.map((item, index) => {
                         return (
                             <CheckItems
-                                title={element.flat(item => item)}
+                                key={index}
+                                title={item.title}
                                 touched={touched}
                                 handleBlur={handleBlur}
-                                description={description}
                                 handleChange={handleChange}
-                                descriptionName={descriptionName}
+                                descriptionName={item.description}
+                                value={item.value}
                             />
                         )
                     })
@@ -57,13 +58,11 @@ const CustomCheckbox = ({ ...props }) => {
                         touched={touched}
                         handleBlur={handleBlur}
                         description={description}
-                        handleChange={handleChange}
                         descriptionName={descriptionName}
+                        handleChange={handleChange}
                     />
                 )
-            ) : (
-                <></>
-            )}
+            ) : null}
         </View>
     )
 }

@@ -15,7 +15,7 @@ export const Steps = ({ steps, currentStep }) => {
                             {
                                 width: `${stepWidth}%`,
                                 backgroundColor:
-                                    index < currentStep ? '#4CAF50' : '#E0E0E0',
+                                    index <= currentStep ? '#4CAF50' : '#E0E0E0',
                             },
                         ]}
                     />
@@ -29,9 +29,9 @@ export const Steps = ({ steps, currentStep }) => {
                                 styles.circle,
                                 {
                                     backgroundColor:
-                                        index < currentStep ? '#4CAF50' : '#E0E0E0',
+                                        index <= currentStep ? '#4CAF50' : '#E0E0E0',
                                     borderColor:
-                                        index === currentStep - 1
+                                        index <= currentStep - 1
                                             ? '#FF9800'
                                             : '#4CAF50',
                                 },
@@ -39,7 +39,6 @@ export const Steps = ({ steps, currentStep }) => {
                         >
                             <Text style={styles.circleText}>{index + 1}</Text>
                         </View>
-                        {/*    <Text style={styles.stepLabel}>{step}</Text> */}
                     </View>
                 ))}
             </View>

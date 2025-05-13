@@ -7,9 +7,7 @@ export const styles = StyleSheet.create({
         height: 70,
         width: '94%',
         margin: 'auto',
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 5,
+        borderRadius: 30,
         backgroundColor: '#fff',
     },
 
