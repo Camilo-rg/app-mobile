@@ -36,12 +36,16 @@ export const publicRoutes = [
     { name: RP.login, component: Login, orientation: '' },
     { name: RP.signup, component: Registro, orientation: '' },
 
-    {
+    /* {
         name: RP.signUpPlayer,
         component: SignPlayer,
         orientation: 'PORTRAIT',
         title: '',
-    },
+    }, */
+    
+]
+
+export const privateRoutes = [
     { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
     { name: RP.actividad1A, component: Act1A, orientation: 'LANDSCAPE', title: '' },
     { name: RP.actividad2A, component: Act2A, orientation: 'LANDSCAPE', title: '' },
@@ -83,8 +87,5 @@ export const publicRoutes = [
     { name: RP.actividad1G, component: Act1G, orientation: 'LANDSCAPE', title: '' },
     { name: RP.actividad2G, component: Act2G, orientation: 'LANDSCAPE', title: '' },
     { name: RP.actividad4G, component: Act4G, orientation: 'LANDSCAPE', title: '' },
-]
-
-export const privateRoutes = [
     
 ]

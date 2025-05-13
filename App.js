@@ -2,6 +2,7 @@ import 'react-native-gesture-handler'
 import { Provider } from 'react-redux'
 import { I18nextProvider } from 'react-i18next'
 import { NavigationContainer } from '@react-navigation/native'
+import React from 'react'
 
 import { StackNavigator } from './src/views/StackNavigator'
 

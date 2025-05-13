@@ -1,61 +1,65 @@
 {
-    "expo": {
-        "plugins": [
-            [
-                "expo-font",
-                {
-                    "fonts": [
-                        "./src/assets/fonts/Akaju.otf",
-                        "./src/assets/fonts/SuperOcean.ttf"
-                    ]
-                    }
-            ],
-            [
-                "expo-screen-orientation",
-                {
-                    "initialOrientation": "DEFAULT"
-                }
-            ],
-            [
-                "expo-image-picker",
-                {   
-                     "photosPermission": "The app accesses your photos to let you share them with your friends."
-                }
-            ],
-            "expo-build-properties"
-        ],
-        "newArchEnabled": true,
-        "name": "AprendiApp",
-        "slug": "aprendiapp",
-        "version": "1.0.0",
-        "orientation": "portrait",
-        "icon": "./src/assets/icon.png",
-        "userInterfaceStyle": "light",
-        "splash": {
-            "image": "./src/assets/splash.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#ffffff"
-        },
-        "assetBundlePatterns": ["**/*"],
-        "ios": {
-            "supportsTablet": true,
-            "requireFullScreen": true
-        },
-        "android": {
-            "adaptiveIcon": {
-                "foregroundImage": "./src/assets/adaptive-icon.png",
-                "backgroundColor": "#ffffff"
-            },
-            "package": "com.darkphurion.aprendiendo_inocente"
-        },
-        "web": {
-            "favicon": "./src/assets/favicon.png"
-        },
-
-        "extra": {
-            "eas": {
-                "projectId": "e007bfb7-28f4-4a5b-a56d-27102d98beaa"
-            }
+  "expo": {
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./src/assets/fonts/Akaju.otf",
+            "./src/assets/fonts/SuperOcean.ttf"
+          ]
         }
+      ],
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "DEFAULT"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you share them with your friends."
+        }
+      ],
+      "expo-build-properties"
+    ],
+    "newArchEnabled": true,
+    "name": "AprendiApp",
+    "slug": "aprendiapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./src/assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./src/assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.cuackmilo.aprendiapp",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./src/assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dd379d40-d998-4729-9bc6-1f17472ddfcc"
+      }
     }
+  }
 }

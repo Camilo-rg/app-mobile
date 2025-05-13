@@ -14,12 +14,18 @@ import { logout } from '../../services/Auth/auth.slice'
 import { headerShows } from '../../utils/functions/headerShows'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { RP } from '../../utils/constants/routes.constants'
+import { useQuery } from '../../hooks/useQuery';
+import api from '../../api';
 
 
 
 const Phases = ({ navigation }) => {
     const dispatch = useDispatch()
     const handleLogout = () => dispatch(logout())
+    const {data} = useQuery ({functionFetch:api.phases.getPhases})
+    console.log("Entrando a DATA QUERY: ")
+    console.log(data)
+
 
     useEffect(() => {
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)

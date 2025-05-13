@@ -8,4 +8,11 @@ export default defineConfig([
   { files: ["**/*.{js,mjs,cjs,jsx}"], plugins: { js }, extends: ["js/recommended"] },
   { files: ["**/*.{js,mjs,cjs,jsx}"], languageOptions: { globals: globals.node } },
   pluginReact.configs.flat.recommended,
+  {
+    rules:{
+      'react/jsx-uses-react': 'off',
+      'react/react-in-jsx-scope': 'off',
+      "react/prop-types": "off"
+    }
+  }
 ]);

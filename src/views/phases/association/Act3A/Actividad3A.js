@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Image,
@@ -19,6 +19,7 @@ import { RP } from "../../../../utils/constants/routes.constants";
 
 const MAX_ERRORES = 15;
 const TITULO = "Actividad 3: Juntando correspondientes"; 
+//Descripcion es texto que se reproduce al iniciar.
 
 // region COMPONENTE
 const Act3A = ({ navigation }) => {
@@ -173,7 +174,7 @@ const Act3A = ({ navigation }) => {
                     { color: "red" },
                   ]}
                 >
-                  Errores{" "}
+                  Intentos{" "}
                 </Text>
                 <Text
                   style={[

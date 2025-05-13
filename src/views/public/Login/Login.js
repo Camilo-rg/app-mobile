@@ -67,8 +67,8 @@ const Login = () => {
                 <View style={styles.loginContentButton}>
                     <Button
                         title={formatMessage({ id: 'button.login' })}
-                        /* onPress={handleSubmit} */
-                        onPress={() => navigate(RP.signUpPlayer)}
+                        onPress={handleSubmit}
+                        /* onPress={() => navigate(RP.phases)} */
                         style={styles.loginButton}
                     />
 
