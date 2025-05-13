@@ -12,15 +12,21 @@ export const StepOne = ({ ...props }) => {
     const { formatMessage } = useIntl()
     const { values, errors, touched, handleChange, onBlur } = props
 
+    console.log('StepOne values:', values)
+    console.log('StepOne errors:', errors)
+    console.log('StepOne touched:', touched)
+
     return (
         <View style={styles.container}>
             <ImgPicker
-                value={values.avatar}
-                handleChange={newImageUri => handleChange('avatar')(newImageUri)}
+                value={values.avatar?.uri}
+                handleChange={newImage => {
+                    handleChange('avatar')(newImage)
+                }}
             />
-            {errors.avatar && (
+            {/*       {errors.avatar && (
                 <ErrorMessages style={styles.error} message={errors.avatar} />
-            )}
+            )} */}
             <Text style={styles.label}>
                 {formatMessage({ id: 'text.fullName' })}
             </Text>

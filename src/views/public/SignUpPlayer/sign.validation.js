@@ -145,7 +145,7 @@ export const SignPlayerSchema = [
 ] */
 
 export const initialValues = {
-    avatar: null,
+    avatar: '',
     name: '',
     birthdate: null,
     socioeconomicStratum: '',

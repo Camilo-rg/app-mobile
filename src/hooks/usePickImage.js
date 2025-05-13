@@ -21,9 +21,12 @@ export const usePickImage = ({ handleChange }) => {
         })
 
         if (!result.canceled) {
+            console.log('result:', result)
             const selectedImageUri = result.assets[0].uri
+            const selectFile = result.assets
             setImage(selectedImageUri)
-            return selectedImageUri
+
+            return { uri: selectedImageUri, asset: selectFile }
         }
         return null
     }

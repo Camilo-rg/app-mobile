@@ -17,6 +17,7 @@ export const ImgPicker = ({ value, handleChange }) => {
         if (selectedImage) handleChange(selectedImage)
     }
 
+    console.log('ImgPicker value:', value)
     return value ? (
         <Card containerStyle={styles.card}>
             <Image source={{ uri: value }} style={styles.image} />

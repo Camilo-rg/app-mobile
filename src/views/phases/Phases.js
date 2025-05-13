@@ -4,8 +4,16 @@ import { View, Image, Text, TouchableOpacity } from 'react-native'
 import { RP } from '../../utils/constants/routes.constants'
 import { ImgBackground } from '../../components/ImgBackground/ImgBackground'
 import { styles } from './styles'
+import { useQuery } from '../../hooks/useQuery'
+import api from '../../api'
 
 const Phases = ({ navigation }) => {
+    const { data, loading, error } = useQuery({
+        functionFetch: api.phases.getPhases,
+    })
+
+    console.log(data)
+
     return (
         <ImgBackground title='Fases'>
             <View style={styles.body}>

@@ -15,6 +15,7 @@ import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
+import { RP } from '../../../utils/constants/routes.constants'
 
 export const SignUpPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
@@ -27,9 +28,9 @@ export const SignUpPlayer = ({ navigation }) => {
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
 
-    const onCompleted = () => console.log('success', data)
+    const onCompleted = () => navigation.navigate(RP.listPlayers)
 
-    const onError = () => console.log('Fail', error)
+    const onError = err => console.warn('Fail', err)
 
     const [mutation, { loading, error, data }] = useMutation(
         { functionFetch: api.player.signUpPlayer },
@@ -54,7 +55,15 @@ export const SignUpPlayer = ({ navigation }) => {
         validateOnChange: true,
         validateOnBlur: true,
         onSubmit: value => {
-            mutation({ ...values, value })
+            const form = new FormData()
+
+            Object.entries(value).forEach(([key, value]) => {
+                console.log([key, value])
+
+                form.append(key, value)
+            })
+
+            mutation(form)
         },
     })
 
@@ -66,12 +75,7 @@ export const SignUpPlayer = ({ navigation }) => {
         nextStep(SignPlayerSchema[currentStep], values, setErrors, setTouched)
     }
 
-    const onFinish = () =>
-        isLastStep
-            ? console.log('Step Values:', {
-                  values,
-              })
-            : onNext()
+    const onFinish = () => (isLastStep ? handleSubmit() : onNext())
 
     const getStepValues = step => {
         switch (step) {
@@ -108,7 +112,6 @@ export const SignUpPlayer = ({ navigation }) => {
         const stepErrors = {}
         const stepTouched = {}
 
-        // Filtrar errores y touched states según el paso actual
         Object.keys(stepValues).forEach(key => {
             if (errors[key]) stepErrors[key] = errors[key]
             if (touched[key]) stepTouched[key] = touched[key]
@@ -123,6 +126,8 @@ export const SignUpPlayer = ({ navigation }) => {
                         touched={stepTouched}
                         onBlur={handleBlur}
                         handleChange={handleChange}
+                        setFieldValue={setFieldValue}
+                        setFieldTouched={setFieldTouched}
                     />
                 )
             case 1:
