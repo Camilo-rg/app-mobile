@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
     body: {
@@ -9,10 +9,25 @@ export const styles = StyleSheet.create({
         marginBottom: 50,
         backgroundColor: 'rgba(255, 232, 255,  0.5)',
         borderRadius: 20,
+        justifyContent: 'space-evenly', // Espaciado uniforme entre filas
+        paddingVertical: 20,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'space-around', // Espaciado uniforme entre tarjetas
+        width: '100%',
+        marginVertical: 10, // Espaciado entre filas
+    },
+    singleCardRow: {
+        flexDirection: 'row',
+        justifyContent: 'center', // Centrar la tarjeta única
+        width: '100%',
+        marginVertical: 10,
     },
     bodyContainer: {
         flex: 1,
         flexDirection: 'row',
+        justifyContent: 'center',
     },
     menuBox: {
         backgroundColor: 'rgba(0, 191, 255, 0.7)',
@@ -23,12 +38,6 @@ export const styles = StyleSheet.create({
         justifyContent: 'center',
         margin: 10,
         shadowColor: 'black',
-        /* shadowOpacity: 0.5,
-        shadowOffset: {
-            height: 2,
-            width: -2,
-        },
-        elevation: 10, */
         shadowOffset: {
             width: 5,
             height: 5,
@@ -47,4 +56,4 @@ export const styles = StyleSheet.create({
         color: 'black',
         textAlign: 'center',
     },
-})
+});

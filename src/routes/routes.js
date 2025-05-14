@@ -1,7 +1,6 @@
 import Login from '../views/public/Login'
 import phases from '../views/phases/Phases'
 import Registro from '../views/Login/Registro'
-import SignPlayer from '../views/public/SignPlayer'
 import Act1S from '../views/phases/selection/Actividad1S'
 import Act2S from '../views/phases/selection/Actividad2S'
 import Act3S from '../views/phases/selection/Actividad3S'
@@ -37,18 +36,22 @@ import { RP } from '../utils/constants/routes.constants'
 export const publicRoutes = [
     { name: RP.login, component: Login, orientation: '' },
     { name: RP.signup, component: Registro, orientation: '' },
+    
+]
 
 export const privateRoutes = [
+    {
+        name: RP.listPlayers,
+        component: ListPlayers,
+        orientation: 'PORTRAIT',
+        title: '',
+    },
     {
         name: RP.signUpPlayer,
         component: SignUpPlayer,
         orientation: 'PORTRAIT',
         title: '',
-    }, */
-    
-]
-
-export const privateRoutes = [
+    },
     { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
     { name: RP.actividad1A, component: Act1A, orientation: 'LANDSCAPE', title: '' },
     { name: RP.actividad2A, component: Act2A, orientation: 'LANDSCAPE', title: '' },
