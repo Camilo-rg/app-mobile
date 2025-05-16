@@ -40,7 +40,7 @@ export const publicRoutes = [
 ]
 
 export const privateRoutes = [
-    {
+    /* {
         name: RP.listPlayers,
         component: ListPlayers,
         orientation: 'PORTRAIT',
@@ -51,7 +51,7 @@ export const privateRoutes = [
         component: SignUpPlayer,
         orientation: 'PORTRAIT',
         title: '',
-    },
+    }, */
     { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
     { name: RP.actividad1A, component: Act1A, orientation: 'LANDSCAPE', title: '' },
     { name: RP.actividad2A, component: Act2A, orientation: 'LANDSCAPE', title: '' },

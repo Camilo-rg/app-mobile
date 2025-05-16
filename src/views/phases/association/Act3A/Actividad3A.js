@@ -17,7 +17,7 @@ import { imagenes, celebracion, animaciones } from "./componentes3a/assets";
 import Juego from "./componentes3a/Juego";
 import { RP } from "../../../../utils/constants/routes.constants";
 
-const MAX_ERRORES = 15;
+const MAX_ERRORES = 10;
 const TITULO = "Actividad 3: Juntando correspondientes"; 
 //Descripcion es texto que se reproduce al iniciar.
 
