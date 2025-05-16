@@ -9,4 +9,5 @@ export const Title = {
     innocentlyLearning: 'Aprendiendo inocentemente',
     verified: 'Has verificado exitosamente la cuenta',
     editObj: 'Editar {{obj}}',
+    phases: 'Fases',
 }
