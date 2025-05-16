@@ -15,12 +15,12 @@ import SignUpPlayer from '../views/public/SignUpPlayer'
 import Act1D from '../views/phases/denomination/Actividad1D'
 import Act2D from '../views/phases/denomination/Actividad2D'
 import Act3D from '../views/phases/denomination/Act3D/Actividad3D'
-import Act4D from '../views/phases/denomination/Act4D/Actividad4D'
+import Act4D from '../views/phases/denomination/act4D/Actividad4D'
 import Act5D from '../views/phases/denomination/Actividad5D'
 import Act1C from '../views/phases/classification/Actividad1C'
 import Act2C from '../views/phases/classification/Actividad2C'
 import Act3C from '../views/phases/classification/Act3C/Actividad3C'
-import Act4C from '../views/phases/classification/Act4C/Actividad4C'
+import Act4C from '../views/phases/classification/act4C/Actividad4C'
 import Act5cL1 from '../views/phases/classification/level1/Actividad5cL1'
 import Act5cL2 from '../views/phases/classification/level2/Actividad5cL2'
 import Act5cL3 from '../views/phases/classification/level3/Actividad5cL3'
@@ -31,16 +31,16 @@ import { ListPlayers } from '../views/private/ListPlayers'
 
 import { RP } from '../utils/constants/routes.constants'
 
-
-
 export const publicRoutes = [
     { name: RP.login, component: Login, orientation: '' },
     { name: RP.signup, component: Registro, orientation: '' },
-    
 ]
 
+const obj = { orientation: 'LANDSCAPE', title: '' }
+
 export const privateRoutes = [
-    /* {
+    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
+    {
         name: RP.listPlayers,
         component: ListPlayers,
         orientation: 'PORTRAIT',
@@ -51,47 +51,30 @@ export const privateRoutes = [
         component: SignUpPlayer,
         orientation: 'PORTRAIT',
         title: '',
-    }, */
-    { name: RP.phases, component: phases, orientation: 'PORTRAIT', title: '' },
-    { name: RP.actividad1A, component: Act1A, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad2A, component: Act2A, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad3A, component: Act3A, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad4A, component: Act4A, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad5A, component: Act5A, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad1S, component: Act1S, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad2S, component: Act2S, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad3S, component: Act3S, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad4S, component: Act4S, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad5S, component: Act5S, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad1C, component: Act1C, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad2C, component: Act2C, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad3C, component: Act3C, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad4C, component: Act4C, orientation: 'LANDSCAPE', title: '' },
-    {
-        name: RP.actividad5cL1,
-        component: Act5cL1,
-        orientation: 'LANDSCAPE',
-        title: '',
     },
-    {
-        name: RP.actividad5cL2,
-        component: Act5cL2,
-        orientation: 'LANDSCAPE',
-        title: '',
-    },
-    {
-        name: RP.actividad5cL3,
-        component: Act5cL3,
-        orientation: 'LANDSCAPE',
-        title: '',
-    },
-    { name: RP.actividad1D, component: Act1D, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad2D, component: Act2D, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad3D, component: Act3D, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad4D, component: Act4D, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad5D, component: Act5D, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad1G, component: Act1G, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad2G, component: Act2G, orientation: 'LANDSCAPE', title: '' },
-    { name: RP.actividad4G, component: Act4G, orientation: 'LANDSCAPE', title: '' },
-    
+    { name: RP.association.three, component: Act1A, ...obj },
+    { name: RP.association.two, component: Act2A, ...obj },
+    { name: RP.association.one, component: Act3A, ...obj },
+    { name: RP.association.four, component: Act4A, ...obj },
+    { name: RP.association.five, component: Act5A, ...obj },
+    { name: RP.selection.one, component: Act1S, ...obj },
+    { name: RP.selection.two, component: Act2S, ...obj },
+    { name: RP.selection.three, component: Act3S, ...obj },
+    { name: RP.selection.four, component: Act4S, ...obj },
+    { name: RP.selection.five, component: Act5S, ...obj },
+    { name: RP.classification.one, component: Act1C, ...obj },
+    { name: RP.classification.two, component: Act2C, ...obj },
+    { name: RP.classification.three, component: Act3C, ...obj },
+    { name: RP.classification.four, component: Act4C, ...obj },
+    { name: RP.classification.five.one, component: Act5cL1, ...obj },
+    { name: RP.classification.five.two, component: Act5cL2, ...obj },
+    { name: RP.classification.five.three, component: Act5cL3, ...obj },
+    { name: RP.denomination.one, component: Act1D, ...obj },
+    { name: RP.denomination.two, component: Act2D, ...obj },
+    { name: RP.denomination.three, component: Act3D, ...obj },
+    { name: RP.denomination.four, component: Act4D, ...obj },
+    { name: RP.denomination.five, component: Act5D, ...obj },
+    { name: RP.globalization.one, component: Act1G, ...obj },
+    { name: RP.globalization.two, component: Act2G, ...obj },
+    { name: RP.globalization.four, component: Act4G, ...obj },
 ]

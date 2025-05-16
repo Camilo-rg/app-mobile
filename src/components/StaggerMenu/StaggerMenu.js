@@ -9,7 +9,7 @@ import { styles } from './styles'
 import { logout } from '../../services/Auth/auth.slice'
 import { SpeedDial } from 'react-native-elements'
 
-export default () => {
+export const StaggerMenu = () => {
     const { navigate } = useNavigation()
     const { formatMessage } = useIntl()
     const dispatch = useDispatch()
@@ -42,6 +42,22 @@ export default () => {
                 }}
             />
             <SpeedDial.Action
+                title={formatMessage({ id: 'title.phases' })}
+                color={styles.SpeedDial.color}
+                onPress={() => {
+                    navigate(RP.phases)
+                    close()
+                }}
+                titleStyle={{
+                    backgroundColor: styles.icon.color,
+                    color: styles.SpeedDial.color,
+                }}
+                icon={{
+                    name: 'home',
+                    color: styles.icon.color,
+                }}
+            />
+            <SpeedDial.Action
                 title={formatMessage({ id: 'text.logout' })}
                 titleStyle={{
                     backgroundColor: styles.icon.color,
@@ -54,3 +70,5 @@ export default () => {
         </SpeedDial>
     )
 }
+
+export default StaggerMenu

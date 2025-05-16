@@ -1,5 +1,5 @@
 import { useFormik } from 'formik'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { AntDesign } from '@expo/vector-icons'
 import { View, TouchableOpacity, Text } from 'react-native'
 
@@ -32,7 +32,7 @@ export const SignUpPlayer = ({ navigation }) => {
 
     const onError = err => console.warn('Fail', err)
 
-    const [mutation, { loading, error, data }] = useMutation(
+    const [mutation /* { loading, error, data } */] = useMutation(
         { functionFetch: api.player.signUpPlayer },
         onCompleted,
         onError
@@ -79,19 +79,19 @@ export const SignUpPlayer = ({ navigation }) => {
 
     const getStepValues = step => {
         switch (step) {
-            case 0: // Step One - Personal Information
+            case 0:
                 return {
                     avatar: values.avatar,
                     name: values.name,
                     birthdate: values.birthdate,
                 }
-            case 1: // Step Two - Education and Socioeconomic
+            case 1:
                 return {
                     socioeconomicStratum: values.socioeconomicStratum,
                     typeSchool: values.typeSchool,
                     educationLevel: values.educationLevel,
                 }
-            case 2: // Step Three - Medical Information
+            case 2:
                 return {
                     familyHistory: values.familyHistory,
                     comorbidity: values.comorbidity,
@@ -113,6 +113,8 @@ export const SignUpPlayer = ({ navigation }) => {
         const stepTouched = {}
 
         Object.keys(stepValues).forEach(key => {
+            console.log(stepValues)
+
             if (errors[key]) stepErrors[key] = errors[key]
             if (touched[key]) stepTouched[key] = touched[key]
         })
