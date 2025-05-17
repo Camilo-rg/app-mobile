@@ -74,7 +74,7 @@ export const privateRoutes = [
     { name: RP.denomination.three, component: Act3D, ...obj },
     { name: RP.denomination.four, component: Act4D, ...obj },
     { name: RP.denomination.five, component: Act5D, ...obj },
-    { name: RP.globalization.one, component: Act1G, ...obj },
-    { name: RP.globalization.two, component: Act2G, ...obj },
-    { name: RP.globalization.four, component: Act4G, ...obj },
+    { name: RP.generalization.one, component: Act1G, ...obj },
+    { name: RP.generalization.two, component: Act2G, ...obj },
+    { name: RP.generalization.four, component: Act4G, ...obj },
 ]

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as ImagePicker from 'expo-image-picker'
 import { successMessage } from '../utils/notifications/message.actions'
+import { Alert } from 'react-native'
 
 export const usePickImage = ({ handleChange }) => {
     const [image, setImage] = useState(null)
@@ -9,7 +10,7 @@ export const usePickImage = ({ handleChange }) => {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
 
         if (status !== 'granted') {
-            alert('Permission to access media library is required!')
+            Alert('Permission to access media library is required!')
             return
         }
 
@@ -21,18 +22,18 @@ export const usePickImage = ({ handleChange }) => {
         })
 
         if (!result.canceled) {
-            console.log('result:', result)
-            const selectedImageUri = result.assets[0].uri
-            const selectFile = result.assets
-            setImage(selectedImageUri)
+            const selectedAsset = result.assets[0]
+            setImage(selectedAsset.uri)
 
-            return { uri: selectedImageUri, asset: selectFile }
+            // Devolvemos el asset completo
+            return selectedAsset
         }
         return null
     }
+
     const handleDelImagePick = () => {
         setImage(null)
-        handleChange('')
+        handleChange(null)
         successMessage('Deleted Image')
     }
 

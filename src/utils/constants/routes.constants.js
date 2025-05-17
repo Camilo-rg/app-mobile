@@ -36,7 +36,7 @@ export const RP = {
         four: 'actividad4D',
         five: 'actividad5D',
     },
-    globalization: {
+    generalization: {
         one: 'actividad1G',
         two: 'actividad2G',
         four: 'actividad4G',

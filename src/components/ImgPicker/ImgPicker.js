@@ -1,6 +1,5 @@
-import { Fragment } from 'react'
 import { MaterialIcons } from '@expo/vector-icons'
-import { Image, TouchableOpacity, View } from 'react-native'
+import { Image, TouchableOpacity } from 'react-native'
 
 import { usePickImage } from '../../hooks/usePickImage'
 
@@ -8,34 +7,32 @@ import { styles } from './styles'
 import { Card } from 'react-native-elements'
 
 export const ImgPicker = ({ value, handleChange }) => {
-    const { pickImage, handleDelImagePick, takePhoto } = usePickImage({
+    const { pickImage, handleDelImagePick } = usePickImage({
         handleChange,
     })
 
     const handleImagePick = async () => {
         const selectedImage = await pickImage()
-        if (selectedImage) handleChange(selectedImage)
+        if (selectedImage) {
+            // Guardamos el objeto completo que incluye uri y asset
+            handleChange(selectedImage)
+        }
     }
 
-    console.log('ImgPicker value:', value)
-    return value ? (
-        <Card containerStyle={styles.card}>
-            <Image source={{ uri: value }} style={styles.image} />
+    // Extraemos la URI del valor para mostrar la imagen
+    const imageUri = value?.uri || value
 
-            <TouchableOpacity
-                onPress={handleDelImagePick}
-                children={
-                    <MaterialIcons name='delete-forever' style={styles.closeIcon} />
-                }
-            />
+    return imageUri ? (
+        <Card containerStyle={styles.card}>
+            <Image source={{ uri: imageUri }} style={styles.image} />
+            <TouchableOpacity onPress={handleDelImagePick}>
+                <MaterialIcons name='delete-forever' style={styles.closeIcon} />
+            </TouchableOpacity>
         </Card>
     ) : (
-        <TouchableOpacity
-            onPress={handleImagePick}
-            children={
-                <MaterialIcons name='add-a-photo' style={styles.icon} size={100} />
-            }
-        />
+        <TouchableOpacity onPress={handleImagePick}>
+            <MaterialIcons name='add-a-photo' style={styles.icon} size={100} />
+        </TouchableOpacity>
     )
 }
 

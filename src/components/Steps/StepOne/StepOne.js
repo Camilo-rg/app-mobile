@@ -10,23 +10,19 @@ import { styles } from './styles'
 
 export const StepOne = ({ ...props }) => {
     const { formatMessage } = useIntl()
-    const { values, errors, touched, handleChange, onBlur } = props
-
-    console.log('StepOne values:', values)
-    console.log('StepOne errors:', errors)
-    console.log('StepOne touched:', touched)
+    const { values, errors, touched, handleChange, onBlur, setFieldValue } = props
 
     return (
         <View style={styles.container}>
             <ImgPicker
-                value={values.avatar?.uri}
+                value={values.avatar}
                 handleChange={newImage => {
-                    handleChange('avatar')(newImage)
+                    setFieldValue('avatar', newImage)
                 }}
             />
-            {/*       {errors.avatar && (
+            {errors.avatar && (
                 <ErrorMessages style={styles.error} message={errors.avatar} />
-            )} */}
+            )}
             <Text style={styles.label}>
                 {formatMessage({ id: 'text.fullName' })}
             </Text>

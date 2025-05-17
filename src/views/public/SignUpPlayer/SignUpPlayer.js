@@ -28,8 +28,10 @@ export const SignUpPlayer = ({ navigation }) => {
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
 
-    const onCompleted = () => navigation.navigate(RP.listPlayers)
-
+    const onCompleted = () => {
+        console.log('introoo')
+        navigation.navigate(RP.listPlayers)
+    }
     const onError = err => console.warn('Fail', err)
 
     const [mutation /* { loading, error, data } */] = useMutation(
@@ -54,16 +56,51 @@ export const SignUpPlayer = ({ navigation }) => {
         validationSchema: SignPlayerSchema[currentStep],
         validateOnChange: true,
         validateOnBlur: true,
-        onSubmit: value => {
-            const form = new FormData()
+        onSubmit: async value => {
+            try {
+                console.log('Form values before submission:', value)
+                const form = new FormData()
 
-            Object.entries(value).forEach(([key, value]) => {
-                console.log([key, value])
+                // Helper function to append nested objects
+                const appendFormData = (data, parentKey) => {
+                    Object.entries(data).forEach(([key, value]) => {
+                        const formKey = parentKey ? `${parentKey}[${key}]` : key
 
-                form.append(key, value)
-            })
+                        if (formKey === 'avatar' && value) {
+                            // Manejar el avatar como un archivo
+                            const imageFile = {
+                                uri: value.uri,
+                                type: value.mimeType || 'image/jpeg',
+                                name: value.fileName || 'photo.jpg',
+                            }
+                            console.log('Appending avatar:', imageFile)
+                            form.append('avatar', imageFile)
+                        } else if (
+                            typeof value === 'object' &&
+                            value !== null &&
+                            !(value instanceof File) &&
+                            !(value instanceof Blob)
+                        ) {
+                            // Si es un objeto anidado (pero no un File/Blob como el avatar), aplanar recursivamente
+                            appendFormData(value, formKey)
+                        } else if (value !== null && value !== undefined) {
+                            // Para valores primitivos y el archivo avatar
+                            console.log(`Appending ${formKey}:`, value)
+                            form.append(formKey, value)
+                        }
+                        // Ignorar valores null o undefined
+                    })
+                }
 
-            mutation(form)
+                // Empezar a aplanar desde los valores raíz del formulario
+                appendFormData(value)
+
+                console.log('FormData being sent:', form)
+                const response = await mutation(form)
+                console.log('Server response:', response)
+            } catch (error) {
+                console.error('Error submitting form:', error)
+            }
         },
     })
 
@@ -87,6 +124,8 @@ export const SignUpPlayer = ({ navigation }) => {
                 }
             case 1:
                 return {
+                    department: values.department,
+                    municipality: values.municipality,
                     socioeconomicStratum: values.socioeconomicStratum,
                     typeSchool: values.typeSchool,
                     educationLevel: values.educationLevel,
