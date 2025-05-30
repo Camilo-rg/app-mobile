@@ -304,7 +304,7 @@ const Act1S = ({ navigation }) => {
                     <View>
                         <TouchableOpacity
                             onPress={() => {
-                                navigation.navigate(RP.actividad2S)
+                                navigation.navigate(RP.selection.two)
                             }}
                         >
                             <Text style={styles.txtpuntaje}>PUNTAJE</Text>

@@ -642,7 +642,7 @@ const Act2G = ({ navigation }) => {
                 <BlurView intensity={200} style={styles.blurPuntaje}>
                     <TouchableOpacity 
                     onPress={() => {
-                        navigation.navigate(RP.actividad4G)
+                        navigation.navigate(RP.generalization.four)
                         }}>
                             <View>
                                 <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>

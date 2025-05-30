@@ -392,7 +392,7 @@ const Act5cL1 = ({ navigation }) => {
                                                                 'Navegación a level2'
                                                             )
                                                             navigation.navigate(
-                                                                RP.actividad5cL2
+                                                                RP.classification.five.two
                                                             )
                                                             resetItemsPosition()
                                                             shuffleItems()

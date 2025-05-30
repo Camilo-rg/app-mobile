@@ -17,6 +17,7 @@ import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { RP } from '../../../utils/constants/routes.constants'
+import { useNavigationBuilder } from '@react-navigation/native'
 
 const DragAndDropImage = ({ image, onDrop, isActive }) => {
     const position = useRef(new Animated.ValueXY()).current

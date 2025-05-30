@@ -20,7 +20,7 @@ const patines = [
 const paula = { nombre: patines[4].nombre, imagen: patines[4].imagen };
 const jesus = { nombre: patines[1].nombre, imagen: patines[1].imagen };
 
-const MENSAJE_INICIAL = "Ayuda a Paula y Jesús a escojer sus patines.";
+const MENSAJE_INICIAL = "Ayuda a Paula y Jesús a escoger sus patines.";
 const MENSAJE_INICIAL_2 = "Arrastra los patines del estante hacia ellos. ";
 const MENSAJE_COMPLETADO = "¡Bien hecho!";
 

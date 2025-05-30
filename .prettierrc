@@ -4,7 +4,7 @@
     "BracketSameLine": false,
     "semi": false,
     "singleQuote": true,
-    "tabWidth": 4,
+    "tabWidth": 2,
     "printWidth": 85,
     "jsxSingleQuote": true
   }

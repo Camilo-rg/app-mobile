@@ -14,6 +14,7 @@ import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 import { imagenes } from '../../../components/assets'
 import { RP } from '../../../utils/constants/routes.constants'
+import * as NavigationBar from 'expo-navigation-bar'
 
 const objetosAprendizaje = [
     {
@@ -89,6 +90,7 @@ const Act3S = ({ navigation }) => {
         navigation.setOptions({
             headerShown: false,
         })
+        NavigationBar.setVisibilityAsync('hidden');
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
         const primerNivel = generarNivelAleatorio()
         setNivelActual(primerNivel)
@@ -196,7 +198,7 @@ const Act3S = ({ navigation }) => {
                 <>
                     <View style={{ marginLeft: 46, alignSelf: 'flex-start' }}>
                         <Text style={styles.instructions1}>
-                            Actividad 3: Seleccionador inteligente
+                            Actividad 3: Selector inteligente
                         </Text>
                     </View>
                     <View style={styles.innerContainer}>
@@ -284,7 +286,7 @@ const Act3S = ({ navigation }) => {
                                         { fontSize: 18, color: 'red' },
                                     ]}
                                 >
-                                    Errores{' '}
+                                    Intentos{' '}
                                 </Text>
                                 <Text
                                     style={[
