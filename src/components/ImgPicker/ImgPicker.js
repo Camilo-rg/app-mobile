@@ -5,9 +5,10 @@ import { usePickImage } from '../../hooks/usePickImage'
 
 import { styles } from './styles'
 import { Card } from 'react-native-elements'
+import { useEffect } from 'react'
 
 export const ImgPicker = ({ value, handleChange }) => {
-    const { pickImage, handleDelImagePick } = usePickImage({
+    const { pickImage, handleDelImagePick, image } = usePickImage({
         handleChange,
     })
 
@@ -20,7 +21,9 @@ export const ImgPicker = ({ value, handleChange }) => {
     }
 
     // Extraemos la URI del valor para mostrar la imagen
-    const imageUri = value?.uri || value
+    const imageUri = value?.uri || value || image
+
+    useEffect(() => {}, [image])
 
     return imageUri ? (
         <Card containerStyle={styles.card}>

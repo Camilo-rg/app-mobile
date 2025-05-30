@@ -17,7 +17,6 @@ const Phases = ({ navigation }) => {
     })
 
     const payload = data.payload ?? []
-    console.log(payload)
 
     const rows = [[payload[0], payload[1]], [payload[2]], [payload[3], payload[4]]]
 

@@ -13,7 +13,7 @@ export const SignPlayerSchema = [
             .required('Name is required')
             .min(2, 'Name must be at least 2 characters long')
             .max(20, 'Name must be at least 2 characters long'),
-        birthdate: Yup.date()
+        birthDate: Yup.date()
             .required('Birthdate is required')
             .transform((value, originalValue) => {
                 const parsedDate = new Date(originalValue)
@@ -153,13 +153,13 @@ export const SignPlayerSchema = [
 export const initialValues = {
     avatar: null,
     name: '',
-    birthdate: null,
+    gender: '',
+    birthDate: null,
     socioeconomicStratum: '',
     typeSchool: '',
     educationLevel: '',
     familyHistory: '',
     comorbidity: false,
-    department: '',
     municipality: '',
     intelligenceTest: {
         yes: false,

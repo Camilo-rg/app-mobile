@@ -16,6 +16,7 @@ import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
 import { RP } from '../../../utils/constants/routes.constants'
+import { formatForm } from '../../../utils/functions/formatForm'
 
 export const SignUpPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
@@ -29,7 +30,6 @@ export const SignUpPlayer = ({ navigation }) => {
         useStep(steps)
 
     const onCompleted = () => {
-        console.log('introoo')
         navigation.navigate(RP.listPlayers)
     }
     const onError = err => console.warn('Fail', err)
@@ -40,6 +40,14 @@ export const SignUpPlayer = ({ navigation }) => {
         onError
     )
 
+    const handleOnSubmit = async value => {
+        try {
+            const res = await mutation(formatForm(value))
+            console.log('Server response:', res)
+        } catch (error) {
+            console.error('Error submitting form:', error)
+        }
+    }
     const {
         handleChange,
         handleBlur,
@@ -56,52 +64,7 @@ export const SignUpPlayer = ({ navigation }) => {
         validationSchema: SignPlayerSchema[currentStep],
         validateOnChange: true,
         validateOnBlur: true,
-        onSubmit: async value => {
-            try {
-                console.log('Form values before submission:', value)
-                const form = new FormData()
-
-                // Helper function to append nested objects
-                const appendFormData = (data, parentKey) => {
-                    Object.entries(data).forEach(([key, value]) => {
-                        const formKey = parentKey ? `${parentKey}[${key}]` : key
-
-                        if (formKey === 'avatar' && value) {
-                            // Manejar el avatar como un archivo
-                            const imageFile = {
-                                uri: value.uri,
-                                type: value.mimeType || 'image/jpeg',
-                                name: value.fileName || 'photo.jpg',
-                            }
-                            console.log('Appending avatar:', imageFile)
-                            form.append('avatar', imageFile)
-                        } else if (
-                            typeof value === 'object' &&
-                            value !== null &&
-                            !(value instanceof File) &&
-                            !(value instanceof Blob)
-                        ) {
-                            // Si es un objeto anidado (pero no un File/Blob como el avatar), aplanar recursivamente
-                            appendFormData(value, formKey)
-                        } else if (value !== null && value !== undefined) {
-                            // Para valores primitivos y el archivo avatar
-                            console.log(`Appending ${formKey}:`, value)
-                            form.append(formKey, value)
-                        }
-                        // Ignorar valores null o undefined
-                    })
-                }
-
-                // Empezar a aplanar desde los valores raíz del formulario
-                appendFormData(value)
-
-                console.log('FormData being sent:', form)
-                const response = await mutation(form)
-                console.log('Server response:', response)
-            } catch (error) {
-                console.error('Error submitting form:', error)
-            }
-        },
+        onSubmit: async value => handleOnSubmit(value),
     })
 
     useEffect(() => headerShows(navigation), [])
@@ -120,11 +83,11 @@ export const SignUpPlayer = ({ navigation }) => {
                 return {
                     avatar: values.avatar,
                     name: values.name,
-                    birthdate: values.birthdate,
+                    gender: values.gender,
+                    birthDate: values.birthDate,
                 }
             case 1:
                 return {
-                    department: values.department,
                     municipality: values.municipality,
                     socioeconomicStratum: values.socioeconomicStratum,
                     typeSchool: values.typeSchool,
@@ -152,8 +115,6 @@ export const SignUpPlayer = ({ navigation }) => {
         const stepTouched = {}
 
         Object.keys(stepValues).forEach(key => {
-            console.log(stepValues)
-
             if (errors[key]) stepErrors[key] = errors[key]
             if (touched[key]) stepTouched[key] = touched[key]
         })

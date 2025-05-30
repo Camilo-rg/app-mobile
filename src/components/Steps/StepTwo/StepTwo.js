@@ -8,32 +8,24 @@ import { useQuery } from '../../../hooks/useQuery'
 import api from '../../../api'
 import Loading from '../../Loading/Loading'
 
-export const StepTwo = ({
-    values,
-    errors = {},
-    touched,
-    setFieldValue,
-    setFieldTouched = false,
-}) => {
-    const { data: departments, loading } = useQuery({
-        functionFetch: api.location.getDepartments,
-    })
-    const { data: municipalities } = useQuery({
+export const StepTwo = ({ ...props }) => {
+    const {
+        values,
+        errors = {},
+        touched,
+        setFieldValue,
+        setFieldTouched = false,
+    } = props
+
+    const { data: municipalities, loading } = useQuery({
         functionFetch: api.location.getMunicipalities,
     })
 
     if (loading) return <Loading loading={loading} />
+
     const renderStepTwo = styles => {
         return (
             <>
-                <SelectItems
-                    title='Department'
-                    data={departments?.payload}
-                    setFieldValue={setFieldValue}
-                    setFieldTouched={setFieldTouched}
-                    name='department'
-                    value={values.department}
-                />
                 <SelectItems
                     title='Municipality'
                     data={municipalities?.payload}
@@ -45,6 +37,7 @@ export const StepTwo = ({
 
                 {DataStep2?.map(({ name, data, label }) => {
                     const hasError = touched[name] && errors[name]
+
                     return (
                         <View key={name}>
                             <SelectItems
