@@ -7,24 +7,35 @@ import { ErrorMessages } from '../../ErrorMessage'
 import useIntl from '../../../hooks/useIntl'
 
 import { styles } from './styles'
+import SelectItems from '../../SelectItems'
+import { useQuery } from '../../../hooks/useQuery'
+import api from '../../../api'
 
 export const StepOne = ({ ...props }) => {
     const { formatMessage } = useIntl()
-    const { values, errors, touched, handleChange, onBlur } = props
+    const {
+        values,
+        errors,
+        touched,
+        handleChange,
+        onBlur,
+        setFieldValue,
+        setFieldTouched,
+    } = props
 
-    console.log('StepOne values:', values)
-    console.log('StepOne errors:', errors)
-    console.log('StepOne touched:', touched)
+    const { data } = useQuery({ functionFetch: api.genders.getGenders })
+
+    const payload = data.payload ?? []
 
     return (
         <View style={styles.container}>
             <ImgPicker
-                value={values.avatar?.uri}
+                value={values.avatar}
                 handleChange={newImage => {
-                    handleChange('avatar')(newImage)
+                    setFieldValue('avatar', newImage)
                 }}
             />
-            {/*       {errors.avatar && (
+            {/*  {errors.avatar && (
                 <ErrorMessages style={styles.error} message={errors.avatar} />
             )} */}
             <Text style={styles.label}>
@@ -40,13 +51,25 @@ export const StepOne = ({ ...props }) => {
             {errors.name && touched.name && (
                 <ErrorMessages style={styles.error} message={errors.name} />
             )}
+            <SelectItems
+                title='Gender'
+                data={payload}
+                setFieldValue={setFieldValue}
+                setFieldTouched={setFieldTouched}
+                name='gender'
+                value={values.gender}
+            />
+            {errors.gender && touched.gender && (
+                <ErrorMessages style={styles.error} message={errors.gender} />
+            )}
+
             <Dates
-                value={values.birthdate}
-                handleChange={date => handleChange('birthdate')(date)}
+                value={values.birthDate}
+                handleChange={date => handleChange('birthDate')(date)}
                 styles={styles}
             />
-            {errors.birthdate && (
-                <ErrorMessages style={styles.error} message={errors.birthdate} />
+            {errors.birthDate && (
+                <ErrorMessages style={styles.error} message={errors.birthDate} />
             )}
         </View>
     )

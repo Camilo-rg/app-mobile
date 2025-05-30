@@ -16,12 +16,14 @@ export const useMutation = (
         setReq({ loading: true, error: false, data: {} })
         try {
             const data = await functionFetch(variables)
+
             if (
                 VALIDATE_CASES.includes(data.statusCode) &&
                 data.status === ENUM_STATUS.success
             ) {
                 setReq({ data, loading: false })
                 if (onCompleted) onCompleted({ data, variables })
+
                 return data
             } else {
                 setReq({ loading: false, error: data })

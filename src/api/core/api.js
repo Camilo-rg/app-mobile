@@ -20,28 +20,48 @@ const Query = async ({ url, params }) => {
 
 const Mutation = async ({ url, body, params, method }) => {
     const newUrl = getUrl({ url, params })
-    console.warn(newUrl)
+    console.warn('Sending request to:', newUrl)
+
+    // Determinar si el body es FormData
+    const isFormData = body instanceof FormData
+
+    // Obtener los headers usando getHeader
+    const headers = getHeader(await GetItem({}))
+
+    // Si es FormData, eliminar el Content-Type para que el navegador lo establezca automáticamente
+    // De lo contrario, establecer Content-Type a application/json (como antes)
+    const requestHeaders = isFormData
+        ? headers
+        : { ...headers, 'Content-Type': 'application/json' }
+
+    if (isFormData && requestHeaders['Content-Type']) {
+        delete requestHeaders['Content-Type']
+    }
+
     return Promise.race([
         fetch(newUrl, {
             method,
-            ...getHeader(await GetItem({})),
-            body: JSON.stringify(body),
+            headers: requestHeaders,
+            body: isFormData ? body : JSON.stringify(body),
         }),
         new Promise((_res, rej) =>
             setTimeout(() => rej({ payload: { error: 'TIMEOUT' } }), MAX_TIME_FETCH)
         ),
     ])
         .then(async res => {
-            console.warn('==> start ', res)
+            console.warn('Response status:', res.status)
             if (res.status === 401) {
                 store.dispatch(logout())
                 return res
             }
-            res = await res.json()
-            console.warn('==> end ', res)
-            return res
+            const responseData = await res.json()
+            console.warn('Response data:', responseData)
+            return responseData
         })
-        .catch(err => err)
+        .catch(err => {
+            console.error('Request error:', err)
+            return err
+        })
 }
 
 export { Query, Mutation }

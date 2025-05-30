@@ -2,12 +2,18 @@ import * as Yup from 'yup'
 
 export const SignPlayerSchema = [
     Yup.object({
-        avatar: Yup.string().required('Avatar is required'),
+        avatar: Yup.object()
+            .shape({
+                uri: Yup.string().required('Avatar URI is required'),
+                type: Yup.string(),
+                name: Yup.string(),
+            })
+            .required('Avatar is required'),
         name: Yup.string()
             .required('Name is required')
             .min(2, 'Name must be at least 2 characters long')
             .max(20, 'Name must be at least 2 characters long'),
-        birthdate: Yup.date()
+        birthDate: Yup.date()
             .required('Birthdate is required')
             .transform((value, originalValue) => {
                 const parsedDate = new Date(originalValue)
@@ -145,14 +151,16 @@ export const SignPlayerSchema = [
 ] */
 
 export const initialValues = {
-    avatar: '',
+    avatar: null,
     name: '',
-    birthdate: null,
+    gender: '',
+    birthDate: null,
     socioeconomicStratum: '',
     typeSchool: '',
     educationLevel: '',
     familyHistory: '',
     comorbidity: false,
+    municipality: '',
     intelligenceTest: {
         yes: false,
         description: '',

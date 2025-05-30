@@ -1,4 +1,4 @@
-import { View, TextInput } from 'react-native'
+import { View } from 'react-native'
 import { Text } from 'react-native-elements'
 
 import { styles } from './Styles'
@@ -12,7 +12,7 @@ const CustomCheckbox = ({ ...props }) => {
         description,
         handleChange,
         handleBlur,
-        error,
+
         touched,
         name,
         descriptionName,
@@ -29,7 +29,7 @@ const CustomCheckbox = ({ ...props }) => {
 
     return (
         <View style={styles.container}>
-            <Text children={title} style={styles.checkboxText} />
+            <Text style={styles.checkboxText}>{title}</Text>
             <ChecksValidations
                 titleT='Si'
                 titleF='No'

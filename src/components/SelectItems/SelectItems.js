@@ -6,12 +6,12 @@ import { styles } from './styles'
 export const SelectItems = ({ ...props }) => {
     const { title, data, setFieldValue, setFieldTouched, name, value, disabled } =
         props
-
     const formattedData =
         data?.map(item => {
             return {
-                label: item.label || item.department || item.municipality,
-                value: item.value || item.department || item.municipality,
+                label: item.label || item.municipality || item.gender,
+                value: item.value || item?._id || item.gender,
+                publicKey: item._id,
             }
         }) ?? []
 

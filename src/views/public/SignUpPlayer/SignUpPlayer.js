@@ -16,6 +16,7 @@ import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
 import { RP } from '../../../utils/constants/routes.constants'
+import { formatForm } from '../../../utils/functions/formatForm'
 
 export const SignUpPlayer = ({ navigation }) => {
     const { formatMessage } = useIntl()
@@ -28,8 +29,9 @@ export const SignUpPlayer = ({ navigation }) => {
     const { currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
         useStep(steps)
 
-    const onCompleted = () => navigation.navigate(RP.listPlayers)
-
+    const onCompleted = () => {
+        navigation.navigate(RP.listPlayers)
+    }
     const onError = err => console.warn('Fail', err)
 
     const [mutation /* { loading, error, data } */] = useMutation(
@@ -38,6 +40,14 @@ export const SignUpPlayer = ({ navigation }) => {
         onError
     )
 
+    const handleOnSubmit = async value => {
+        try {
+            const res = await mutation(formatForm(value))
+            console.log('Server response:', res)
+        } catch (error) {
+            console.error('Error submitting form:', error)
+        }
+    }
     const {
         handleChange,
         handleBlur,
@@ -54,17 +64,7 @@ export const SignUpPlayer = ({ navigation }) => {
         validationSchema: SignPlayerSchema[currentStep],
         validateOnChange: true,
         validateOnBlur: true,
-        onSubmit: value => {
-            const form = new FormData()
-
-            Object.entries(value).forEach(([key, value]) => {
-                console.log([key, value])
-
-                form.append(key, value)
-            })
-
-            mutation(form)
-        },
+        onSubmit: async value => handleOnSubmit(value),
     })
 
     useEffect(() => headerShows(navigation), [])
@@ -83,10 +83,12 @@ export const SignUpPlayer = ({ navigation }) => {
                 return {
                     avatar: values.avatar,
                     name: values.name,
-                    birthdate: values.birthdate,
+                    gender: values.gender,
+                    birthDate: values.birthDate,
                 }
             case 1:
                 return {
+                    municipality: values.municipality,
                     socioeconomicStratum: values.socioeconomicStratum,
                     typeSchool: values.typeSchool,
                     educationLevel: values.educationLevel,
@@ -113,8 +115,6 @@ export const SignUpPlayer = ({ navigation }) => {
         const stepTouched = {}
 
         Object.keys(stepValues).forEach(key => {
-            console.log(stepValues)
-
             if (errors[key]) stepErrors[key] = errors[key]
             if (touched[key]) stepTouched[key] = touched[key]
         })
