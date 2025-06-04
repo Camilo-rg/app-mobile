@@ -1,7 +1,10 @@
 export const formatForm = value => {
     const formData = new FormData()
 
-    formData.append('avatar', value.avatar)
+    // Agregar el avatar primero
+    if (value.avatar) {
+        formData.append('avatar', value.avatar)
+    }
 
     const extractAndAppendSubJsonToFormData = (parentKey, value) => {
         Object.entries(value).forEach(item => {
@@ -10,14 +13,15 @@ export const formatForm = value => {
     }
 
     Object.entries(value).forEach(item => {
-        if (typeof item[1] === 'object' && item[0] !== 'avatar')
+        // Excluir el avatar ya que ya fue agregado
+        if (item[0] === 'avatar') return
+
+        if (typeof item[1] === 'object')
             //caso complejo, diferente a file
             extractAndAppendSubJsonToFormData(item[0], item[1])
         // caso de objectos simples
         else formData.append(item[0], item[1])
     })
 
-    /*    console.log('here ==>', formData)
-     */
     return formData._parts
 }
