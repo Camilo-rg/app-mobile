@@ -10,8 +10,10 @@ import { useFonts } from 'expo-font'
 import store from './src/store/Store'
 import { Akaju, Ocean } from './src/utils/constants/font.constants'
 import { StatusBar } from 'expo-status-bar'
+import * as NavigationBar from 'expo-navigation-bar'
 
 export default function App() {
+  NavigationBar.setVisibilityAsync('hidden')
   const [loaded] = useFonts({ Akaju, Ocean })
 
   if (!loaded) return null

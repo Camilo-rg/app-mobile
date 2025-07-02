@@ -4,7 +4,7 @@ export const styles = StyleSheet.create({
   headerContent: { padding: 20, alignItems: 'center' },
   container: { flex: 1, justifyContent: 'space-between' },
   name: { fontSize: 30, color: '#FFFFFF', fontFamily: 'Ocean' },
-  header: { paddingTop: 4, backgroundColor: 'rgba(66, 224, 185, 0.8)' },
+  header: { backgroundColor: 'rgba(0, 188, 212, 0.7)' },
   avatar: {
     width: 100,
     height: 100,

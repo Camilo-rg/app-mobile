@@ -6,11 +6,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '85%',
-    marginBottom: 50,
-    backgroundColor: 'rgba(255, 232, 255,  0.5)',
+    marginBottom: 80,
     borderRadius: 20,
-    justifyContent: 'space-evenly', // Espaciado uniforme entre filas
+    justifyContent: 'space-between', // Espaciado uniforme entre filas
     paddingVertical: 20,
+    overflow: 'visible', // Para que el borde redondeado funcione correctamente
   },
   row: {
     flexDirection: 'row',
@@ -22,6 +22,5 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center', // Centrar la tarjeta única
     width: '100%',
-    marginVertical: 10,
   },
 })

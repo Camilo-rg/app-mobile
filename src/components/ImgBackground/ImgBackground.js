@@ -7,23 +7,31 @@ import { Image, ImageBackground, Text, TouchableOpacity } from 'react-native'
 
 import StaggerMenu from '../StaggerMenu'
 
-import imgBackground from '../../assets/Actfondos/login1.png'
+import { logout } from '../../services/Auth/auth.slice'
+import imgBackground from '../../assets/Actfondos/login4.png'
 import { headerShows } from '../../utils/functions/headerShows'
 
 import { styles } from './styles'
+import useAuth from '../../hooks/useAuth'
+import { AUTH } from '../../utils/constants/redux.constants'
 
 export const ImgBackground = ({ children, ...props }) => {
   const dispatch = useDispatch()
   const navigation = useNavigation()
   const { title, avatar } = props
+  const { authentication } = useAuth({ reducer: AUTH })
+
   useEffect(() => {
     headerShows(navigation)
   }, [])
 
   const handleLogout = () => dispatch(logout())
-
-  return (
-    <ImageBackground source={imgBackground} style={styles.container}>
+  const renderImgBackground = () => (
+    <ImageBackground
+      source={imgBackground}
+      style={styles.container}
+      resizeMode='stretch'
+    >
       <StatusBar hidden={true} />
       <View style={styles.header}>
         <View style={styles.headerContent}>
@@ -34,7 +42,9 @@ export const ImgBackground = ({ children, ...props }) => {
         </View>
       </View>
       {children}
-      <StaggerMenu />
+      {authentication && <StaggerMenu />}
     </ImageBackground>
   )
+
+  return renderImgBackground()
 }

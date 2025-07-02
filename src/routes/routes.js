@@ -6,10 +6,10 @@ import Act3S from '../views/phases/selection/Actividad3S'
 import Act4S from '../views/phases/selection/Actividad4S'
 import Act5S from '../views/phases/selection/act5S/Actividad5S'
 import Act1A from '../views/phases/association/Act1A/Actividad1A'
-import Act2A from '../views/phases/association/Actividad2A'
+import Act2A from '../views/phases/association/Act2A/Actividad2A'
 import Act3A from '../views/phases/association/Act3A/Actividad3A'
-import Act4A from '../views/phases/association/Actividad4A'
-import Act5A from '../views/phases/association/Actividad5A'
+import Act4A from '../views/phases/association/Act4A/Actividad4A'
+import Act5A from '../views/phases/association/Act5A/Actividad5A'
 import SignUpPlayer from '../views/public/SignUpPlayer'
 import Act1D from '../views/phases/denomination/Actividad1D'
 import Act2D from '../views/phases/denomination/Actividad2D'
@@ -25,12 +25,17 @@ import Act5cL2 from '../views/phases/classification/level2/Actividad5cL2'
 import Act5cL3 from '../views/phases/classification/level3/Actividad5cL3'
 import Act1G from '../views/phases/generalization/Actividad1G'
 import Act2G from '../views/phases/generalization/Actividad2G'
+import Act3G from '../views/phases/generalization/Act3G/Actividad3G'
 import Act4G from '../views/phases/generalization/Act4G/Actividad4G'
+import Act5G from '../views/phases/generalization/Act5G/Actividad5G.js'
 import { ListPlayers } from '../views/private/ListPlayers'
 
 import { RP } from '../utils/constants/routes.constants'
 
-export const publicRoutes = [{ name: RP.login, component: Login, orientation: '' }]
+export const publicRoutes = [
+  { name: RP.generalization.five, component: Act5G, ...obj },
+  { name: RP.login, component: Login, orientation: '' },
+]
 
 const obj = { orientation: 'LANDSCAPE', title: '' }
 
@@ -48,9 +53,9 @@ export const privateRoutes = [
     orientation: 'PORTRAIT',
     title: '',
   },
-  { name: RP.association.three, component: Act1A, ...obj },
+  { name: RP.association.one, component: Act1A, ...obj },
   { name: RP.association.two, component: Act2A, ...obj },
-  { name: RP.association.one, component: Act3A, ...obj },
+  { name: RP.association.three, component: Act3A, ...obj },
   { name: RP.association.four, component: Act4A, ...obj },
   { name: RP.association.five, component: Act5A, ...obj },
   { name: RP.selection.one, component: Act1S, ...obj },
@@ -72,5 +77,6 @@ export const privateRoutes = [
   { name: RP.denomination.five, component: Act5D, ...obj },
   { name: RP.generalization.one, component: Act1G, ...obj },
   { name: RP.generalization.two, component: Act2G, ...obj },
+  { name: RP.generalization.three, component: Act3G, ...obj },
   { name: RP.generalization.four, component: Act4G, ...obj },
 ]

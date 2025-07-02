@@ -25,8 +25,6 @@ const Login = () => {
   const { navigate } = useNavigation()
   const { formatMessage } = useIntl()
 
-  /* const handleClickNoAccount = () => navigation.navigate(RP.signup) */
-
   const handleFinish = values => dispatch(login({ ...values }))
 
   const { handleChange, values, errors, handleSubmit } = useFormik({
@@ -35,18 +33,10 @@ const Login = () => {
     onSubmit: values => handleFinish(values),
   })
 
-  //console.log('img:', avatar)
   return (
     <ImgBackground title={formatMessage({ id: 'title.signIn' })} avatar={avatar}>
       <View style={styles.loginContainer}>
         <StatusBar hidden={true} />
-        {/* <View>
-          <Image
-            source={require('../../../assets/logo-login.png')}
-            style={styles.loginLogo}
-          />
-        </View> */}
-
         <View style={styles.loginContent}>
           <View style={[styles.loginInput, errors.username && styles.errorInput]}>
             <TextInput

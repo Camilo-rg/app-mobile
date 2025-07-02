@@ -17,6 +17,14 @@ const Phases = ({ navigation }) => {
     functionFetch: api.phases.getPhases,
   })
 
+  const cardColors = [
+    'rgba(171, 71, 188, 0.9)',
+    'rgba(76, 175, 80, 0.9)',
+    'rgba(255, 152, 0, 0.9)',
+    'rgba(255, 87, 34, 0.9)',
+    'rgba(33, 150, 243, 0.9)',
+  ]
+
   const payload = data.payload ?? []
 
   const rows = [[payload[0], payload[4]], [payload[1]], [payload[2], payload[3]]]
@@ -32,14 +40,23 @@ const Phases = ({ navigation }) => {
               key={rowIndex}
               style={row.length === 1 ? styles.singleCardRow : styles.row}
             >
-              {row.map((item, index) => (
-                <PhaseCard data={item} navigation={navigation} key={index} />
-              ))}
+              {row.map((item, index) => {
+                const cardIndex = payload.findIndex(p => p?._id === item?._id)
+                return (
+                  <PhaseCard
+                    data={item}
+                    navigation={navigation}
+                    key={index}
+                    bgColor={cardColors[cardIndex]}
+                  />
+                )
+              })}
             </View>
           )
       )}
     </View>
   )
+
   return (
     <ImgBackground title={formatMessage({ id: 'title.phases' })} avatar={avatar}>
       {renderPhases}

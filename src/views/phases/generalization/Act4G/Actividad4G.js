@@ -32,15 +32,6 @@ const Act4G = ({ navigation }) => {
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const [nivel, setNivel] = useState(0)
 
-  // Siguiente pantalla después de un delay
-  /*useEffect(() => {
-      const timer = setTimeout(() => {
-        navigation.navigate('Actividad1A');
-      }, 3000);
-  
-      return () => clearTimeout(timer); // Limpieza al salir de la pantalla
-    }, [navigation]);*/
-
   useEffect(() => {
     navigation.setOptions({
       headerShown: false,
@@ -108,15 +99,12 @@ const Act4G = ({ navigation }) => {
             </Text>
           </View>
           <View style={styles.innerContainer}>
-            {/* CONTENDEOR DEL JUEGO */}
             {textMessage && (
               <View style={styles.contenedorBocina}>
                 <Image style={styles.bocina} source={imagenes.bocina} />
                 <Text style={styles.bocinaText}>{textMessage}</Text>
               </View>
             )}
-
-            {/* JUEGO */}
             <View style={styles.contenedorActividad}>
               {nivel === 0 && errores < MAX_ERRORES && (
                 <Parte1
@@ -124,12 +112,6 @@ const Act4G = ({ navigation }) => {
                   aumentarErrores={() => setErrores(errores + 1)}
                   aumentarEstampillasAmarillas={() =>
                     setEstampillasAmarillas(estampillasAmarillas + 1)
-                  }
-                  aumentarEstampillasAzules={() =>
-                    setEstampillasAzules(estampillasAzules + 1)
-                  }
-                  aumentarEstampillasMoradas={() =>
-                    setEstampillasMoradas(estampillasMoradas + 1)
                   }
                   setNivelSuperado={() => setNivel(nivel + 1)}
                   mostrarMensaje={mostrarMensaje}
@@ -175,7 +157,7 @@ const Act4G = ({ navigation }) => {
             <BlurView intensity={200} style={styles.blurPuntaje}>
               <TouchableOpacity
                 onPress={() => {
-                  navigation.navigate(RP.phases)
+                  navigation.navigate(RP.generalization.five)
                 }}
               >
                 <View>
@@ -226,16 +208,6 @@ const Act4G = ({ navigation }) => {
           </View>
         </>
       )}
-
-      {/* Botón de navegación */}
-      {/* <View style={{ alignSelf: "flex-end" }}>
-        <TouchableOpacity
-          style={styles.cajaBoton}
-          //onPress={() => navigation.navigate("Actividad3")}
-        >
-          <Text style={styles.TextoBoton}>----►</Text>
-        </TouchableOpacity>
-      </View> */}
     </ImageBackground>
   )
 }

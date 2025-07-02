@@ -41,6 +41,7 @@ const Act3A = ({ navigation }) => {
       headerShown: false,
     })
     ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+
     return () => {
       ScreenOrientation.unlockAsync()
     }
