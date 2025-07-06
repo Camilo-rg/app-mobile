@@ -9,24 +9,25 @@ import {
 } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
-import martina from '../../../../../assets/ActImg/martina.png'
+import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrop'
+import plato from '../../../../../assets/ActImg/plato.png'
 
 const MENSAJE_INICIAL = '¿Que quiero para desayunar?'
-const MENSAJE_INICIAL_2 = 'Toca la comida que quiere Martina!'
-const MENSAJE_COMPLETADO = '¡Bien hecho!'
+const MENSAJE_INICIAL_2 = 'Arrastra la comida que quiere Martina!'
+//const MENSAJE_COMPLETADO = '¡Bien hecho!'
 const MENSAJE_ESPERA = 'Genial, vamos a empacar'
 
 const Parte2 = props => {
   const [containerLayout, setContainerLayout] = useState(null)
   const [currentInstruction, setCurrentInstruction] = useState(null)
-  const [correctClothes, setCorrectClothes] = useState(null)
+  const [correctComida, setCorrectComida] = useState(null)
   const [isWaitingForSelection, setIsWaitingForSelection] = useState(false)
   const [usedInstructions, setUsedInstructions] = useState([])
-  const [hiddenClothes, setHiddenClothes] = useState([])
+  const [hiddenComida, setHiddenComida] = useState([])
   const [correctSelections, setCorrectSelections] = useState(0)
   const [showArrow, setShowArrow] = useState(true)
-  const [martinaImage, setMartinaImage] = useState(props.martinaImageSelected)
   const [levelCompleted, setLevelCompleted] = useState(false)
+  const [martinaImage, setMartinaImage] = useState(props.martinaImageSelected)
 
   useEffect(() => {
     props.mostrarMensaje(MENSAJE_INICIAL, 2000)
@@ -59,30 +60,18 @@ const Parte2 = props => {
     Frutas: require('../../../../../assets/ActImg/desayuFrutas.png'),
   }
 
-  const martiRopa = {
-    conjunto1: require('../../../../../assets/ActImg/marticonjunto1.png'),
-    conjunto2: require('../../../../../assets/ActImg/marticonjunto2.png'),
-    conjunto3: require('../../../../../assets/ActImg/marticonjunto3.png'),
-  }
-
   const instruccion = {
-    uno: 'Quiero tortica',
-    dos: 'Quiero cafesito',
-    tres: 'Quiero cereal',
-    cuatro: 'Quiero Frutica pape',
+    uno: 'Quiero tortica, Down',
+    dos: 'Quiero cafesito, Meloski',
+    tres: 'Quiero cereal, Nigga',
+    cuatro: 'Quiero Frutica, Papi',
   }
 
-  const instructionToClothes = {
+  const instructionToComida = {
     uno: 'Torta',
     dos: 'Cafe',
     tres: 'Cereal',
     cuatro: 'Frutas',
-  }
-
-  const instructionToMartinaImage = {
-    uno: martiRopa.conjunto1,
-    dos: martiRopa.conjunto2,
-    tres: martiRopa.conjunto3,
   }
 
   const animaciones = {
@@ -123,10 +112,10 @@ const Parte2 = props => {
     const randomKey =
       availableInstructions[Math.floor(Math.random() * availableInstructions.length)]
     const selectedInstruction = instruccion[randomKey]
-    const correspondingClothes = instructionToClothes[randomKey]
+    const correspondingFood = instructionToComida[randomKey]
 
     setCurrentInstruction(selectedInstruction)
-    setCorrectClothes(correspondingClothes)
+    setCorrectComida(correspondingFood)
     setIsWaitingForSelection(true)
 
     // Reproducir la instrucción
@@ -137,54 +126,53 @@ const Parte2 = props => {
     }
   }
 
-  //manejar la selección de un tarro
-  const handleClothesSelection = async clothesType => {
-    if (!isWaitingForSelection || levelCompleted) return // Solo permitir selección después de escuchar instrucción y si no completo nivel
+  const handleSucessfulDrop = async (item, droppableId, zoneId) => {
+    if (!isWaitingForSelection || levelCompleted) return
 
-    if (clothesType === correctClothes) {
+    const foodType = item.type
+
+    if (foodType === correctComida) {
       // Respuesta correcta
       console.log('¡Correcto!')
-      await mensaje('¡Muy bien!')
+      mensaje('¡Muy bien!')
 
       // Marcar la instrucción como usada
-      const instructionKey = Object.keys(instructionToClothes).find(
-        key => instructionToClothes[key] === correctClothes
+      const instructionKey = Object.keys(instructionToComida).find(
+        key => instructionToComida[key] === correctComida
       )
       setUsedInstructions(prev => [...prev, instructionKey])
-
-      const newMartinaImage = instructionToMartinaImage[instructionKey]
-      setMartinaImage(newMartinaImage)
-
-      // Ocultar la ropa seleccionada
-      setHiddenClothes(prev => [...prev, clothesType])
 
       const newCorrectSelections = correctSelections + 1
       setCorrectSelections(newCorrectSelections)
 
-      if (clothesType === correctClothes) {
+      if (foodType === correctComida) {
         setLevelCompleted(true)
         props.mostrarMensaje(MENSAJE_ESPERA, 2000)
-        props.aumentarEstampillasAmarillas()
+        props.aumentarEstampillasAzules()
         setTimeout(() => {
           props.setNivelSuperado()
         }, 2000)
       }
     } else {
-      // Respuesta incorrecta
-      console.log('Incorrecto, intenta de nuevo')
       mensaje('Intenta de nuevo')
     }
 
     // Resetear para la próxima ronda
     if (!levelCompleted) {
       setCurrentInstruction(null)
-      setCorrectClothes(null)
+      setCorrectComida(null)
       setIsWaitingForSelection(false)
     }
   }
 
+  const handleFailedDrop = async (item, droppableId, zoneId) => {
+    if (!isWaitingForSelection || levelCompleted) return
+    console.log('Incorrecto, intenta otra vez')
+    await mensaje('Intenta de nuevo')
+  }
+
   return (
-    <View style={styles.contenedorActividad}>
+    <DragDropContextProvider style={styles.contenedorActividad}>
       <ImageBackground
         source={require('../../../../../assets/ActImg/cocinaMartina.png')}
         style={styles.fondoEscena}
@@ -237,9 +225,28 @@ const Parte2 = props => {
                 },
               ]}
             />
-            {!hiddenClothes.includes('Torta') && (
-              <TouchableOpacity
-                onPress={() => handleClothesSelection('Torta')}
+            <Droppable
+              id='plato-zone'
+              droppableId={['Torta', 'Cafe', 'Cereal', 'Frutas']}
+              style={[
+                {
+                  position: 'absolute',
+                  bottom: containerLayout.width * 0.15,
+                  left: containerLayout.height * 1.15,
+                  width: 70,
+                  height: 70,
+                },
+              ]}
+            >
+              <Image source={plato} style={styles.comidaImg} />
+            </Droppable>
+
+            {!levelCompleted && !hiddenComida.includes('Torta') && (
+              <Draggable
+                item={{ type: 'Torta', id: 'torta-1' }}
+                targetId='Torta'
+                onDrop={handleSucessfulDrop}
+                onDropFail={handleFailedDrop}
                 style={[
                   {
                     position: 'absolute',
@@ -249,11 +256,14 @@ const Parte2 = props => {
                 ]}
               >
                 <Image source={desayuno.Torta} style={styles.comidaImg} />
-              </TouchableOpacity>
+              </Draggable>
             )}
-            {!hiddenClothes.includes('Cafe') && (
-              <TouchableOpacity
-                onPress={() => handleClothesSelection('Cafe')}
+            {!levelCompleted && !hiddenComida.includes('Cafe') && (
+              <Draggable
+                item={{ type: 'Cafe', id: 'cafe-1' }}
+                targetId='Cafe'
+                onDrop={handleSucessfulDrop}
+                onDropFail={handleFailedDrop}
                 style={[
                   {
                     position: 'absolute',
@@ -263,11 +273,14 @@ const Parte2 = props => {
                 ]}
               >
                 <Image source={desayuno.Cafe} style={[styles.comidaImg]} />
-              </TouchableOpacity>
+              </Draggable>
             )}
-            {!hiddenClothes.includes('Cereal') && (
-              <TouchableOpacity
-                onPress={() => handleClothesSelection('Cereal')}
+            {!levelCompleted && !hiddenComida.includes('Cereal') && (
+              <Draggable
+                item={{ type: 'Cereal', id: 'cereal-1' }}
+                targetId='Cereal'
+                onDrop={handleSucessfulDrop}
+                onDropFail={handleFailedDrop}
                 style={[
                   {
                     position: 'absolute',
@@ -277,11 +290,14 @@ const Parte2 = props => {
                 ]}
               >
                 <Image source={desayuno.Cereal} style={[styles.comidaImg]} />
-              </TouchableOpacity>
+              </Draggable>
             )}
-            {!hiddenClothes.includes('Frutas') && (
-              <TouchableOpacity
-                onPress={() => handleClothesSelection('Frutas')}
+            {!levelCompleted && !hiddenComida.includes('Frutas') && (
+              <Draggable
+                item={{ type: 'Frutas', id: 'frutas-1' }}
+                targetId='Frutas'
+                onDrop={handleSucessfulDrop}
+                onDropFail={handleFailedDrop}
                 style={[
                   {
                     position: 'absolute',
@@ -291,7 +307,7 @@ const Parte2 = props => {
                 ]}
               >
                 <Image source={desayuno.Frutas} style={[styles.comidaImg]} />
-              </TouchableOpacity>
+              </Draggable>
             )}
           </>
         )}
@@ -301,7 +317,7 @@ const Parte2 = props => {
           </View>
         )}
       </ImageBackground>
-    </View>
+    </DragDropContextProvider>
   )
 }
 

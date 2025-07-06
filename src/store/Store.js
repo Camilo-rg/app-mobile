@@ -10,11 +10,11 @@ const sagaMiddleware = createSagaMiddleware()
 
 const middleware = IS_DEV ? [sagaMiddleware, logger] : [sagaMiddleware]
 
-export const Store = configureStore({
-    reducer: appReducer,
-    devTools: true,
-    middleware: getDefaultMiddleware => getDefaultMiddleware().concat(middleware),
+const store = configureStore({
+  reducer: appReducer,
+  devTools: true,
+  middleware: getDefaultMiddleware => getDefaultMiddleware().concat(middleware),
 })
 
 sagaMiddleware.run(rootSaga)
-export default Store
+export default store

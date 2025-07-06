@@ -123,14 +123,8 @@ const Act5G = ({ navigation }) => {
                 <Parte2
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasAmarillas={() =>
-                    setEstampillasAmarillas(estampillasAmarillas + 1)
-                  }
                   aumentarEstampillasAzules={() =>
                     setEstampillasAzules(estampillasAzules + 1)
-                  }
-                  aumentarEstampillasMoradas={() =>
-                    setEstampillasMoradas(estampillasMoradas + 1)
                   }
                   setNivelSuperado={() => setNivel(nivel + 1)}
                   mostrarMensaje={mostrarMensaje}
@@ -141,17 +135,9 @@ const Act5G = ({ navigation }) => {
                 <Parte3
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasAmarillas={() =>
-                    setEstampillasAmarillas(estampillasAmarillas + 1)
-                  }
-                  aumentarEstampillasAzules={() =>
-                    setEstampillasAzules(estampillasAzules + 1)
-                  }
-                  aumentarEstampillasMoradas={() =>
-                    setEstampillasMoradas(estampillasMoradas + 1)
-                  }
                   setNivelSuperado={() => setNivel(nivel + 1)}
                   mostrarMensaje={mostrarMensaje}
+                  martinaImageSelected={martinaImageSelected}
                 />
               )}
             </View>
