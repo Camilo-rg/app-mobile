@@ -21,7 +21,6 @@ import gusano from '../../../../../assets/ActImg/gusano.png'
 
 const MENSAJE_INICIAL = '¿Que voy a guardar?'
 const MENSAJE_INICIAL_2 = 'Arrastra los objetos al bolso que corresponde!'
-//const MENSAJE_COMPLETADO = '¡Bien hecho!'
 const MENSAJE_ESPERA = 'Genial, vamos a pescar'
 
 const personal = [
@@ -37,21 +36,17 @@ const pesca = [
 
 const Parte3 = props => {
   const [containerLayout, setContainerLayout] = useState(null)
-  const [currentInstruction, setCurrentInstruction] = useState(null)
-  const [correctComida, setCorrectComida] = useState(null)
-  const [isWaitingForSelection, setIsWaitingForSelection] = useState(false)
-  const [usedInstructions, setUsedInstructions] = useState([])
-  const [hiddenComida] = useState([])
+  const [bocinaMensaje, setBocinaMensaje] = useState(null)
   const [showArrow, setShowArrow] = useState(true)
   const [levelCompleted, setLevelCompleted] = useState(false)
-  const [martinaImage, setMartinaImage] = useState(props.martinaImageSelected)
+  const [martinaImage] = useState(props.martinaImageSelected)
   const [personalItems, setPersonalItems] = useState(personal)
   const [pescaItems, setPescaItems] = useState(pesca)
 
   useEffect(() => {
-    //props.mostrarMensaje(MENSAJE_INICIAL, 2000)
+    props.mostrarMensaje(MENSAJE_INICIAL, 2000)
     setTimeout(() => {
-      //props.mostrarMensaje(MENSAJE_INICIAL_2, 3000)
+      props.mostrarMensaje(MENSAJE_INICIAL_2, 3000)
     }, 2000)
   }, [])
 
@@ -73,8 +68,8 @@ const Parte3 = props => {
   }
 
   const instruccion = {
-    uno: 'Metela al rojo',
-    dos: 'Metela al Verde',
+    uno: 'Bolso rojo cosas personales',
+    dos: 'Bolso verde cosas de pesca',
   }
 
   const animaciones = {
@@ -99,68 +94,85 @@ const Parte3 = props => {
 
   //manejar el toque de la bocina
   const handleBocinaTap = async () => {
-    if (isWaitingForSelection) return // Evitar múltiples toques mientras espera selección
+    if (levelCompleted) return // nada si nivel completo
 
     if (showArrow) {
       setShowArrow(false)
     }
-    // Obtener instrucciones disponibles (no usadas)
-    const instructionKeys = Object.keys(instruccion)
-    const availableInstructions = instructionKeys.filter(
-      key => !usedInstructions.includes(key)
-    )
+    const mensajeBocina = 'Toca los bolsos para escuchar la instrucción'
+    setBocinaMensaje(mensajeBocina)
+    try {
+      await mensaje(mensajeBocina)
+    } catch (error) {
+      console.error('Error al reproducir instruccion', error)
+    }
+  }
 
-    // Si no hay instrucciones disponibles, mostrar mensaje
-    if (availableInstructions.length === 0) {
-      mensaje('¡Has completado todas las instrucciones!')
-      return
+  const handleBolsoTap = async bolsoType => {
+    if (levelCompleted) return // No hacer nada si el nivel está completado
+
+    let mensaje_bolso = ''
+    if (bolsoType === 'rojo') {
+      mensaje_bolso = instruccion.uno
+    } else if (bolsoType === 'verde') {
+      mensaje_bolso = instruccion.dos
     }
 
-    // Obtener una instrucción aleatoria de las disponibles
-    const randomKey =
-      availableInstructions[Math.floor(Math.random() * availableInstructions.length)]
-    const selectedInstruction = instruccion[randomKey]
-
-    setCurrentInstruction(selectedInstruction)
-    setIsWaitingForSelection(true)
-
-    // Reproducir la instrucción
-    try {
-      await mensaje(selectedInstruction)
-    } catch (error) {
-      console.error('Error al reproducir instrucción:', error)
+    if (mensaje_bolso) {
+      try {
+        await mensaje(mensaje_bolso)
+      } catch (error) {
+        console.error('Error al reproducir instrucción del bolso:', error)
+      }
     }
   }
 
   const handleDrop = (item, droppableId) => {
-    const nuevosItems = personalItems.filter(
-      personal => personal.nombre !== item.nombre
-    )
-    const nuevosItems2 = pescaItems.filter(pesca => pesca.nombre !== item.nombre)
-    setPersonalItems(nuevosItems)
-    setPescaItems(nuevosItems2)
-    if (nuevosItems.length && nuevosItems2.length === 0) {
+    const isPersonalItem = personalItems.some(p => p.nombre === item.nombre)
+    const isPescaItem = pescaItems.some(p => p.nombre === item.nombre)
+
+    const isCorrectDrop =
+      (isPersonalItem && droppableId === 'bolsoRojo') ||
+      (isPescaItem && droppableId === 'bolsoVerde')
+
+    if (!isCorrectDrop) {
+      handleFailedDrop(item, droppableId, null)
+      return
+    }
+
+    if (isPersonalItem) {
+      const nuevosItems = personalItems.filter(
+        personal => personal.nombre !== item.nombre
+      )
+      setPersonalItems(nuevosItems)
+    } else if (isPescaItem) {
+      const nuevosItems2 = pescaItems.filter(pesca => pesca.nombre !== item.nombre)
+      setPescaItems(nuevosItems2)
+    }
+
+    const remainingPersonal = isPersonalItem
+      ? personalItems.filter(p => p.nombre !== item.nombre)
+      : personalItems
+    const remainingPesca = isPescaItem
+      ? pescaItems.filter(p => p.nombre !== item.nombre)
+      : pescaItems
+
+    if (remainingPersonal.length === 0 && remainingPesca.length === 0) {
       setLevelCompleted(true)
       props.mostrarMensaje(MENSAJE_ESPERA, 2000)
       setTimeout(() => {
         props.setNivelSuperado()
       }, 2000)
-    } else {
-      // Respuesta incorrecta
-      console.log('Incorrecto, intenta de nuevo')
-      mensaje('Intenta de nuevo')
     }
 
     // Resetear para la próxima ronda
     if (!levelCompleted) {
-      setCurrentInstruction(null)
-      setCorrectComida(null)
-      setIsWaitingForSelection(false)
+      setBocinaMensaje(null)
     }
   }
 
   const handleFailedDrop = async (item, droppableId, zoneId) => {
-    if (!isWaitingForSelection || levelCompleted) return
+    if (levelCompleted) return
     console.log('Incorrecto, intenta otra vez')
     await mensaje('Intenta de nuevo')
   }
@@ -168,13 +180,7 @@ const Parte3 = props => {
   //region PANTALLA
   return (
     <DragDropContextProvider style={styles.contenedorActividad}>
-      <View
-        style={{
-          flexDirection: 'row',
-          flex: 1,
-          justifyContent: 'space-between',
-        }}
-      >
+      <View style={styles.containerPrincipal}>
         <ImageBackground
           source={require('../../../../../assets/ActImg/salaMartina.png')}
           style={styles.fondoEscena}
@@ -216,27 +222,32 @@ const Parte3 = props => {
                 droppableId={'bolsoRojo'}
                 style={styles.styleRojo}
               >
-                <Image source={bolsoRojo} style={styles.objImg} />
+                <TouchableOpacity onPress={() => handleBolsoTap('rojo')}>
+                  <Image source={bolsoRojo} style={styles.objImg} />
+                </TouchableOpacity>
               </Droppable>
               <Droppable
                 id='bolsoVerde'
                 droppableId={'bolsoVerde'}
                 style={styles.styleVerde}
               >
-                <Image source={bolsoVerde} style={styles.objImg} />
+                <TouchableOpacity onPress={() => handleBolsoTap('verde')}>
+                  <Image source={bolsoVerde} style={styles.objImg} />
+                </TouchableOpacity>
               </Droppable>
             </>
           )}
-          {currentInstruction && (
-            <View style={styles.instructionDisplay}>
-              <Text style={styles.instructionText}>{currentInstruction}</Text>
+          {bocinaMensaje && (
+            <View style={styles.instructionDisplayP3}>
+              <Text style={styles.instructionText}>{bocinaMensaje}</Text>
             </View>
           )}
         </ImageBackground>
         <ImageBackground
           source={require('../../../../../assets/ActImg/escri_obj3.png')}
           style={styles.fondoEscena2}
-        >
+        ></ImageBackground>
+        <View style={styles.overlayContainer}>
           {personalItems.map(item => (
             <Draggable
               key={item.nombre}
@@ -246,7 +257,7 @@ const Parte3 = props => {
               onDropFail={handleFailedDrop}
               style={{
                 position: 'absolute',
-                left: `${item.cordX}%`,
+                left: `${69 + item.cordX * 0.31}%`,
                 top: `${item.cordY}%`,
               }}
             >
@@ -262,21 +273,21 @@ const Parte3 = props => {
               onDropFail={handleFailedDrop}
               style={{
                 position: 'absolute',
-                left: `${item.cordX}%`,
+                left: `${69 + item.cordX * 0.31}%`,
                 top: `${item.cordY}%`,
               }}
             >
               <Image source={item.imagen} style={styles.objImg} />
             </Draggable>
           ))}
-        </ImageBackground>
+        </View>
       </View>
     </DragDropContextProvider>
   )
 }
 
 const styles = StyleSheet.create({
-  instructionDisplay: {
+  instructionDisplayP3: {
     position: 'absolute',
     top: 15,
     left: '15%',
@@ -286,6 +297,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     justifyContent: 'center',
     alignItems: 'center',
+    maxWidth: '70%',
   },
   instructionText: {
     color: 'white',
@@ -304,18 +316,34 @@ const styles = StyleSheet.create({
   contenedorActividad: {
     flex: 1,
     borderRadius: 30,
+    backgroundColor: 'transparent',
+  },
+  containerPrincipal: {
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'space-between',
+    backgroundColor: 'transparent',
   },
   fondoEscena: {
     flex: 0.69,
     borderRadius: 30,
     overflow: 'hidden',
-    zIndex: 5,
+    zIndex: 1,
   },
   fondoEscena2: {
     flex: 0.3,
     borderRadius: 30,
-    overflow: 'hidden',
-    zIndex: 100,
+    zIndex: 2,
+  },
+  overlayContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 10,
+    //elevation: 10,
+    pointerEvents: 'box-none', // toque a traves
   },
   objImg: {
     width: 85,

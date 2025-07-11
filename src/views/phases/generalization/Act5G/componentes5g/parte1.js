@@ -13,7 +13,6 @@ import martina from '../../../../../assets/ActImg/martina.png'
 
 const MENSAJE_INICIAL = 'Vamos a pescar Con Martina!'
 const MENSAJE_INICIAL_2 = 'A continuación, toca el conjunto que quiera martina'
-const MENSAJE_COMPLETADO = '¡Bien hecho!'
 const MENSAJE_ESPERA = 'Genial, vamos a desayunar'
 
 const Parte1 = props => {

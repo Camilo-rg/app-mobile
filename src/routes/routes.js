@@ -32,10 +32,7 @@ import { ListPlayers } from '../views/private/ListPlayers'
 
 import { RP } from '../utils/constants/routes.constants'
 
-export const publicRoutes = [
-  { name: RP.generalization.five, component: Act5G, ...obj },
-  { name: RP.login, component: Login, orientation: '' },
-]
+export const publicRoutes = [{ name: RP.login, component: Login, orientation: '' }]
 
 const obj = { orientation: 'LANDSCAPE', title: '' }
 
@@ -79,4 +76,5 @@ export const privateRoutes = [
   { name: RP.generalization.two, component: Act2G, ...obj },
   { name: RP.generalization.three, component: Act3G, ...obj },
   { name: RP.generalization.four, component: Act4G, ...obj },
+  { name: RP.generalization.five, component: Act5G, ...obj },
 ]

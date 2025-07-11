@@ -14,7 +14,6 @@ import plato from '../../../../../assets/ActImg/plato.png'
 
 const MENSAJE_INICIAL = '¿Que quiero para desayunar?'
 const MENSAJE_INICIAL_2 = 'Arrastra la comida que quiere Martina!'
-//const MENSAJE_COMPLETADO = '¡Bien hecho!'
 const MENSAJE_ESPERA = 'Genial, vamos a empacar'
 
 const Parte2 = props => {
@@ -28,12 +27,13 @@ const Parte2 = props => {
   const [showArrow, setShowArrow] = useState(true)
   const [levelCompleted, setLevelCompleted] = useState(false)
   const [martinaImage, setMartinaImage] = useState(props.martinaImageSelected)
+  const [selectedFood, setSelectedFood] = useState(null)
 
   useEffect(() => {
     props.mostrarMensaje(MENSAJE_INICIAL, 2000)
     setTimeout(() => {
       props.mostrarMensaje(MENSAJE_INICIAL_2, 3000)
-    }, 2000)
+    }, 3000)
   }, [])
 
   const mensaje = message => {
@@ -127,6 +127,7 @@ const Parte2 = props => {
   }
 
   const handleSucessfulDrop = async (item, droppableId, zoneId) => {
+    console.log('=== handleSucessfulDrop ejecutado ===')
     if (!isWaitingForSelection || levelCompleted) return
 
     const foodType = item.type
@@ -136,6 +137,7 @@ const Parte2 = props => {
       console.log('¡Correcto!')
       mensaje('¡Muy bien!')
 
+      setSelectedFood(correctComida)
       // Marcar la instrucción como usada
       const instructionKey = Object.keys(instructionToComida).find(
         key => instructionToComida[key] === correctComida
@@ -145,19 +147,18 @@ const Parte2 = props => {
       const newCorrectSelections = correctSelections + 1
       setCorrectSelections(newCorrectSelections)
 
-      if (foodType === correctComida) {
-        setLevelCompleted(true)
-        props.mostrarMensaje(MENSAJE_ESPERA, 2000)
-        props.aumentarEstampillasAzules()
-        setTimeout(() => {
-          props.setNivelSuperado()
-        }, 2000)
-      }
+      setLevelCompleted(true)
+      props.mostrarMensaje(MENSAJE_ESPERA, 2000)
+      props.aumentarEstampillasAzules()
+      props.aumentarPuntaje(1)
+      setTimeout(() => {
+        props.setNivelSuperado()
+      }, 2000)
     } else {
+      // Respuesta incorrecta
+      console.log('Incorrecto, intenta de nuevo')
       mensaje('Intenta de nuevo')
     }
-
-    // Resetear para la próxima ronda
     if (!levelCompleted) {
       setCurrentInstruction(null)
       setCorrectComida(null)
@@ -166,9 +167,8 @@ const Parte2 = props => {
   }
 
   const handleFailedDrop = async (item, droppableId, zoneId) => {
+    console.log('=== handleFailedDrop ejecutado ===')
     if (!isWaitingForSelection || levelCompleted) return
-    console.log('Incorrecto, intenta otra vez')
-    await mensaje('Intenta de nuevo')
   }
 
   return (
@@ -239,75 +239,80 @@ const Parte2 = props => {
               ]}
             >
               <Image source={plato} style={styles.comidaImg} />
+              {selectedFood && (
+                <Image
+                  source={desayuno[selectedFood]}
+                  style={[styles.comidaImg, { position: 'absolute', top: -10 }]}
+                />
+              )}
             </Droppable>
 
-            {!levelCompleted && !hiddenComida.includes('Torta') && (
-              <Draggable
-                item={{ type: 'Torta', id: 'torta-1' }}
-                targetId='Torta'
-                onDrop={handleSucessfulDrop}
-                onDropFail={handleFailedDrop}
-                style={[
-                  {
-                    position: 'absolute',
-                    top: containerLayout.width * 0.2,
-                    left: containerLayout.height * 0.3,
-                  },
-                ]}
-              >
-                <Image source={desayuno.Torta} style={styles.comidaImg} />
-              </Draggable>
-            )}
-            {!levelCompleted && !hiddenComida.includes('Cafe') && (
-              <Draggable
-                item={{ type: 'Cafe', id: 'cafe-1' }}
-                targetId='Cafe'
-                onDrop={handleSucessfulDrop}
-                onDropFail={handleFailedDrop}
-                style={[
-                  {
-                    position: 'absolute',
-                    top: containerLayout.width * 0.17,
-                    left: containerLayout.height * 0.6,
-                  },
-                ]}
-              >
-                <Image source={desayuno.Cafe} style={[styles.comidaImg]} />
-              </Draggable>
-            )}
-            {!levelCompleted && !hiddenComida.includes('Cereal') && (
-              <Draggable
-                item={{ type: 'Cereal', id: 'cereal-1' }}
-                targetId='Cereal'
-                onDrop={handleSucessfulDrop}
-                onDropFail={handleFailedDrop}
-                style={[
-                  {
-                    position: 'absolute',
-                    top: containerLayout.width * 0.01,
-                    left: containerLayout.height * 0.8,
-                  },
-                ]}
-              >
-                <Image source={desayuno.Cereal} style={[styles.comidaImg]} />
-              </Draggable>
-            )}
-            {!levelCompleted && !hiddenComida.includes('Frutas') && (
-              <Draggable
-                item={{ type: 'Frutas', id: 'frutas-1' }}
-                targetId='Frutas'
-                onDrop={handleSucessfulDrop}
-                onDropFail={handleFailedDrop}
-                style={[
-                  {
-                    position: 'absolute',
-                    top: containerLayout.width * 0.18,
-                    left: containerLayout.height * 0.85,
-                  },
-                ]}
-              >
-                <Image source={desayuno.Frutas} style={[styles.comidaImg]} />
-              </Draggable>
+            {!levelCompleted && (
+              <>
+                <Draggable
+                  item={{ type: 'Torta', id: 'torta-1' }}
+                  targetId='Torta'
+                  onDrop={handleSucessfulDrop}
+                  onDropFail={handleFailedDrop}
+                  style={[
+                    {
+                      position: 'absolute',
+                      top: containerLayout.width * 0.2,
+                      left: containerLayout.height * 0.3,
+                    },
+                  ]}
+                >
+                  <Image source={desayuno.Torta} style={styles.comidaImg} />
+                </Draggable>
+
+                <Draggable
+                  item={{ type: 'Cafe', id: 'cafe-1' }}
+                  targetId='Cafe'
+                  onDrop={handleSucessfulDrop}
+                  onDropFail={handleFailedDrop}
+                  style={[
+                    {
+                      position: 'absolute',
+                      top: containerLayout.width * 0.17,
+                      left: containerLayout.height * 0.6,
+                    },
+                  ]}
+                >
+                  <Image source={desayuno.Cafe} style={[styles.comidaImg]} />
+                </Draggable>
+
+                <Draggable
+                  item={{ type: 'Cereal', id: 'cereal-1' }}
+                  targetId='Cereal'
+                  onDrop={handleSucessfulDrop}
+                  onDropFail={handleFailedDrop}
+                  style={[
+                    {
+                      position: 'absolute',
+                      top: containerLayout.width * 0.01,
+                      left: containerLayout.height * 0.8,
+                    },
+                  ]}
+                >
+                  <Image source={desayuno.Cereal} style={[styles.comidaImg]} />
+                </Draggable>
+
+                <Draggable
+                  item={{ type: 'Frutas', id: 'frutas-1' }}
+                  targetId='Frutas'
+                  onDrop={handleSucessfulDrop}
+                  onDropFail={handleFailedDrop}
+                  style={[
+                    {
+                      position: 'absolute',
+                      top: containerLayout.width * 0.18,
+                      left: containerLayout.height * 0.85,
+                    },
+                  ]}
+                >
+                  <Image source={desayuno.Frutas} style={[styles.comidaImg]} />
+                </Draggable>
+              </>
             )}
           </>
         )}
@@ -331,7 +336,7 @@ const styles = StyleSheet.create({
   instructionDisplay: {
     position: 'absolute',
     top: 15,
-    left: '15%',
+    left: '5%',
     backgroundColor: 'rgba(0,0,0,0.7)',
     borderRadius: 10,
     paddingHorizontal: 20,

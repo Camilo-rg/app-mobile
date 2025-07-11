@@ -17,6 +17,7 @@ import { imagenes, celebracion, animaciones } from './componentes5g/assets'
 import Parte1 from './componentes5g/parte1'
 import Parte2 from './componentes5g/parte2'
 import Parte3 from './componentes5g/parte3'
+import Parte4 from './componentes5g/parte4'
 import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
 
@@ -76,7 +77,7 @@ const Act5G = ({ navigation }) => {
   // region PANTALLA
   return (
     <ImageBackground source={imagenes.fondo} style={styles.pantalla}>
-      {nivel >= 3 ? (
+      {nivel >= 4 ? (
         <TouchableOpacity
           style={StyleSheet.absoluteFill}
           onPress={() => navigation.navigate(RP.phases)}
@@ -140,6 +141,18 @@ const Act5G = ({ navigation }) => {
                   martinaImageSelected={martinaImageSelected}
                 />
               )}
+              {nivel === 3 && (
+                <Parte4
+                  aumentarPuntaje={() => setPuntaje(puntaje + 1)}
+                  aumentarErrores={() => setErrores(errores + 1)}
+                  aumentarEstampillasMoradas={() =>
+                    setEstampillasMoradas(estampillasMoradas + 1)
+                  }
+                  mostrarMensaje={mostrarMensaje}
+                  setNivelSuperado={() => setNivel(nivel + 1)}
+                  martinaImageSelected={martinaImageSelected}
+                />
+              )}
             </View>
 
             {/* PUNTUACIÓN*/}
@@ -156,8 +169,6 @@ const Act5G = ({ navigation }) => {
               <View style={styles.viewScore}>
                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
               </View>
-
-              {/* ESTAMPILLAS */}
               {[
                 { color: 'Amarilla', estampillas: estampillasAmarillas },
                 { color: 'Azul', estampillas: estampillasAzules },
@@ -203,12 +214,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
     width: '90%',
+    backgroundColor: 'transparent',
   },
   contenedorActividad: {
     flex: 0.78,
-    backgroundColor: '#fff',
     borderRadius: 30,
     borderStyle: 'dashed',
+
     //borderWidth: 2,
     //borderColor: '#5f9ea0',
   },
@@ -273,6 +285,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 10,
     marginLeft: 10,
+    maxWidth: 350,
   },
 
   //region JUEGO

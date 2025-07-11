@@ -37,7 +37,9 @@ export const DragDropContextProvider = ({ children, style }) => {
 
   return (
     <View ref={containerRef} style={style}>
-      <GestureHandlerRootView style={{ flex: 1, flexDirection: 'column' }}>
+      <GestureHandlerRootView
+        style={{ flex: 1, flexDirection: 'column', backgroundColor: 'transparent' }}
+      >
         <DragDropContext.Provider
           value={{
             draggedItem,
