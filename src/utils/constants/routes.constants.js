@@ -1,6 +1,6 @@
 export const RP = {
     login: 'login',
-    signup: 'signUp',
+    signup: 'http://192.168.1.33:5173/register',
     phases: 'phases',
     signUpPlayer: 'signUp-player',
     listPlayers: 'list-players',

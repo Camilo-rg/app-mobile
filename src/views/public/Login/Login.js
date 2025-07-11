@@ -1,7 +1,16 @@
 import { useFormik } from 'formik'
 import { useDispatch } from 'react-redux'
-import { useLinkTo, useNavigation } from '@react-navigation/native'
-import { TextInput, TouchableOpacity, View, Image, Text, Button, StatusBar } from 'react-native'
+import {
+    TextInput,
+    TouchableOpacity,
+    View,
+    Image,
+    Text,
+    Button,
+    StatusBar,
+    Linking,
+    Alert,
+} from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
 
@@ -14,11 +23,24 @@ import { RP } from '../../../utils/constants/routes.constants'
 
 const Login = () => {
     const dispatch = useDispatch()
-    /* const navigation = useLinkTo() */
-    const {navigate} = useNavigation()
     const { formatMessage } = useIntl()
 
-    /* const handleClickNoAccount = () => navigation.navigate(RP.signup) */
+    const handleClickNoAccount = async () => {
+        try {
+            const supported = await Linking.canOpenURL(RP.signup)
+
+            if (supported) {
+                const opened = await Linking.openURL(RP.signup)
+            } else {
+                console.log('La URL no es soportada por el dispositivo')
+            }
+        } catch (error) {
+            Alert.alert(
+                'Error',
+                'No se pudo abrir el navegador. Por favor, intente nuevamente.'
+            )
+        }
+    }
 
     const handleFinish = values => dispatch(login({ ...values }))
 
@@ -30,7 +52,7 @@ const Login = () => {
 
     return (
         <View style={styles.loginContainer}>
-            <StatusBar hidden={true}/>
+            <StatusBar hidden={true} />
             <View>
                 <Image
                     source={require('../../../assets/logo-login.png')}
@@ -68,7 +90,6 @@ const Login = () => {
                     <Button
                         title={formatMessage({ id: 'button.login' })}
                         onPress={handleSubmit}
-                        /* onPress={() => navigate(RP.phases)} */
                         style={styles.loginButton}
                     />
 
@@ -76,7 +97,7 @@ const Login = () => {
                         {formatMessage({ id: 'text.notAccount' })}
                     </Text>
 
-                    <TouchableOpacity onPress={() => navigate(RP.signup)}>
+                    <TouchableOpacity onPress={handleClickNoAccount}>
                         <Text style={styles.signup}>
                             {formatMessage({ id: 'button.signUp' })}
                         </Text>
