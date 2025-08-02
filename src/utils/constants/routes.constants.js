@@ -1,13 +1,13 @@
 export const RP = {
   login: 'login',
-  signup: 'signUp',
+  signup: 'http://192.168.1.33:5173/register',
   phases: 'phases',
   signUpPlayer: 'signUp-player',
   listPlayers: 'list-players',
   association: {
-    one: 'actividad1A',
+    three: 'actividad1A',
     two: 'actividad2A',
-    three: 'actividad3A',
+    one: 'actividad3A',
     four: 'actividad4A',
     five: 'actividad5A',
   },
@@ -39,8 +39,6 @@ export const RP = {
   generalization: {
     one: 'actividad1G',
     two: 'actividad2G',
-    three: 'actividad3G',
     four: 'actividad4G',
-    five: 'actividad5G',
   },
 }

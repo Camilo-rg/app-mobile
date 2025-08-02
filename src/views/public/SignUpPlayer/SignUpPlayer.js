@@ -34,7 +34,7 @@ export const SignUpPlayer = ({ navigation }) => {
     }
     const onError = err => console.warn('Fail', err)
 
-    const [mutation /* { loading, error, data } */] = useMutation(
+    const [mutation, { loading, error, data }] = useMutation(
         { functionFetch: api.player.signUpPlayer },
         onCompleted,
         onError
@@ -43,7 +43,6 @@ export const SignUpPlayer = ({ navigation }) => {
     const handleOnSubmit = async value => {
         try {
             const res = await mutation(formatForm(value))
-            console.log('Server response:', res)
         } catch (error) {
             console.error('Error submitting form:', error)
         }

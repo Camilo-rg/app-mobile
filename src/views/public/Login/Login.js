@@ -1,20 +1,46 @@
 import { useFormik } from 'formik'
 import { useDispatch } from 'react-redux'
-import { TextInput, TouchableOpacity, View, Text, StatusBar } from 'react-native'
+import {
+  TextInput,
+  TouchableOpacity,
+  View,
+  Text,
+  StatusBar,
+  Linking,
+  Alert,
+} from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
+import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'
 
 import useIntl from '../../../hooks/useIntl'
 import { LoginSchema } from './Login.validation'
+import avatar from '../../../assets/logo-login.png'
 import { login } from '../../../services/Auth/auth.slice'
+import { RP } from '../../../utils/constants/routes.constants'
 
 import { styles } from './styles'
-import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'
-import avatar from '../../../assets/logo-login.png'
 
 const Login = () => {
   const dispatch = useDispatch()
   const { formatMessage } = useIntl()
+
+  const handleClickNoAccount = async () => {
+    try {
+      const supported = await Linking.canOpenURL(RP.signup)
+
+      if (supported) {
+        const opened = await Linking.openURL(RP.signup)
+      } else {
+        console.log('La URL no es soportada por el dispositivo')
+      }
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        'No se pudo abrir el navegador. Por favor, intente nuevamente.'
+      )
+    }
+  }
 
   const handleFinish = values => dispatch(login({ ...values }))
 
@@ -61,7 +87,7 @@ const Login = () => {
               {formatMessage({ id: 'text.notAccount' })}
             </Text>
 
-            <TouchableOpacity>
+            <TouchableOpacity onPress={handleClickNoAccount}>
               <Text style={styles.signup}>
                 {formatMessage({ id: 'button.signUp' })}
               </Text>
