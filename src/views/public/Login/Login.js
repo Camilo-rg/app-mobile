@@ -1,14 +1,6 @@
 import { useFormik } from 'formik'
 import { useDispatch } from 'react-redux'
-import { useNavigation } from '@react-navigation/native'
-import {
-  TextInput,
-  TouchableOpacity,
-  View,
-  Text,
-  Button,
-  StatusBar,
-} from 'react-native'
+import { TextInput, TouchableOpacity, View, Text, StatusBar } from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
 
@@ -22,7 +14,6 @@ import avatar from '../../../assets/logo-login.png'
 
 const Login = () => {
   const dispatch = useDispatch()
-  const { navigate } = useNavigation()
   const { formatMessage } = useIntl()
 
   const handleFinish = values => dispatch(login({ ...values }))
