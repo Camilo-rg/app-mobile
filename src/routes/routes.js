@@ -38,7 +38,6 @@ const obj = { orientation: 'LANDSCAPE', title: '' }
 
 export const privateRoutes = [
   { name: RP.phases, component: Phases, orientation: 'PORTRAIT', title: '' },
-  { name: RP.association.three, component: Act3A, ...obj },
   {
     name: RP.listPlayers,
     component: ListPlayers,
@@ -53,7 +52,7 @@ export const privateRoutes = [
   },
   { name: RP.association.one, component: Act1A, ...obj },
   { name: RP.association.two, component: Act2A, ...obj },
-
+  { name: RP.association.three, component: Act3A, ...obj },
   { name: RP.association.four, component: Act4A, ...obj },
   { name: RP.association.five, component: Act5A, ...obj },
   { name: RP.selection.one, component: Act1S, ...obj },
