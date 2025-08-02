@@ -1,33 +1,33 @@
 import Login from '../views/public/Login'
 import Phases from '../views/phases/Phases'
-import Act1S from '../views/phases/selection/Actividad1S'
-import Act2S from '../views/phases/selection/Actividad2S'
-import Act3S from '../views/phases/selection/Actividad3S'
-import Act4S from '../views/phases/selection/Actividad4S'
-import Act5S from '../views/phases/selection/act5S/Actividad5S'
-import Act1A from '../views/phases/association/Act1A/Actividad1A'
-import Act2A from '../views/phases/association/Act2A/Actividad2A'
-import Act3A from '../views/phases/association/Act3A/Actividad3A'
-import Act4A from '../views/phases/association/Act4A/Actividad4A'
-import Act5A from '../views/phases/association/Act5A/Actividad5A'
+import Act1S from '../views/phases/selection/Activity1/Activity1'
+import Act2S from '../views/phases/selection/Activity2/Activity2'
+import Act3S from '../views/phases/selection/Activity3/Activity3'
+import Act4S from '../views/phases/selection/Activity4/Activity4'
+import Act5S from '../views/phases/selection/Activity5/Activity5'
+import Act1A from '../views/phases/association/Activity1/Activity1'
+import Act2A from '../views/phases/association/Activity2/Activity2'
+import Act3A from '../views/phases/association/Activity3/Activity3'
+import Act4A from '../views/phases/association/Activity4/Activity4'
+import Act5A from '../views/phases/association/Activity5/Activity5'
 import SignUpPlayer from '../views/public/SignUpPlayer'
-import Act1D from '../views/phases/denomination/Actividad1D'
-import Act2D from '../views/phases/denomination/Actividad2D'
-import Act3D from '../views/phases/denomination/Act3D/Actividad3D'
-import Act4D from '../views/phases/denomination/Act4D/Actividad4D'
-import Act5D from '../views/phases/denomination/Actividad5D'
-import Act1C from '../views/phases/classification/Actividad1C'
-import Act2C from '../views/phases/classification/Actividad2C'
-import Act3C from '../views/phases/classification/Act3C/Actividad3C'
-import Act4C from '../views/phases/classification/Act4C/Actividad4C'
+import Act1D from '../views/phases/denomination/Activity1/Activity1'
+import Act2D from '../views/phases/denomination/Activity2/Activity2'
+import Act3D from '../views/phases/denomination/Activity3/Activity3'
+import Act4D from '../views/phases/denomination/Activity4/Activity4'
+import Act5D from '../views/phases/denomination/Activity5/Activity5'
+import Act1C from '../views/phases/classification/Activity1/Activity1'
+import Act2C from '../views/phases/classification/Activity2/Activity2'
+import Act3C from '../views/phases/classification/Activity3/Activity3'
+import Act4C from '../views/phases/classification/Activity4/Activity4'
 import Act5cL1 from '../views/phases/classification/level1/Actividad5cL1'
 import Act5cL2 from '../views/phases/classification/level2/Actividad5cL2'
 import Act5cL3 from '../views/phases/classification/level3/Actividad5cL3'
-import Act1G from '../views/phases/generalization/Actividad1G'
-import Act2G from '../views/phases/generalization/Actividad2G'
-import Act3G from '../views/phases/generalization/Act3G/Actividad3G'
-import Act4G from '../views/phases/generalization/Act4G/Actividad4G'
-import Act5G from '../views/phases/generalization/Act5G/Actividad5G.js'
+import Act1G from '../views/phases/generalization/Activity1/Activity1'
+import Act2G from '../views/phases/generalization/Activity2/Activity2'
+import Act3G from '../views/phases/generalization/Activity3/Activity3'
+import Act4G from '../views/phases/generalization/Activity4/Activity4'
+import Act5G from '../views/phases/generalization/Activity5/Activity5'
 import { ListPlayers } from '../views/private/ListPlayers'
 
 import { RP } from '../utils/constants/routes.constants'
@@ -38,6 +38,7 @@ const obj = { orientation: 'LANDSCAPE', title: '' }
 
 export const privateRoutes = [
   { name: RP.phases, component: Phases, orientation: 'PORTRAIT', title: '' },
+  { name: RP.association.three, component: Act3A, ...obj },
   {
     name: RP.listPlayers,
     component: ListPlayers,
@@ -52,7 +53,7 @@ export const privateRoutes = [
   },
   { name: RP.association.one, component: Act1A, ...obj },
   { name: RP.association.two, component: Act2A, ...obj },
-  { name: RP.association.three, component: Act3A, ...obj },
+
   { name: RP.association.four, component: Act4A, ...obj },
   { name: RP.association.five, component: Act5A, ...obj },
   { name: RP.selection.one, component: Act1S, ...obj },
