@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 
-import { ActivitiesContext } from '../context/ActivitiesContext'
+import { ActivitiesContext } from '../context/activities/ActivitiesContext'
 
 //sacar el contexto
 export const useContextActivities = () => {

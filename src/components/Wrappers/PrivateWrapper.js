@@ -1,6 +1,6 @@
 import api from '../../api'
 import { useQuery } from '../../hooks/useQuery'
-import { ActivitiesProvider } from '../../context/ActivitiesProvider'
+import { ActivitiesProvider } from '../../context/activities/ActivitiesProvider'
 
 const PrivateWrapper = ({ children }) => {
   const { data } = useQuery({

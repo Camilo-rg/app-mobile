@@ -6,15 +6,17 @@ import useIntl from '../../hooks/useIntl'
 
 const img = require('../../assets/logo-login.png')
 
-export const ChildCard = ({ ...props }) => {
+export const ChildCard = props => {
   const { name, gender, avatar } = props
+
   const { formatMessage } = useIntl()
+
   console.log(img)
   const renderCard = () => (
-    <Card containerStyle={styles.card} wrapperStyle={styles.wrapper}>
+    <Card containerStyle={styles.card} wrapperStyle={styles.wrapper} on>
       <Image style={styles.img} source={{ uri: avatar ?? img }} />
       <View style={styles.contentText}>
-        <Text style={styles.title}>{name} </Text>
+        <Text style={styles.title}>{name}</Text>
         <Text style={styles.gender}>
           {`${formatMessage({ id: 'text.gender' })}: ${gender}`}
         </Text>
