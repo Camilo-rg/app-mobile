@@ -14,14 +14,10 @@ export const ListPlayers = () => {
   const { formatMessage } = useIntl()
 
   const { players, loading, dispatch } = usePlayers()
-  //comentario para carlos o camilo con ese dispatch y haciendo uso de una actions
-  //ubicada en context/actions hay una accion que se llama setActivePlayer
-  // le deben pasar la accion y el valor
-  //ejemplo
-  // dispatch({ type: playerAction.SET_ACTIVE_PLAYER, payload:  jugador })
-  // eso lo ejecutan en el onClick
-  //ajustar la tarjeta para pasarle un evento onClick y al darle click ahi ejecutar ese dispatch
   if (!players) return null
+
+  const handleChangePlayer = player =>
+    dispatch({ type: 'SET_ACTIVE_PLAYER', payload: player })
 
   const renderList = () => (
     <ImgBackground title={formatMessage({ id: 'text.players' })}>
@@ -32,7 +28,11 @@ export const ListPlayers = () => {
         ) : (
           <ScrollView style={styles.list}>
             {players?.map(item => (
-              <ChildCard key={item._id} {...item} />
+              <ChildCard
+                key={item._id}
+                {...item}
+                handleChangePlayer={handleChangePlayer}
+              />
             ))}
           </ScrollView>
         )}
