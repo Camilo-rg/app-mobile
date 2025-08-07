@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ImageBackground, Text, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'

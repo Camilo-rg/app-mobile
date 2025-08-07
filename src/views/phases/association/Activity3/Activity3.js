@@ -87,7 +87,7 @@ const Act3A = ({ navigation }) => {
         <View style={StyleSheet.absoluteFill}>
           <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate(RP.actividad4A)}
+            onPress={() => navigation.navigate(RP.association.four)}
           >
             <BlurView intensity={180} style={StyleSheet.absoluteFill}>
               <LottieView source={celebracion} autoPlay loop style={styles.lottie} />
@@ -136,8 +136,6 @@ const Act3A = ({ navigation }) => {
                 />
               )}
             </View>
-
-            {/* PUNTUACIÓN*/}
             <BlurView intensity={200} style={styles.blurPuntaje}>
               <View>
                 <TouchableOpacity
@@ -151,8 +149,6 @@ const Act3A = ({ navigation }) => {
               <View style={styles.viewScore}>
                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
               </View>
-
-              {/* ESTAMPILLAS */}
               {[
                 {
                   color: 'Amarilla',

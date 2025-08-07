@@ -6,65 +6,63 @@ import ChecksValidations from './Checks/ChecksValidations'
 import CheckItems from './Checks/CheckItems/CheckItems'
 
 const CustomCheckbox = ({ ...props }) => {
-    const {
-        title,
-        isChecked,
-        description,
-        handleChange,
-        handleBlur,
+  const {
+    title,
+    isChecked,
+    description,
+    handleChange,
+    handleBlur,
 
-        touched,
+    touched,
+    name,
+    descriptionName,
+  } = props
+  const handleOnPress = () =>
+    handleChange({
+      target: {
         name,
-        descriptionName,
-    } = props
-    /*    console.log(title)
-     */
-    const handleOnPress = () =>
-        handleChange({
-            target: {
-                name,
-                value: !isChecked,
-            },
-        })
+        value: !isChecked,
+      },
+    })
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.checkboxText}>{title}</Text>
-            <ChecksValidations
-                titleT='Si'
-                titleF='No'
-                isChecked={isChecked}
-                handleOnPress={handleOnPress}
-            />
+  return (
+    <View style={styles.container}>
+      <Text style={styles.checkboxText}>{title}</Text>
+      <ChecksValidations
+        titleT='Si'
+        titleF='No'
+        isChecked={isChecked}
+        handleOnPress={handleOnPress}
+      />
 
-            {isChecked ? (
-                Array.isArray(descriptionName) ? (
-                    descriptionName.map((item, index) => {
-                        return (
-                            <CheckItems
-                                key={index}
-                                title={item.title}
-                                touched={touched}
-                                handleBlur={handleBlur}
-                                handleChange={handleChange}
-                                descriptionName={item.description}
-                                value={item.value}
-                            />
-                        )
-                    })
-                ) : (
-                    <CheckItems
-                        title={title}
-                        touched={touched}
-                        handleBlur={handleBlur}
-                        description={description}
-                        descriptionName={descriptionName}
-                        handleChange={handleChange}
-                    />
-                )
-            ) : null}
-        </View>
-    )
+      {isChecked ? (
+        Array.isArray(descriptionName) ? (
+          descriptionName.map((item, index) => {
+            return (
+              <CheckItems
+                key={index}
+                title={item.title}
+                touched={touched}
+                handleBlur={handleBlur}
+                handleChange={handleChange}
+                descriptionName={item.description}
+                value={item.value}
+              />
+            )
+          })
+        ) : (
+          <CheckItems
+            title={title}
+            touched={touched}
+            handleBlur={handleBlur}
+            description={description}
+            descriptionName={descriptionName}
+            handleChange={handleChange}
+          />
+        )
+      ) : null}
+    </View>
+  )
 }
 
 export default CustomCheckbox
