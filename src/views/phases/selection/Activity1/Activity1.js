@@ -263,7 +263,7 @@ const Act1S = ({ navigation }) => {
             <View style={StyleSheet.absoluteFill}>
               <TouchableOpacity
                 style={StyleSheet.absoluteFill}
-                onPress={() => navigation.navigate(RP.actividad2S)}
+                onPress={() => navigation.navigate(RP.selection.two)}
               >
                 <BlurView intensity={180} style={StyleSheet.absoluteFill}>
                   <LottieView

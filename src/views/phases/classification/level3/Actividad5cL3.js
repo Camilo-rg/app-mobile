@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import {
   View,
   ImageBackground,
@@ -16,7 +16,6 @@ import {
   TouchableOpacity,
 } from 'react-native'
 import styles from './appStyle'
-import { useFonts } from 'expo-font'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import * as SplashScreen from 'expo-splash-screen'
@@ -99,6 +98,7 @@ const Act5cL3 = ({ navigation }) => {
   const churchRef = useRef(null)
 
   useEffect(() => {
+    console.log('PRIMER USEFFECT')
     navigation.setOptions({
       headerShown: false,
     })
@@ -251,7 +251,9 @@ const Act5cL3 = ({ navigation }) => {
   }
 
   useEffect(() => {
-    setTimeout(measureScenarios, 1000)
+    console.log('SEGUNDO USEFFECT')
+    const measureTime = setTimeout(measureScenarios, 1000)
+    return () => clearTimeout(measureTime)
   }, [])
 
   const createPanResponder = object => {
@@ -283,24 +285,15 @@ const Act5cL3 = ({ navigation }) => {
       [scenarioId]: { ...prev[scenarioId], coords: { x, y, width, height } },
     }))
   }
-  const [fontsLoaded] = useFonts({
-    Akaju: require('../../../../assets/fonts/Akaju.otf'),
-    Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
-  })
+
   useEffect(() => {
+    console.log('TERCER USEFECT')
     async function prepare() {
       await SplashScreen.preventAutoHideAsync()
     }
     prepare()
   }, [])
 
-  const onLayout = useCallback(async () => {
-    if (fontsLoaded) {
-      await SplashScreen.hideAsync()
-    }
-  }, [fontsLoaded])
-
-  if (!fontsLoaded) return null
   const animaciones = {
     animation: 'rotate',
     duration: 3000,

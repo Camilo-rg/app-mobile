@@ -72,6 +72,7 @@ const Act5cL1 = ({ navigation }) => {
   const classroomRef = useRef(null)
 
   useEffect(() => {
+    console.log('PRIMER USEFECT')
     navigation.setOptions({
       headerShown: false,
     })
@@ -197,7 +198,9 @@ const Act5cL1 = ({ navigation }) => {
   }
 
   useEffect(() => {
-    setTimeout(measureScenarios, 1000)
+    console.log('SEGUNDO USEFFECT')
+    const measureTime = setTimeout(measureScenarios, 1000)
+    return () => clearTimeout(measureTime)
   }, [])
 
   const createPanResponder = object => {

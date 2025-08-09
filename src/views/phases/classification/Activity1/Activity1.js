@@ -570,7 +570,7 @@ const Act1C = ({ navigation }) => {
     />,
     <TouchableOpacity
       style={StyleSheet.absoluteFill}
-      onPress={() => navigation.navigate(RP.actividad2C)}
+      onPress={() => navigation.navigate(RP.classification.two)}
     >
       <CelebrationPage />,
     </TouchableOpacity>,

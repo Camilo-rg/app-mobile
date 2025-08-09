@@ -177,7 +177,7 @@ const Act3S = ({ navigation }) => {
     >
       {showCelebration ? (
         <View style={styles.celebracionContainer}>
-          <TouchableOpacity onPress={() => navigation.navigate(RP.actividad4S)}>
+          <TouchableOpacity onPress={() => navigation.navigate(RP.selection.four)}>
             <LottieView
               source={require('../../../../../src/components/Celebration.json')}
               autoPlay
