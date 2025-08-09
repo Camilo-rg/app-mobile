@@ -10,14 +10,15 @@ import useIntl from '../../../hooks/useIntl'
 import { usePlayers } from '../../../hooks/usePlayers'
 import { RP } from '../../../utils/constants/routes.constants'
 
-export const ListPlayers = () => {
+export const ListPlayers = ({ navigation }) => {
   const { formatMessage } = useIntl()
-
   const { players, loading, dispatch } = usePlayers()
   if (!players) return null
 
-  const handleChangePlayer = player =>
+  const handleSelectPlayer = player => {
     dispatch({ type: 'SET_ACTIVE_PLAYER', payload: player })
+    navigation.navigate(RP.phases)
+  }
 
   const renderList = () => (
     <ImgBackground title={formatMessage({ id: 'text.players' })}>
@@ -30,8 +31,8 @@ export const ListPlayers = () => {
             {players?.map(item => (
               <ChildCard
                 key={item._id}
-                {...item}
-                handleChangePlayer={handleChangePlayer}
+                player={item}
+                onSelectPlayer={handleSelectPlayer}
               />
             ))}
           </ScrollView>

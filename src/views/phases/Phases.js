@@ -10,8 +10,11 @@ import { useQuery } from '../../hooks/useQuery'
 
 import { styles } from './styles'
 import { PhaseCard } from '../../components/PhaseCard/PhaseCard'
+import { usePlayers } from '../../hooks/usePlayers'
 
 const Phases = ({ navigation }) => {
+  const { activePlayer } = usePlayers()
+  console.log('Jugador activo: ', activePlayer)
   const { formatMessage } = useIntl()
   const { data, loading } = useQuery({
     functionFetch: api.phases.getPhases,
@@ -58,7 +61,10 @@ const Phases = ({ navigation }) => {
   )
 
   return (
-    <ImgBackground title={formatMessage({ id: 'title.phases' })} avatar={avatar}>
+    <ImgBackground
+      title={formatMessage({ id: 'title.phases' })}
+      avatar={activePlayer.avatar}
+    >
       {renderPhases}
     </ImgBackground>
   )

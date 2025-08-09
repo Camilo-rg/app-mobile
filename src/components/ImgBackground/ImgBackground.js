@@ -35,7 +35,7 @@ export const ImgBackground = ({ children, ...props }) => {
       <StatusBar hidden={true} />
       <View style={styles.header}>
         <View style={styles.headerContent}>
-          <Image style={styles.avatar} source={avatar} />
+          <Image style={styles.avatar} src={avatar} />
           <TouchableOpacity onPress={handleLogout}>
             <Text style={styles.name}>{title}</Text>
           </TouchableOpacity>

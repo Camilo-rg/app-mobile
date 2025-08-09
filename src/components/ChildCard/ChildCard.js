@@ -6,19 +6,17 @@ import useIntl from '../../hooks/useIntl'
 
 const img = require('../../assets/logo-login.png')
 
-export const ChildCard = props => {
-  const { name, gender, avatar, handleChangePlayer, _id } = props
-
+export const ChildCard = ({ player, onSelectPlayer }) => {
   const { formatMessage } = useIntl()
 
   const renderCard = () => (
-    <TouchableOpacity onPress={() => handleChangePlayer(_id)}>
+    <TouchableOpacity onPress={() => onSelectPlayer(player)}>
       <Card containerStyle={styles.card} wrapperStyle={styles.wrapper}>
-        <Image style={styles.img} source={{ uri: avatar ?? img }} />
+        <Image style={styles.img} source={{ uri: player.avatar ?? img }} />
         <View style={styles.contentText}>
-          <Text style={styles.title}>{name}</Text>
+          <Text style={styles.title}>{player.name}</Text>
           <Text style={styles.gender}>
-            {`${formatMessage({ id: 'text.gender' })}: ${gender}`}
+            {`${formatMessage({ id: 'text.gender' })}: ${player.gender}`}
           </Text>
         </View>
       </Card>
