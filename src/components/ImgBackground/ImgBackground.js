@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import { StatusBar } from 'expo-status-bar'
 import { useNavigation } from '@react-navigation/native'
 import { Image, ImageBackground, Text, TouchableOpacity } from 'react-native'
+import coco from '../../assets/ActImg/cocodrilo.png'
 
 import StaggerMenu from '../StaggerMenu'
 
@@ -19,11 +20,16 @@ export const ImgBackground = ({ children, ...props }) => {
   const dispatch = useDispatch()
   const navigation = useNavigation()
   const { title, avatar } = props
+  const validateAvatar =
+    avatar && typeof avatar === 'string'
+      ? { uri: avatar }
+      : require('../../assets/ActImg/cocodrilo.png')
   const { authentication } = useAuth({ reducer: AUTH })
 
+  console.log('Console Avatar: ', avatar)
   useEffect(() => {
     headerShows(navigation)
-  }, [])
+  }, [avatar])
 
   const handleLogout = () => dispatch(logout())
   const renderImgBackground = () => (
@@ -35,7 +41,7 @@ export const ImgBackground = ({ children, ...props }) => {
       <StatusBar hidden={true} />
       <View style={styles.header}>
         <View style={styles.headerContent}>
-          <Image style={styles.avatar} src={avatar} />
+          <Image style={styles.avatar} source={validateAvatar} />
           <TouchableOpacity onPress={handleLogout}>
             <Text style={styles.name}>{title}</Text>
           </TouchableOpacity>

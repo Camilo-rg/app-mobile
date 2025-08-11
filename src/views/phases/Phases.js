@@ -63,7 +63,7 @@ const Phases = ({ navigation }) => {
   return (
     <ImgBackground
       title={formatMessage({ id: 'title.phases' })}
-      avatar={activePlayer.avatar}
+      avatar={activePlayer.avatar ?? avatar}
     >
       {renderPhases}
     </ImgBackground>
