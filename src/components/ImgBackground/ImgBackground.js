@@ -15,21 +15,22 @@ import { headerShows } from '../../utils/functions/headerShows'
 import { styles } from './styles'
 import useAuth from '../../hooks/useAuth'
 import { AUTH } from '../../utils/constants/redux.constants'
+import { HeaderAvatar } from '../Avatars/HeaderAvatar'
 
-export const ImgBackground = ({ children, ...props }) => {
+export const ImgBackground = ({ children, avatar, title }) => {
   const dispatch = useDispatch()
   const navigation = useNavigation()
-  const { title, avatar } = props
-  const validateAvatar =
+  //const { title, avatar } = props
+  /* const validateAvatar =
     avatar && typeof avatar === 'string'
       ? { uri: avatar }
-      : require('../../assets/ActImg/cocodrilo.png')
+      : require('../../assets/ActImg/cocodrilo.png') */
   const { authentication } = useAuth({ reducer: AUTH })
 
-  console.log('Console Avatar: ', avatar)
+  console.log('AVATAR CARGADO: ', avatar)
   useEffect(() => {
     headerShows(navigation)
-  }, [avatar])
+  }, [])
 
   const handleLogout = () => dispatch(logout())
   const renderImgBackground = () => (
@@ -41,7 +42,7 @@ export const ImgBackground = ({ children, ...props }) => {
       <StatusBar hidden={true} />
       <View style={styles.header}>
         <View style={styles.headerContent}>
-          <Image style={styles.avatar} source={validateAvatar} />
+          <HeaderAvatar style={styles.avatar} />
           <TouchableOpacity onPress={handleLogout}>
             <Text style={styles.name}>{title}</Text>
           </TouchableOpacity>
