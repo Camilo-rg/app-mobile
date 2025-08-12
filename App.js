@@ -1,16 +1,16 @@
 import 'react-native-gesture-handler'
+import { useFonts } from 'expo-font'
 import { Provider } from 'react-redux'
+import { StatusBar } from 'expo-status-bar'
 import { I18nextProvider } from 'react-i18next'
+import * as NavigationBar from 'expo-navigation-bar'
 import { NavigationContainer } from '@react-navigation/native'
 
 import { StackNavigator } from './src/views/StackNavigator'
 
 import i18n from './src/i18n/config'
-import { useFonts } from 'expo-font'
 import store from './src/store/Store'
 import { Akaju, Ocean } from './src/utils/constants/font.constants'
-import { StatusBar } from 'expo-status-bar'
-import * as NavigationBar from 'expo-navigation-bar'
 
 export default function App() {
   NavigationBar.setVisibilityAsync('hidden')

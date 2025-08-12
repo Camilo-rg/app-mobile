@@ -13,22 +13,10 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import { celebracion } from './components/assets'
-import * as ScreenOrientation from 'expo-screen-orientation'
 
 import { RP } from '../../../../utils/constants/routes.constants'
 
 const Act2A = ({ navigation }) => {
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
-
   const [droppedItems, setDroppedItems] = useState({})
   const [score, setScore] = useState(0)
   const [currentLevel, setCurrentLevel] = useState(1)
@@ -278,15 +266,15 @@ const Act2A = ({ navigation }) => {
     }
   }, [])
 
-  const resetGame = () => {
-    setDroppedItems({})
-    setScore(0)
-    setCurrentLevel(1)
-    setCompletedPairs(0)
-    setTotalCompletedPairs(0)
-    setGameCompleted(false)
-    dropZonesRef.current = [] // Limpiar referencias
-  }
+  // const resetGame = () => {
+  //   setDroppedItems({})
+  //   setScore(0)
+  //   setCurrentLevel(1)
+  //   setCompletedPairs(0)
+  //   setTotalCompletedPairs(0)
+  //   setGameCompleted(false)
+  //   dropZonesRef.current = [] // Limpiar referencias
+  // }
 
   const currentImages = getCurrentLevelImages() // Obtener imágenes del nivel actual
   const stampCounts = getStampCounts(totalCompletedPairs) // Obtener conteo de estampillas

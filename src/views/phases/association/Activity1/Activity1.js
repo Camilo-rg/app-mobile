@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   View,
   Image,
@@ -14,11 +14,17 @@ import LottieView from 'lottie-react-native'
 import { celebracion } from './components/assets'
 import { useGameLogic } from './components/logic'
 
-import * as ScreenOrientation from 'expo-screen-orientation'
 import * as Animatable from 'react-native-animatable'
 
 import { styles } from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 
 export const Act1A = ({ navigation }) => {
   const {
@@ -113,24 +119,6 @@ export const Act1A = ({ navigation }) => {
     )
   }
 
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
-
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
-
   //region PANTALLA
   return (
     <ImageBackground
@@ -158,7 +146,7 @@ export const Act1A = ({ navigation }) => {
           <View id='act' style={{ flexDirection: 'row' }}>
             <View style={styles.contenedorIzq}>
               <View style={styles.filaDeImagenes}>
-                {currentImages.dragImages.map((img, index) => {
+                {currentImages.dragImages.map(img => {
                   return (
                     <DragDropImg
                       key={img.id}

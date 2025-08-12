@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useState, useEffect, useCallback, memo } from 'react'
 import {
   View,
   Image,
@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import {
@@ -95,47 +94,45 @@ const bolsosInitialList = [
     imagen: imagenes.bolsoVerde,
   },
 ]
-const NotaAnimada = React.memo(({ mensaje, style }) => {
-  return (
-    <Animatable.View
-      animation='fadeInDown'
-      duration={500}
-      pointerEvents='none'
-      style={[
-        {
-          position: 'absolute',
-          width: 140,
-          paddingTop: 60,
-          marginLeft: -40,
-          zIndex: 99,
-        },
-        style,
-      ]}
+const NotaAnimada = memo(({ mensaje, style }) => (
+  <Animatable.View
+    animation='fadeInDown'
+    duration={500}
+    pointerEvents='none'
+    style={[
+      {
+        position: 'absolute',
+        width: 140,
+        paddingTop: 60,
+        marginLeft: -40,
+        zIndex: 99,
+      },
+      style,
+    ]}
+  >
+    <ImageBackground
+      source={imagenes.nota}
+      style={{
+        padding: 15,
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: 100,
+      }}
+      resizeMode='stretch'
     >
-      <ImageBackground
-        source={imagenes.nota}
+      <Text
         style={{
-          padding: 15,
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: 100,
+          textAlign: 'center',
+          fontSize: 16,
+          color: '#000',
+          fontFamily: 'Ocean',
         }}
-        resizeMode='stretch'
       >
-        <Text
-          style={{
-            textAlign: 'center',
-            fontSize: 16,
-            color: '#000',
-            fontFamily: 'Ocean',
-          }}
-        >
-          {mensaje}
-        </Text>
-      </ImageBackground>
-    </Animatable.View>
-  )
-})
+        {mensaje}
+      </Text>
+    </ImageBackground>
+  </Animatable.View>
+))
 
 // region COMPONENTE
 const Act4D = ({ navigation }) => {
@@ -234,19 +231,11 @@ const Act4D = ({ navigation }) => {
   }
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
     setMensajesPorCategoria(generarMensajesAleatorios())
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     mostrarMensaje(
       'Tienes que seleccionar el objeto del armario, según lo que indica la instrucción del sobre',
       5000
     )
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   //region VOZ

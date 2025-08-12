@@ -7,7 +7,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { Audio } from 'expo-av'
@@ -182,17 +181,6 @@ const Act2S = ({ navigation }) => {
   const [isBegin, setIsBegin] = useState(true)
   const handleShakeRef = useRef(null)
   const [shakeKey, setShakeKey] = useState(0)
-
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
 
   const animaciones = {
     animation: 'rotate',

@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { RP } from '../../../../utils/constants/routes.constants'
@@ -208,18 +207,6 @@ const Act4A = ({ navigation }) => {
   useEffect(() => {
     correctlyPlacedImagesRef.current = correctlyPlacedImages
   }, [correctlyPlacedImages])
-
-  // useEffect para configurar la orientación de pantalla y opciones de navegación al montar el componente
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
 
   // useEffect para actualizar las estampillas obtenidas basado en el puntaje
   useEffect(() => {

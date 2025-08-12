@@ -11,6 +11,7 @@ export const Public = () => (
         name={route.name}
         component={route.component}
         options={{
+          headerShown: false,
           title: route.title,
           headerTintColor: 'white',
           headerTitleAlign: 'center',

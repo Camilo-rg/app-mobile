@@ -37,13 +37,13 @@ export const publicRoutes = [{ name: RP.login, component: Login, orientation: ''
 const obj = { orientation: 'LANDSCAPE', title: '' }
 
 export const privateRoutes = [
-  { name: RP.phases, component: Phases, orientation: 'PORTRAIT', title: '' },
   {
     name: RP.listPlayers,
     component: ListPlayers,
     orientation: 'PORTRAIT',
     title: '',
   },
+  { name: RP.phases, component: Phases, orientation: 'PORTRAIT', title: '' },
   {
     name: RP.signUpPlayer,
     component: SignUpPlayer,

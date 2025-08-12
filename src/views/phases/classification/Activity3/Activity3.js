@@ -7,7 +7,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
@@ -47,15 +46,7 @@ const Act3C = ({ navigation }) => {
   const bolsasLlenas = useRef(0)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     mostrarMensaje('Arrastra la fruta a su costal correspondiente.', 5000)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   //region VOZ

@@ -1,47 +1,39 @@
-import React, {
-  useState,
-  useContext,
-  createContext,
-  useEffect,
-  useRef,
-} from "react";
-import { View, Animated } from "react-native";
+import { View, Animated } from 'react-native'
+import { useState, useContext, createContext, useEffect, useRef } from 'react'
 import {
   GestureHandlerRootView,
   PanGestureHandler,
-} from "react-native-gesture-handler";
+} from 'react-native-gesture-handler'
 
-const DragDropContext = createContext(null);
+const DragDropContext = createContext(null)
 
 // CONTEXT PROVIDER
 export const DragDropContextProvider = ({ children, style }) => {
-  const [draggedItem, setDraggedItem] = useState(null);
-  const [dropZones, setDropZones] = useState([]);
-  const containerRef = useRef(null);
+  const [draggedItem, setDraggedItem] = useState(null)
+  const [dropZones, setDropZones] = useState([])
+  const containerRef = useRef(null)
 
-  const startDrag = (item) => setDraggedItem(item);
-  const endDrag = () => setDraggedItem(null);
+  const startDrag = item => setDraggedItem(item)
+  const endDrag = () => setDraggedItem(null)
 
-  const registerDropZone = (zone) => {
-    setDropZones((prev) => {
-      const zoneIndex = prev.findIndex((z) => z.id === zone.id);
+  const registerDropZone = zone => {
+    setDropZones(prev => {
+      const zoneIndex = prev.findIndex(z => z.id === zone.id)
 
       if (zoneIndex !== -1) {
-        return prev.map((z) => {
-          if (z.id === zone.id) {
-            return { ...z, ...zone };
-          }
-          return z;
-        });
+        return prev.map(z => {
+          if (z.id === zone.id) return { ...z, ...zone }
+          return z
+        })
       } else {
-        return [...prev, zone];
+        return [...prev, zone]
       }
-    });
-  };
+    })
+  }
 
   return (
     <View ref={containerRef} style={style}>
-      <GestureHandlerRootView style={{ flex: 1 , flexDirection: "row" }}>
+      <GestureHandlerRootView style={{ flex: 1, flexDirection: 'row' }}>
         <DragDropContext.Provider
           value={{
             draggedItem,
@@ -56,102 +48,91 @@ export const DragDropContextProvider = ({ children, style }) => {
         </DragDropContext.Provider>
       </GestureHandlerRootView>
     </View>
-  );
-};
+  )
+}
 
 // DROPPABLE
 export const Droppable = ({ id, droppableId, children, style }) => {
-  const { registerDropZone } = useContext(DragDropContext);
-  const viewRef = useRef(null);
-  const [layout, setLayout] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const { registerDropZone } = useContext(DragDropContext)
+  const viewRef = useRef(null)
+  const [layout, setLayout] = useState({ x: 0, y: 0, width: 0, height: 0 })
 
   const updateLayout = () => {
     viewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-      setLayout({ x: pageX, y: pageY, width, height });
-    });
-  };
+      setLayout({ x: pageX, y: pageY, width, height })
+    })
+  }
 
   useEffect(() => {
-    registerDropZone({
-      id,
-      droppableId,
-      layout,
-    });
-  }, [layout]);
+    registerDropZone({ id, droppableId, layout })
+  }, [layout])
 
   return (
     <View ref={viewRef} onLayout={updateLayout} style={style}>
       {children}
     </View>
-  );
-};
+  )
+}
 
 // DRAGGABLE
 export const Draggable = ({ item, children, onDrop, style }) => {
-  const { startDrag, endDrag, dropZones } = useContext(DragDropContext);
-  const translateX = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(0)).current;
-  const viewRef = useRef(null);
-  const initialPosition = useRef({ x: 0, y: 0, width: 0, height: 0 });
-  const lastTranslation = useRef({ x: 0, y: 0 });
+  const { startDrag, endDrag, dropZones } = useContext(DragDropContext)
+  const translateX = useRef(new Animated.Value(0)).current
+  const translateY = useRef(new Animated.Value(0)).current
+  const viewRef = useRef(null)
+  const initialPosition = useRef({ x: 0, y: 0, width: 0, height: 0 })
+  const lastTranslation = useRef({ x: 0, y: 0 })
 
   const onGestureEvent = Animated.event(
-    [
-      {
-        nativeEvent: {
-          translationX: translateX,
-          translationY: translateY,
-        },
-      },
-    ],
+    [{ nativeEvent: { translationX: translateX, translationY: translateY } }],
     { useNativeDriver: true }
-  );
+  )
 
   const onHandlerStateChange = ({ nativeEvent }) => {
-    const { state, translationX, translationY } = nativeEvent;
+    const { state, translationX, translationY } = nativeEvent
 
     if (state === 2) {
       // INICIO DEL ARRASTRE
       viewRef.current.measure((x, y, width, height, px, py) => {
-        initialPosition.current = { x: px, y: py, width, height };
-      });
-      startDrag(item);
+        initialPosition.current = { x: px, y: py, width, height }
+      })
+      startDrag(item)
     } else if (state === 5) {
       // FIN DEL ARRASTRE
-      endDrag();
-      
-      const finalX = initialPosition.current.x + translationX;
-      const finalY = initialPosition.current.y + translationY;
-      const centerX = finalX + initialPosition.current.width / 2;
-      const centerY = finalY + initialPosition.current.height / 2;
-      
+      endDrag()
+
+      const finalX = initialPosition.current.x + translationX
+      const finalY = initialPosition.current.y + translationY
+      const centerX = finalX + initialPosition.current.width / 2
+      const centerY = finalY + initialPosition.current.height / 2
+
       // Verificar todas las zonas de drop
-      dropZones.forEach((zone) => {
+      dropZones.forEach(zone => {
         if (
           centerX >= zone.layout.x &&
           centerX <= zone.layout.x + zone.layout.width &&
           centerY >= zone.layout.y &&
           centerY <= zone.layout.y + zone.layout.height
         ) {
-          onDrop?.(item, zone.droppableId, zone.id);
+          onDrop?.(item, zone.droppableId)
         }
-      });
-      
-        Animated.timing(translateX, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-        
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
+      })
 
-      lastTranslation.current = { x: translationX, y: translationY };
+      Animated.timing(translateX, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start()
+
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start()
+
+      lastTranslation.current = { x: translationX, y: translationY }
     }
-  };
+  }
 
   return (
     <PanGestureHandler
@@ -164,16 +145,11 @@ export const Draggable = ({ item, children, onDrop, style }) => {
         ref={viewRef}
         style={[
           style,
-          {
-            transform: [
-              { translateX: translateX },
-              { translateY: translateY },
-            ],
-          },
+          { transform: [{ translateX: translateX }, { translateY: translateY }] },
         ]}
       >
         {children}
       </Animated.View>
     </PanGestureHandler>
-  );
-};
+  )
+}

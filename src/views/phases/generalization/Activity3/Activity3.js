@@ -7,7 +7,7 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
+
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
@@ -44,15 +44,7 @@ const Act3G = ({ navigation }) => {
   }
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
     mensaje('Toca la bocina y seleciona el tarro correspondiente', 500)
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync() // Desbloquear orientación
-    }
   }, [])
 
   const handleLayout = event => {

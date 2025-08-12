@@ -11,7 +11,6 @@ import {
   Easing,
 } from 'react-native'
 import * as Speech from 'expo-speech'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
 import * as Animatable from 'react-native-animatable'
@@ -36,14 +35,6 @@ const girlcold = require('../../../../assets/ActImg//girlcold.png')
 const kid = require('../../../../assets/ActImg//kid.png')
 const familia = require('../../../../assets/ActImg//familia.png')
 const fondo = require('../../../../assets/Actfondos/wallpaper3.png')
-
-// Bloqueo de orientación a horizontal
-const bloquearOrientacionHorizontal = async () => {
-  await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-  return () => {
-    ScreenOrientation.unlockAsync()
-  }
-}
 
 const InteractiveImage = ({ level, textData }) => {
   return (
@@ -117,15 +108,7 @@ const Act1S = ({ navigation }) => {
   }, [showCelebration])
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-
-    bloquearOrientacionHorizontal()
     iniciarActividad()
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   const textData = {

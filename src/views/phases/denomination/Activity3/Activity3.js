@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import {
@@ -83,18 +82,11 @@ const Act3D = ({ navigation }) => {
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     mostrarMensaje(
       'Arrastra la característica dentro de la canasta de frutas que corresponda esa característica.',
       6000
     )
     iniciarJuego()
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   //region VOZ

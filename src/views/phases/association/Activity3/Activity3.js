@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   View,
   Image,
@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
@@ -39,17 +38,6 @@ const Act3A = ({ navigation }) => {
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
 
   //const TITULO = association.association[0].title
-  useEffect(() => {
-    console.log('Effect 1')
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
 
   useEffect(() => {
     console.log('Effect 2')

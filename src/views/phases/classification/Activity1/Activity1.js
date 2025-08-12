@@ -8,7 +8,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
@@ -83,9 +82,11 @@ const BuildBagCatchingGame = ({
   useEffect(() => {
     gameAreaRef.current = gameArea
   }, [gameArea])
+
   useEffect(() => {
     bagPositionRef.current = bagPosition
   }, [bagPosition])
+
   useEffect(() => {
     correctCategorieRef.current = category
   }, [category])
@@ -318,17 +319,6 @@ const Act1C = ({ navigation }) => {
   const handlePushKey = () => {
     setShakeKey(shakeKey + 1)
   }
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
 
   const animaciones = {
     animation: 'rotate',
