@@ -14,7 +14,6 @@ import { Audio } from 'expo-av'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { RP } from '../../../../utils/constants/routes.constants'
 
 const celebracion = require('../../../../components/Celebration.json')
@@ -110,16 +109,7 @@ const Act1D = ({ navigation }) => {
   const [arrowModal, setArrowModal] = useState(false)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
     loadLevelAnimals()
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [level])
 
   useEffect(() => {

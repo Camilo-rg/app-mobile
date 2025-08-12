@@ -20,7 +20,7 @@ export const ListPlayers = ({ navigation }) => {
     navigation.navigate(RP.phases)
   }
 
-  const renderList = () => (
+  return (
     <ImgBackground title={formatMessage({ id: 'text.players' })}>
       <View style={styles.container}>
         <AddButton buttonName='add' route={RP.signUpPlayer} />
@@ -40,6 +40,4 @@ export const ListPlayers = ({ navigation }) => {
       </View>
     </ImgBackground>
   )
-
-  return renderList()
 }

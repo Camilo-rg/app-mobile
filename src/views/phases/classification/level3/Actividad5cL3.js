@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import {
   View,
   ImageBackground,
@@ -99,9 +99,6 @@ const Act5cL3 = ({ navigation }) => {
   const churchRef = useRef(null)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
     if (correctPlacements === items.length) {
       setStamp('morada')
       setModalVisible(true)

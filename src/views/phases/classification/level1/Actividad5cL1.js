@@ -17,7 +17,6 @@ import {
 } from 'react-native'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-import * as ScreenOrientation from 'expo-screen-orientation'
 
 import styles from './appStyle'
 import { RP } from '../../../../utils/constants/routes.constants'
@@ -72,11 +71,6 @@ const Act5cL1 = ({ navigation }) => {
   const classroomRef = useRef(null)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
     if (correctPlacements === items.length) {
       setStamp('morada')
       setModalVisible(true)
@@ -119,10 +113,6 @@ const Act5cL1 = ({ navigation }) => {
         shuffleItems()
         setAttempts(6)
       }
-    }
-
-    return () => {
-      ScreenOrientation.unlockAsync()
     }
   }, [correctPlacements, attempts, items])
 

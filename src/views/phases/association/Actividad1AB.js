@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react'
+import { useRef, useState } from 'react'
 import {
   View,
   StyleSheet,
@@ -9,7 +9,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { useFonts } from 'expo-font'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -142,17 +141,6 @@ const Act1A = ({ navigation }) => {
   const [dropZones, setDropZones] = useState({})
   const [correctDrops, setCorrectDrops] = useState({})
 
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
-
   const [fontsLoaded] = useFonts({
     Akaju: require('../../../../assets/fonts/Akaju.otf'),
     Ocean: require('../../../../assets/fonts/SuperOcean.ttf'),
@@ -273,7 +261,7 @@ const Act1A = ({ navigation }) => {
 
           <View id='Contenedor derecho ->' style={styles.contenedorDer}>
             {sampleImages.map(img => (
-              <View ref={containerRef} style={{ flex: 1 }}>
+              <View ref={containerRef} style={{ flex: 1 }} key={img.id}>
                 <View key={img.id} style={styles.sampleSlot}>
                   {/* Imagen de muestra */}
                   <Image source={img.src} style={styles.image} />

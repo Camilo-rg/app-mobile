@@ -11,7 +11,6 @@ import {
 } from 'react-native'
 import * as Speech from 'expo-speech'
 import * as Animatable from 'react-native-animatable'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 
@@ -70,10 +69,6 @@ const Act2D = ({ navigation }) => {
   const [correctSelections, setCorrectSelections] = useState([])
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     setModalVisible(true)
     setTimeout(() => {
       speak(

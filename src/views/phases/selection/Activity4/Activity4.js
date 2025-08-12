@@ -8,7 +8,6 @@ import {
   StyleSheet,
   ImageBackground,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import * as Speech from 'expo-speech'
 import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
@@ -25,10 +24,6 @@ const Act4S = ({ navigation }) => {
   const [showCongratulations, setShowCongratulations] = useState(false)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     Speech.speak(
       'Te presento , a la familia de Juanita. Escucha los comandos y selecciona lo que se te pide.',
       {
@@ -39,10 +34,6 @@ const Act4S = ({ navigation }) => {
         volume: 1,
       }
     )
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   const enunciados = [

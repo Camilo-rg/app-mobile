@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import {
   View,
   ImageBackground,
@@ -16,8 +16,6 @@ import {
   TouchableOpacity,
 } from 'react-native'
 import styles from './appStyle'
-import { useNavigation } from '@react-navigation/native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { useFonts } from 'expo-font'
 import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'

@@ -7,7 +7,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import styles from './components/styles'
 import * as Animatable from 'react-native-animatable'
@@ -228,16 +227,9 @@ const Act5A = ({ navigation }) => {
   const [purpleStampScore, setPurpleStampScore] = useState(0)
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
     const shuffled = shuffleArray(imageUrls) // Asumiendo que tienes una lista de imageUrls
     setShuffledImages(shuffled) // Solo tomamos las primeras 12
     setRemainingImages(shuffled.slice(0, imagesToShow)) // Inicialmente, solo se muestran 3 imágenes en el nivel 1
-
-    return () => ScreenOrientation.unlockAsync() // Desbloquear orientación al salir
   }, [])
 
   const obtenerCategoria = selectedImage => {
@@ -272,21 +264,21 @@ const Act5A = ({ navigation }) => {
     }
   }
 
-  const handleFragmentFound = fragment => {
-    console.log(`Ejecutando handleFragmentFound con fragmento: ${fragment}`) // Log para depuración
-    if (!foundFragments.includes(fragment)) {
-      setFoundFragments(prev => {
-        const updatedFragments = [...prev, fragment]
-        console.log(`Fragmentos actualizados: ${updatedFragments}`)
+  // const handleFragmentFound = fragment => {
+  //   console.log(`Ejecutando handleFragmentFound con fragmento: ${fragment}`) // Log para depuración
+  //   if (!foundFragments.includes(fragment)) {
+  //     setFoundFragments(prev => {
+  //       const updatedFragments = [...prev, fragment]
+  //       console.log(`Fragmentos actualizados: ${updatedFragments}`)
 
-        if (updatedFragments.includes(fragment)) {
-          setYellowStampScore(updatedFragments.length) // Actualiza el puntaje según el número de fragmentos encontrados
-          console.log(`Puntaje actualizado: ${updatedFragments.length}`) // Log para verificar el puntaje
-        }
-        return updatedFragments
-      })
-    }
-  }
+  //       if (updatedFragments.includes(fragment)) {
+  //         setYellowStampScore(updatedFragments.length) // Actualiza el puntaje según el número de fragmentos encontrados
+  //         console.log(`Puntaje actualizado: ${updatedFragments.length}`) // Log para verificar el puntaje
+  //       }
+  //       return updatedFragments
+  //     })
+  //   }
+  // }
 
   const handleImagePress = index => {
     const selected = remainingImages[index]

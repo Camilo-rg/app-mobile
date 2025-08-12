@@ -29,19 +29,21 @@ const Login = () => {
     try {
       const supported = await Linking.canOpenURL(RP.signup)
 
-      if (supported) {
-        const opened = await Linking.openURL(RP.signup)
-      } else {
+      if (!supported) {
         console.log('La URL no es soportada por el dispositivo')
+        return
       }
+
+      await Linking.openURL(RP.signup)
     } catch (error) {
       Alert.alert(
         'Error',
-        'No se pudo abrir el navegador. Por favor, intente nuevamente.'
+        'No se pudo abrir el navegador. Por favor, intente nuevamente.',
+        error
       )
     }
   }
-
+  console.log('Avatar login', avatar)
   const handleFinish = values => dispatch(login({ ...values }))
 
   const { handleChange, values, errors, handleSubmit } = useFormik({

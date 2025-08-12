@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
@@ -87,19 +86,12 @@ const Act3S = ({ navigation }) => {
   }
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
     NavigationBar.setVisibilityAsync('hidden')
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
+
     const primerNivel = generarNivelAleatorio()
     setNivelActual(primerNivel)
     mostrarMensaje(primerNivel.pregunta, 5000)
     setTitleMessage(primerNivel.pregunta)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   const mostrarMensaje = (mensaje, time) => {

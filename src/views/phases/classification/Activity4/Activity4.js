@@ -8,7 +8,6 @@ import {
   StatusBar,
   StyleSheet,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import {
@@ -82,15 +81,7 @@ const Act4C = ({ navigation }) => {
       }, [navigation]);*/
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     mostrarMensaje('Coloca las revistas en el revistero que corresponda.', 5000)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   //region VOZ

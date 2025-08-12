@@ -1,32 +1,32 @@
 import { View } from 'react-native'
 
 import Loading from '../../components/Loading/Loading'
-import { ImgBackground } from '../../components/ImgBackground/ImgBackground'
 import avatar from '../../assets/ActImg/cocodrilo.png'
+import { ImgBackground } from '../../components/ImgBackground/ImgBackground'
 
 import api from '../../api'
 import useIntl from '../../hooks/useIntl'
 import { useQuery } from '../../hooks/useQuery'
+import { usePlayers } from '../../hooks/usePlayers'
 
 import { styles } from './styles'
 import { PhaseCard } from '../../components/PhaseCard/PhaseCard'
-import { usePlayers } from '../../hooks/usePlayers'
+
+const cardColors = [
+  'rgba(171, 71, 188, 0.9)',
+  'rgba(76, 175, 80, 0.9)',
+  'rgba(255, 152, 0, 0.9)',
+  'rgba(255, 87, 34, 0.9)',
+  'rgba(33, 150, 243, 0.9)',
+]
 
 const Phases = ({ navigation }) => {
   const { activePlayer } = usePlayers()
-  console.log('Jugador activo: ', activePlayer)
+
   const { formatMessage } = useIntl()
   const { data, loading } = useQuery({
     functionFetch: api.phases.getPhases,
   })
-
-  const cardColors = [
-    'rgba(171, 71, 188, 0.9)',
-    'rgba(76, 175, 80, 0.9)',
-    'rgba(255, 152, 0, 0.9)',
-    'rgba(255, 87, 34, 0.9)',
-    'rgba(33, 150, 243, 0.9)',
-  ]
 
   const payload = data.payload ?? []
 

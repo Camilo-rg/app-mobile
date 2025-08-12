@@ -12,7 +12,6 @@ import {
 import * as Speech from 'expo-speech'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { RP } from '../../../../utils/constants/routes.constants'
 
 const frutilla = require('../../../../assets/ActImg/frutilla.png')
@@ -89,15 +88,7 @@ const Opcion = ({
 // Componente principal de la actividad
 const Act5D = ({ navigation }) => {
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     iniciarActividad()
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   const [nivel, setNivel] = useState(1)

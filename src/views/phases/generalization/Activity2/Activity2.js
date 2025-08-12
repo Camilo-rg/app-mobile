@@ -7,7 +7,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
@@ -117,9 +116,6 @@ const BuildGeneralizationSoundGame = ({
 
   useEffect(() => {
     build()
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   return (
@@ -275,9 +271,6 @@ const BuildGeneralizationLineGame = ({
 
   useEffect(() => {
     build()
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   const onFoodImageLayout = (event, id) => {
@@ -360,17 +353,6 @@ const Act2G = ({ navigation }) => {
   const handlePushKey = () => {
     setShakeKey(shakeKey + 1)
   }
-
-  useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
-  }, [])
 
   const animaciones = {
     animation: 'rotate',

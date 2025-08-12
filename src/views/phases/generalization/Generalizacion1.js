@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from 'react'
 import {
   View,
   StyleSheet,
@@ -6,30 +6,28 @@ import {
   Text,
   ImageBackground,
   TouchableOpacity,
-} from "react-native";
-import { useFonts } from "expo-font";
-import * as ScreenOrientation from "expo-screen-orientation";
-import { BlurView } from "expo-blur";
-import * as Animatable from "react-native-animatable";
-import * as Speech from "expo-speech";
-import LottieView from 'lottie-react-native';
+} from 'react-native'
+import { useFonts } from 'expo-font'
+import { BlurView } from 'expo-blur'
+import * as Animatable from 'react-native-animatable'
+import * as Speech from 'expo-speech'
+import LottieView from 'lottie-react-native'
 
-const wait = async (time) => {
-  await new Promise((resolve) => setTimeout(resolve, time));
-};
+const wait = async time => {
+  await new Promise(resolve => setTimeout(resolve, time))
+}
 
-const speak = (message) => {
+const speak = message => {
   return new Promise((resolve, reject) => {
     Speech.speak(message, {
-      language: "es-ES",
+      language: 'es-ES',
       pitch: 1.0,
       rate: 1.0,
       onDone: () => resolve(),
-      onError: (error) => reject(error),
-    });
-  });
-};
-
+      onError: error => reject(error),
+    })
+  })
+}
 
 const CelebrationPage = () => {
   return (
@@ -44,72 +42,70 @@ const CelebrationPage = () => {
       <Text style={styles.congratsText}>¡Felicidades!</Text>
       <Text style={styles.subText}>¡Lo lograste, campeón!</Text>
     </View>
-  );
-};
-const getRandom = (range) => {
-  return Math.floor(Math.random() * range);
-};
+  )
+}
+const getRandom = range => {
+  return Math.floor(Math.random() * range)
+}
 
 const BuildAsociativeDescriptionGame = ({
   config,
   onSelect,
   enableWelcome = false,
 }) => {
-  const [isDisabled, setIsDisabled] = useState(true);
-  const [object, setObject] = useState({ id: null, question: "", image: null });
-  const [selectedImages, setSelectedImages] = useState([]);
+  const [isDisabled, setIsDisabled] = useState(true)
+  const [object, setObject] = useState({ id: null, question: '', image: null })
+  const [selectedImages, setSelectedImages] = useState([])
 
   const giveWelcome = async () => {
     await speak(
-      "¡Bienvenido! Selecciona la imagen que responde a cada pregunta. ¡Buena suerte y diviértete!"
-    );
-  };
+      '¡Bienvenido! Selecciona la imagen que responde a cada pregunta. ¡Buena suerte y diviértete!'
+    )
+  }
 
   const explainQuestion = async () => {
-    await speak(object.question);
-  };
+    await speak(object.question)
+  }
 
   const initialSounds = async () => {
-    enableWelcome && (await giveWelcome());
-    await wait(500);
-    await explainQuestion();
-  };
+    enableWelcome && (await giveWelcome())
+    await wait(500)
+    await explainQuestion()
+  }
 
   const chooseCorrect = () => {
-    if (!Array.isArray(config.objects) || !config) return;
-    const randomIndex = getRandom(config.objects.length);
-    const randomChoosedItem = config.objects[randomIndex];
-    setObject(randomChoosedItem);
-  };
+    if (!Array.isArray(config.objects) || !config) return
+    const randomIndex = getRandom(config.objects.length)
+    const randomChoosedItem = config.objects[randomIndex]
+    setObject(randomChoosedItem)
+  }
 
-  const handlePickImage = (id) => {
-    Speech.stop();
-    if (isDisabled || selectedImages.includes(id)) return;
-    setSelectedImages([...selectedImages, id]);
-    setIsDisabled(true);
-    setTimeout(() => setIsDisabled(false), 1000);
+  const handlePickImage = id => {
+    Speech.stop()
+    if (isDisabled || selectedImages.includes(id)) return
+    setSelectedImages([...selectedImages, id])
+    setIsDisabled(true)
+    setTimeout(() => setIsDisabled(false), 1000)
     if (id !== object.id) {
-      onSelect(false);
-      return;
+      onSelect(false)
+      return
     }
-    onSelect(true, id);
-  };
+    onSelect(true, id)
+  }
 
   const build = async () => {
-    await chooseCorrect();
-    await initialSounds();
-    setIsDisabled(false);
-  };
+    await chooseCorrect()
+    await initialSounds()
+    setIsDisabled(false)
+  }
 
   useEffect(() => {
-    build();
-  }, []);
+    build()
+  }, [])
 
   return (
     <View style={styles.questionContainer}>
-      <View
-        style={{ width: "80%", alignItems: "center", justifyContent: "center" }}
-      >
+      <View style={{ width: '80%', alignItems: 'center', justifyContent: 'center' }}>
         <Text style={styles.question}>{object.question}</Text>
       </View>
       <View style={styles.imageContainer}>
@@ -120,81 +116,84 @@ const BuildAsociativeDescriptionGame = ({
               key={index}
               onPress={() => handlePickImage(current.id)}
             >
-              <Image source={current.image} style={[styles.imageOption, selectedImages.includes(current.id) &&
-                    styles.disabledImage,]} />
+              <Image
+                source={current.image}
+                style={[
+                  styles.imageOption,
+                  selectedImages.includes(current.id) && styles.disabledImage,
+                ]}
+              />
             </TouchableOpacity>
           ))}
       </View>
     </View>
-  );
-};
+  )
+}
 
 const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => {
-  const [leftImages, setLeftImages] = useState([]);
-  const [rigthImages, setRightImages] = useState([]);
-  const [correctAsociation, setCorrectAsociation] = useState({});
-  const [correctAsociationImage, setCorrectAsociationImage] = useState();
-  const [selectedImages, setSelectedImages] = useState([]);
+  const [leftImages, setLeftImages] = useState([])
+  const [rigthImages, setRightImages] = useState([])
+  const [correctAsociation, setCorrectAsociation] = useState({})
+  const [correctAsociationImage, setCorrectAsociationImage] = useState()
+  const [selectedImages, setSelectedImages] = useState([])
 
   const getImagesArrayAndSort = () => {
     const newImagesArray = config.asociations
-      .map((c) => c.images.map((image) => ({ id: c.id, image })))
+      .map(c => c.images.map(image => ({ id: c.id, image })))
       .flat()
-      .sort(() => Math.random() - 0.5);
+      .sort(() => Math.random() - 0.5)
 
-    const midle = Math.floor(newImagesArray.length / 2);
+    const midle = Math.floor(newImagesArray.length / 2)
 
-    setLeftImages(newImagesArray.slice(0, midle));
-    setRightImages(newImagesArray.slice(midle, newImagesArray.length));
-  };
+    setLeftImages(newImagesArray.slice(0, midle))
+    setRightImages(newImagesArray.slice(midle, newImagesArray.length))
+  }
 
   const chooseCorrectAsociation = () => {
-    const imagesRepertory = [leftImages, rigthImages];
-    const randomChoosedIndex = getRandom(imagesRepertory.length);
-    const choosedAsociation = config.asociations[randomChoosedIndex];
-    const choosedRepresentativeImage = choosedAsociation.placeImage;
-    setCorrectAsociationImage(choosedRepresentativeImage);
-    setCorrectAsociation(choosedAsociation);
-  };
+    const imagesRepertory = [leftImages, rigthImages]
+    const randomChoosedIndex = getRandom(imagesRepertory.length)
+    const choosedAsociation = config.asociations[randomChoosedIndex]
+    const choosedRepresentativeImage = choosedAsociation.placeImage
+    setCorrectAsociationImage(choosedRepresentativeImage)
+    setCorrectAsociation(choosedAsociation)
+  }
 
   const giveIndication = async () => {
     await speak(
-      "Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imagenes que esten conectadas con la mostrada al centro"
-    );
-  };
+      'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imagenes que esten conectadas con la mostrada al centro'
+    )
+  }
 
   const build = () => {
-    getImagesArrayAndSort();
-    chooseCorrectAsociation();
-    giveIndication();
-  };
+    getImagesArrayAndSort()
+    chooseCorrectAsociation()
+    giveIndication()
+  }
 
   useEffect(() => {
-    build();
-  }, []);
+    build()
+  }, [])
 
   const handlePickImage = (id, index) => {
-    Speech.stop();
-    if(selectedImages.includes(index))return;
+    Speech.stop()
+    if (selectedImages.includes(index)) return
     if (correctAsociation.id !== id) {
-      onIncorrect();
-      return;
+      onIncorrect()
+      return
     }
-    setSelectedImages((prev) => {
+    setSelectedImages(prev => {
       if (prev.length + 1 == correctAsociation.images.length) {
-        onWin(true, id);
-        return;
+        onWin(true, id)
+        return
       }
-      onSelect();
-      return [...prev, index];
-    });
-  };
+      onSelect()
+      return [...prev, index]
+    })
+  }
 
   return (
     <View style={styles.questionContainer}>
-      <View
-        style={{ width: "80%", alignItems: "center", justifyContent: "center" }}
-      >
+      <View style={{ width: '80%', alignItems: 'center', justifyContent: 'center' }}>
         <Text style={styles.question}>
           Selecciona todas las imagenes que esten conectadas con la mostrada al
           centro
@@ -203,9 +202,9 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
       </View>
       <View
         style={{
-          flexDirection: "row",
-          width: "100%",
-          justifyContent: "space-between",
+          flexDirection: 'row',
+          width: '100%',
+          justifyContent: 'space-between',
         }}
       >
         <View style={styles.smallImageContainer}>
@@ -218,8 +217,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
                 source={current.image}
                 style={[
                   styles.smallImageOption,
-                  selectedImages.includes(`left-${index}`) &&
-                    styles.disabledImage,
+                  selectedImages.includes(`left-${index}`) && styles.disabledImage,
                 ]}
               />
             </TouchableOpacity>
@@ -235,8 +233,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
                 source={current.image}
                 style={[
                   styles.smallImageOption,
-                  selectedImages.includes(`right-${index}`) &&
-                    styles.disabledImage,
+                  selectedImages.includes(`right-${index}`) && styles.disabledImage,
                 ]}
               />
             </TouchableOpacity>
@@ -244,18 +241,18 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
         </View>
       </View>
     </View>
-  );
-};
+  )
+}
 
 const ActN = ({ navigation }) => {
-  const [index, setIndex] = useState(0);
-  const [pushKey, setPushKey] = useState(0);
-  const [errorCount, setErrorCount] = useState(0);
-  const handleShakeRef = useRef(null);
-  const [insigniesScore, setInsigniesScore] = useState([0, 0, 0]);
-  const [score, setScore] = useState(0);
-  const [corrects, setCorrects] = useState(0);
-  const [incorrects, setIncorrects] = useState(0);
+  const [index, setIndex] = useState(0)
+  const [pushKey, setPushKey] = useState(0)
+  const [errorCount, setErrorCount] = useState(0)
+  const handleShakeRef = useRef(null)
+  const [insigniesScore, setInsigniesScore] = useState([0, 0, 0])
+  const [score, setScore] = useState(0)
+  const [corrects, setCorrects] = useState(0)
+  const [incorrects, setIncorrects] = useState(0)
   // Siguiente pantalla después de un delay
   /*useEffect(() => {
       const timer = setTimeout(() => {
@@ -266,220 +263,209 @@ const ActN = ({ navigation }) => {
     }, [navigation]);*/
 
   const handlePushKey = () => {
-    setPushKey(pushKey + 1);
-  };
+    setPushKey(pushKey + 1)
+  }
 
   const giveIncorrectMessage = async () => {
     const incorrectAssociations = [
-      "Eso no es lo que buscas, intenta de nuevo.",
-      "¡Ups! Parece que elegiste la opción equivocada.",
-      "Esa no es la respuesta correcta, ¡inténtalo de nuevo!",
-      "¡Casi! Pero esa no es la asociación correcta.",
-      "Esa opción no corresponde, intenta otra vez.",
-      "Parece que esa no es la correcta, ¡sigue intentando!",
-      "¡Eso no es! Prueba con otra opción.",
-      "¡Casi lo logras! Pero esa no es la correcta.",
-    ];
+      'Eso no es lo que buscas, intenta de nuevo.',
+      '¡Ups! Parece que elegiste la opción equivocada.',
+      'Esa no es la respuesta correcta, ¡inténtalo de nuevo!',
+      '¡Casi! Pero esa no es la asociación correcta.',
+      'Esa opción no corresponde, intenta otra vez.',
+      'Parece que esa no es la correcta, ¡sigue intentando!',
+      '¡Eso no es! Prueba con otra opción.',
+      '¡Casi lo logras! Pero esa no es la correcta.',
+    ]
     const randomChoosedMessage =
-      incorrectAssociations[getRandom(incorrectAssociations.length)];
-    await speak(randomChoosedMessage);
-  };
+      incorrectAssociations[getRandom(incorrectAssociations.length)]
+    await speak(randomChoosedMessage)
+  }
 
   const giveCorrectMessage = async () => {
     const congratulationMessages = [
-      "¡Muy bien! Has acertado.",
-      "¡Excelente! Lo hiciste genial.",
-      "¡Eso es correcto! Sigue así.",
-      "¡Perfecto! Eres increíble.",
-      "¡Buen trabajo! Lo has logrado.",
-      "¡Felicidades! Elegiste la respuesta correcta.",
-      "¡Increíble! Sabes mucho sobre esto.",
-      "¡Bravo! Acertaste de nuevo.",
-      "¡Fantástico! Sigue demostrando tus habilidades.",
-      "¡Genial! Lo estás haciendo excelente.",
-    ];
+      '¡Muy bien! Has acertado.',
+      '¡Excelente! Lo hiciste genial.',
+      '¡Eso es correcto! Sigue así.',
+      '¡Perfecto! Eres increíble.',
+      '¡Buen trabajo! Lo has logrado.',
+      '¡Felicidades! Elegiste la respuesta correcta.',
+      '¡Increíble! Sabes mucho sobre esto.',
+      '¡Bravo! Acertaste de nuevo.',
+      '¡Fantástico! Sigue demostrando tus habilidades.',
+      '¡Genial! Lo estás haciendo excelente.',
+    ]
     const randomChoosedMessage =
-      congratulationMessages[getRandom(congratulationMessages.length)];
-    await speak(randomChoosedMessage);
-  };
+      congratulationMessages[getRandom(congratulationMessages.length)]
+    await speak(randomChoosedMessage)
+  }
 
   const giveScore = () => {
     if (corrects == 0) {
-      setInsigniesScore((prev) => {
-        const newScore = [...prev];
-        newScore[0] += 1;
-        return newScore;
-      });
+      setInsigniesScore(prev => {
+        const newScore = [...prev]
+        newScore[0] += 1
+        return newScore
+      })
     }
     if (corrects == 1) {
-      setInsigniesScore((prev) => {
-        const newScore = [...prev];
-        newScore[1] += 1;
-        return newScore;
-      });
+      setInsigniesScore(prev => {
+        const newScore = [...prev]
+        newScore[1] += 1
+        return newScore
+      })
     }
     if (incorrects == 0) {
-      setInsigniesScore((prev) => {
-        const newScore = [...prev];
-        newScore[2] += 1;
-        return newScore;
-      });
+      setInsigniesScore(prev => {
+        const newScore = [...prev]
+        newScore[2] += 1
+        return newScore
+      })
     }
-    setCorrects(0);
-    setIncorrects(0);
-  };
+    setCorrects(0)
+    setIncorrects(0)
+  }
 
   const incorrect = () => {
-    setIncorrects(incorrects + 1);
-    giveIncorrectMessage();
-    setErrorCount((prev) => {
-      const newCount = prev + 1;
+    setIncorrects(incorrects + 1)
+    giveIncorrectMessage()
+    setErrorCount(prev => {
+      const newCount = prev + 1
       if (newCount >= 10) {
-        setIndex(0);
-        setPushKey(pushKey + 1);
-        giveScore();
+        setIndex(0)
+        setPushKey(pushKey + 1)
+        giveScore()
         setTimeout(() => {
           if (handleShakeRef.current) {
-            handleShake(handleShakeRef.current);
+            handleShake(handleShakeRef.current)
           }
-        }, 100);
-        return 0;
+        }, 100)
+        return 0
       }
-      return newCount;
-    });
-  };
+      return newCount
+    })
+  }
 
   const correct = () => {
-    setCorrects(corrects + 1);
-    setScore(score + 10);
-    giveCorrectMessage();
-    setIndex(index + 1);
-    handlePushKey();
-    if (index == levels.length - 1) giveScore();
-  };
+    setCorrects(corrects + 1)
+    setScore(score + 10)
+    giveCorrectMessage()
+    setIndex(index + 1)
+    handlePushKey()
+    if (index == levels.length - 1) giveScore()
+  }
 
   const handleResponse = (isAscerted, id) => {
     if (!isAscerted) {
-      incorrect();
-      return;
+      incorrect()
+      return
     }
-    correct();
-  };
-
-  useEffect(() => {
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
-
-    return () => {
-      ScreenOrientation.unlockAsync();
-    };
-  }, []);
+    correct()
+  }
 
   const [fontsLoaded] = useFonts({
-    Akaju: require("./assets/fonts/Akaju.otf"),
-    Ocean: require("./assets/fonts/SuperOcean.ttf"),
-  });
+    Akaju: require('./assets/fonts/Akaju.otf'),
+    Ocean: require('./assets/fonts/SuperOcean.ttf'),
+  })
 
   if (!fontsLoaded) {
-    return null;
+    return null
   }
 
   const animaciones = {
-    animation: "rotate",
+    animation: 'rotate',
     duration: 3000,
-    easing: "linear",
-    iterationCount: "infinite",
-  };
+    easing: 'linear',
+    iterationCount: 'infinite',
+  }
 
   const config = [
     {
-      levelTitle: "Medio de transporte correcto",
+      levelTitle: 'Medio de transporte correcto',
       objects: [
         {
           id: 1,
-          image: require("./assets/images/bus.png"),
+          image: require('./assets/images/bus.png'),
           question:
-            "Seleccione el medio de transporte que se usa comúnmente para viajar en una ciudad",
+            'Seleccione el medio de transporte que se usa comúnmente para viajar en una ciudad',
         },
         {
           id: 2,
-          image: require("./assets/images/ambulance.png"),
-          question:
-            "Seleccione el medio de transporte con el que iría al hospital",
+          image: require('./assets/images/ambulance.png'),
+          question: 'Seleccione el medio de transporte con el que iría al hospital',
         },
         {
           id: 3,
-          image: require("./assets/images/boat.png"),
+          image: require('./assets/images/boat.png'),
           question:
-            "Seleccione el medio de transporte que se utiliza para navegar en el agua",
+            'Seleccione el medio de transporte que se utiliza para navegar en el agua',
         },
       ],
     },
     {
-      levelTitle: "Seleccione a la persona con la profesion que se describe",
+      levelTitle: 'Seleccione a la persona con la profesion que se describe',
       objects: [
         {
           id: 1,
-          image: require("./assets/images/doctor.png"),
+          image: require('./assets/images/doctor.png'),
           question:
-            "Ayuda a las personas cuando están enfermas, duerme poco y es muy amable",
+            'Ayuda a las personas cuando están enfermas, duerme poco y es muy amable',
         },
         {
           id: 2,
-          image: require("./assets/images/teacher.png"),
+          image: require('./assets/images/teacher.png'),
           question:
-            "Ayuda a las personas a aprender, tiene paciencia y es muy sabio",
+            'Ayuda a las personas a aprender, tiene paciencia y es muy sabio',
         },
         {
           id: 3,
-          image: require("./assets/images/boat-captain.png"),
-          question: "Dirige un barco, tiene mucha experiencia y es responsable",
+          image: require('./assets/images/boat-captain.png'),
+          question: 'Dirige un barco, tiene mucha experiencia y es responsable',
         },
       ],
     },
-  ];
+  ]
 
   const asociationsConfig = {
     asociations: [
       {
         id: 1,
         images: [
-          require("./assets/images/ambulance.png"),
-          require("./assets/images/doctor.png"),
+          require('./assets/images/ambulance.png'),
+          require('./assets/images/doctor.png'),
         ],
-        placeImage: require("./assets/images/hospital.png"),
+        placeImage: require('./assets/images/hospital.png'),
       },
       {
         id: 2,
         images: [
-          require("./assets/images/bus.png"),
-          require("./assets/images/teacher.png"),
+          require('./assets/images/bus.png'),
+          require('./assets/images/teacher.png'),
         ],
-        placeImage: require("./assets/images/school.png"),
+        placeImage: require('./assets/images/school.png'),
       },
       {
         id: 3,
         images: [
-          require("./assets/images/boat.png"),
-          require("./assets/images/boat-captain.png"),
+          require('./assets/images/boat.png'),
+          require('./assets/images/boat-captain.png'),
         ],
-        placeImage: require("./assets/images/boat-place.png"),
+        placeImage: require('./assets/images/boat-place.png'),
       },
     ],
-  };
+  }
 
   const handleShake = (ref, duration = 800) => {
-    if (ref && typeof ref.shake === "function") {
+    if (ref && typeof ref.shake === 'function') {
       try {
-        ref.shake(duration);
+        ref.shake(duration)
       } catch (error) {
-        console.error("Error al ejecutar la animación de shake:", error);
+        console.error('Error al ejecutar la animación de shake:', error)
       }
     } else {
-      console.warn(
-        "Referencia inválida o el método 'shake' no está disponible."
-      );
+      console.warn("Referencia inválida o el método 'shake' no está disponible.")
     }
-  };
+  }
 
   const levels = [
     <BuildAsociativeDescriptionGame
@@ -487,38 +473,33 @@ const ActN = ({ navigation }) => {
       onSelect={handleResponse}
       enableWelcome={pushKey == 0}
     />,
-    <BuildAsociativeDescriptionGame
-      config={config[1]}
-      onSelect={handleResponse}
-    />,
+    <BuildAsociativeDescriptionGame config={config[1]} onSelect={handleResponse} />,
     <BuildAsociativeImagesGame
       config={asociationsConfig}
       onSelect={giveCorrectMessage}
       onWin={handleResponse}
       onIncorrect={incorrect}
     />,
-    <CelebrationPage />
-  ];
+    <CelebrationPage />,
+  ]
 
   const estampillasImages = {
-    amarillo: require("./assets/estampillas/estampillaAmarilla.png"),
-    azul: require("./assets/estampillas/estampillaAzul.png"),
-    morado: require("./assets/estampillas/estampillaMorada.png"),
-  };
+    amarillo: require('./assets/estampillas/estampillaAmarilla.png'),
+    azul: require('./assets/estampillas/estampillaAzul.png'),
+    morado: require('./assets/estampillas/estampillaMorada.png'),
+  }
 
   //region PANTALLA
   return (
     <ImageBackground
-      source={require("./assets/Actfondos/wallpaper1.png")}
+      source={require('./assets/Actfondos/wallpaper1.png')}
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>
-          Actividad 1: Eligiendo Sabiamente
-        </Text>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Text style={styles.instructions1}>Actividad 1: Eligiendo Sabiamente</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Image
-            source={require("./assets/images/error-icon.png")}
+            source={require('./assets/images/error-icon.png')}
             style={styles.errorIcon}
           />
           <Text style={styles.errorText}>{errorCount}/10</Text>
@@ -528,7 +509,7 @@ const ActN = ({ navigation }) => {
         <Animatable.View
           ref={handleShakeRef}
           key={pushKey}
-          animation="fadeIn"
+          animation='fadeIn'
           duration={500}
           style={styles.contenedorActividad}
         >
@@ -539,8 +520,8 @@ const ActN = ({ navigation }) => {
           <View style={styles.viewScore}>
             <Text style={{ fontSize: 40 }}>{score}</Text>
           </View>
-          {["amarillo", "azul", "morado"].map((color, i) => (
-            <View key={color} style={{ flexDirection: "row" }}>
+          {['amarillo', 'azul', 'morado'].map((color, i) => (
+            <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
                   {...animaciones}
@@ -548,126 +529,124 @@ const ActN = ({ navigation }) => {
                   source={estampillasImages[color]}
                 />
               </View>
-              <View style={{ alignSelf: "flex-end", flexDirection: "row" }}>
+              <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
                 <Text style={styles.txtPuntajeInterno}> x </Text>
-                <Text style={styles.txtPuntajeInterno}>
-                  {insigniesScore[i]}
-                </Text>
+                <Text style={styles.txtPuntajeInterno}>{insigniesScore[i]}</Text>
               </View>
             </View>
           ))}
         </BlurView>
       </View>
-      <View style={{ alignSelf: "flex-end" }}>
+      <View style={{ alignSelf: 'flex-end' }}>
         <TouchableOpacity
           style={styles.cajaBoton}
           onPress={() => {
-            navigation.navigate("Actividad3");
+            navigation.navigate('Actividad3')
           }}
         >
           <Text style={styles.TextoBoton}>--►</Text>
         </TouchableOpacity>
       </View>
     </ImageBackground>
-  );
-};
+  )
+}
 
 //region STYLES
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#FFF",
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: "Akaju",
-    color: "#da70d6",
-    textAlign: "left",
+    fontFamily: 'Akaju',
+    color: '#da70d6',
+    textAlign: 'left',
   },
   innerContainer: {
     //backgroundColor: 'gray',
     flex: 0.96,
-    justifyContent: "space-between",
-    flexDirection: "row",
-    width: "90%",
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '90%',
   },
   contenedorActividad: {
-    flexDirection: "row",
+    flexDirection: 'row',
     flex: 0.78,
-    backgroundColor: "rgba(255, 255, 255, 0.85)",
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 30,
-    alignContent: "space-between",
+    alignContent: 'space-between',
     /* borderStyle: 'dashed',
         borderWidth: 2,
         borderColor: '#5f9ea0', */
   },
   blurPuntaje: {
     flex: 0.2,
-    overflow: "hidden",
+    overflow: 'hidden',
     borderRadius: 30,
-    alignItems: "center",
+    alignItems: 'center',
     /* borderStyle: 'dashed',
         borderWidth: 2,
         borderColor: '#5f9ea0', */
   },
   viewScore: {
-    alignItems: "center",
+    alignItems: 'center',
     borderWidth: 2,
-    width: "50%",
+    width: '50%',
     borderRadius: 20,
   },
   estampillas: {
     width: 55,
     height: 55,
-    resizeMode: "stretch",
+    resizeMode: 'stretch',
   },
   txtPuntajeInterno: {
     fontSize: 30,
-    fontWeight: "bold",
-    color: "#06AED5",
+    fontWeight: 'bold',
+    color: '#06AED5',
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: "Ocean",
-    color: "#06AED5",
+    fontFamily: 'Ocean',
+    color: '#06AED5',
     margin: 20,
   },
   cajaBoton: {
-    backgroundColor: "#00bfff",
+    backgroundColor: '#00bfff',
     borderRadius: 30,
     paddingVertical: 1,
     width: 50,
   },
   TextoBoton: {
-    textAlign: "center",
-    color: "white",
-    fontWeight: "bold",
+    textAlign: 'center',
+    color: 'white',
+    fontWeight: 'bold',
     fontSize: 20,
   },
   questionContainer: {
-    width: "100%",
-    justifyContent: "space-evenly",
-    alignItems: "center",
+    width: '100%',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
   },
   imageOption: {
     width: 110,
     height: 110,
     margin: 10,
     borderWidth: 3,
-    borderColor: "transparent",
+    borderColor: 'transparent',
   },
   imageContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    width: "100%",
-    flexWrap: "wrap",
-    height: "auto",
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    flexWrap: 'wrap',
+    height: 'auto',
   },
   question: {
-    fontFamily: "Ocean",
-    textAlign: "center",
+    fontFamily: 'Ocean',
+    textAlign: 'center',
   },
   errorIcon: {
     width: 42,
@@ -676,16 +655,16 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    fontWeight: "bold",
-    color: "#d32f2f",
+    fontWeight: 'bold',
+    color: '#d32f2f',
   },
   header: {
     marginLeft: 40,
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-evenly",
-    width: "90%",
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+    width: '90%',
     marginBottom: 5,
   },
   smallImageOption: {
@@ -693,47 +672,46 @@ const styles = StyleSheet.create({
     height: 65,
     margin: 10,
     borderWidth: 3,
-    borderColor: "transparent",
+    borderColor: 'transparent',
   },
   smallImageContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    width: "45%",
-    flexWrap: "wrap",
-    height: "auto",
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '45%',
+    flexWrap: 'wrap',
+    height: 'auto',
   },
   disabledImage: {
     opacity: 0.5,
     borderWidth: 2,
-    borderColor: "gray",
+    borderColor: 'gray',
   },
   celebrationContainer: {
     flex: 1,
     backgroundColor: '#F9F8FD',
     alignItems: 'center',
     justifyContent: 'center',
-    width:"100%",
+    width: '100%',
   },
   celebrationAnimation: {
     width: 300,
     height: 300,
-    position:"absolute"
+    position: 'absolute',
   },
   congratsText: {
     fontSize: 32,
     color: '#FF6F61',
     textAlign: 'center',
     marginTop: 20,
-    fontFamily: "Ocean",
-
+    fontFamily: 'Ocean',
   },
   subText: {
     fontSize: 20,
     color: '#555',
     textAlign: 'center',
     marginTop: 10,
-    fontFamily: "Ocean",
+    fontFamily: 'Ocean',
   },
-});
+})
 
-export default ActN;
+export default ActN

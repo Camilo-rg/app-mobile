@@ -8,7 +8,6 @@ import {
   StatusBar,
   StyleSheet,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import {
@@ -29,6 +28,21 @@ const kitsList = [
   { target: 'ducha', imagen: imagenes.kitDucha },
   { target: 'inodoro', imagen: imagenes.kitInodoro },
 ]
+// Animaciones
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
 
 // region COMPONENTE
 const Act5S = ({ navigation }) => {
@@ -58,18 +72,11 @@ const Act5S = ({ navigation }) => {
     }, time)
   }
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
     mostrarMensaje(
       'Selecciona los kits de limpieza y arrástralos al lugar correspondiente.',
       5000
     )
-    iniciarJuego()
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
+    startGame()
   }, [])
 
   useEffect(() => {
@@ -80,27 +87,23 @@ const Act5S = ({ navigation }) => {
   }, [nivelSuperado])
 
   //region INICIAR
-  const iniciarJuego = () => {
+  const startGame = () => {
     setErrores(0)
     setPuntaje(0)
     setKits(obtenerKits())
   }
 
   const obtenerKits = () => {
-    return kitsList.map((kit, index) => ({
-      ...kit,
-      id: index,
-      usado: false,
-    }))
+    return kitsList.map((kit, index) => ({ ...kit, id: index, usado: false }))
   }
 
   // region LOGICA JUEGO
-  const handleDrop = (item, droppableId, id) => {
+  const handleDrop = (item, droppableId) => {
     // En caso de error
     if (item.target !== droppableId) {
       const nuevoErrores = errores + 1
       if (nuevoErrores >= 10) {
-        iniciarJuego()
+        startGame()
         mostrarMensaje(
           'Selecciona los kits de limpieza y arrástralos al lugar correspondiente.',
           5000
@@ -116,12 +119,7 @@ const Act5S = ({ navigation }) => {
     }
     // En caso de acierto
     setKits(prev =>
-      prev.map(kit => {
-        if (kit.id === item.id) {
-          return { ...kit, usado: true }
-        }
-        return kit
-      })
+      prev.map(kit => (kit.id === item.id ? { ...kit, usado: true } : kit))
     )
     const nuevoPuntaje = puntaje + 1
 
@@ -137,22 +135,6 @@ const Act5S = ({ navigation }) => {
         mostrarMensaje('¡Gracias por limpiar el baño!', 2000)
       }, 500)
     }
-  }
-
-  // Animaciones
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
   }
 
   // region PANTALLA

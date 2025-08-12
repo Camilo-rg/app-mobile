@@ -16,17 +16,18 @@ export const Private = () => (
             key={id}
             name={route.name}
             options={{
+              headerShown: false,
               title: route.title,
               headerTintColor: 'white',
               headerTitleAlign: 'center',
               headerStyle: { backgroundColor: '#525FE1' },
             }}
           >
-            {props => (
+            {({ navigation }) => (
               <ScreenWrapper
                 orientation={route.orientation}
                 Component={route.component}
-                {...props}
+                navigation={navigation}
               />
             )}
           </Stack.Screen>

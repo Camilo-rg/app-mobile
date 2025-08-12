@@ -7,7 +7,6 @@ import {
   ImageBackground,
   TouchableOpacity,
 } from 'react-native'
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
@@ -424,13 +423,7 @@ const Act1G = ({ navigation }) => {
     correct()
   }
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE)
-
     return () => {
-      ScreenOrientation.unlockAsync() // Desbloquear orientación
       setIndex(0) // Resetear al primer nivel
       setPushKey(0)
       setErrorCount(0)

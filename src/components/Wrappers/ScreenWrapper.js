@@ -1,29 +1,26 @@
 import { useEffect } from 'react'
-import { useNavigation } from '@react-navigation/native'
 
 import { useOrientation } from '../../hooks/useOrientation'
 
-export const ScreenWrapper = ({ orientation, Component, ...props }) => {
-    const { lockVerticalOrientation, lockHorizontalOrientation } = useOrientation()
-    const navigation = useNavigation()
+export const ScreenWrapper = ({ orientation, Component, navigation }) => {
+  const { lockVerticalOrientation, lockHorizontalOrientation } = useOrientation()
 
-    useEffect(() => {
-        const setOrientation = () => {
-            if (orientation === 'PORTRAIT') {
-                lockVerticalOrientation()
-            } else if (orientation === 'LANDSCAPE') {
-                lockHorizontalOrientation()                
-            }
-        }
+  console.log('orientation', orientation)
+  useEffect(() => {
+    const setOrientation = () => {
+      if (orientation === 'PORTRAIT') {
+        lockVerticalOrientation()
+      } else if (orientation === 'LANDSCAPE') {
+        lockHorizontalOrientation()
+      }
+    }
 
-        setOrientation()
+    setOrientation()
 
-        const unsubscribe = navigation.addListener('focus', setOrientation)
+    navigation.addListener('focus', setOrientation)
+  }, [orientation, lockVerticalOrientation, lockHorizontalOrientation, navigation])
 
-        return unsubscribe
-    }, [orientation, lockVerticalOrientation, lockHorizontalOrientation, navigation])
-
-    return <Component {...props} />
+  return <Component orientation={orientation} navigation={navigation} />
 }
 
 export default ScreenWrapper
