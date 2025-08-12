@@ -108,15 +108,7 @@ const Act1S = ({ navigation }) => {
   }, [showCelebration])
 
   useEffect(() => {
-    navigation.setOptions({
-      headerShown: false,
-    })
-
-    bloquearOrientacionHorizontal()
     iniciarActividad()
-    return () => {
-      ScreenOrientation.unlockAsync()
-    }
   }, [])
 
   const textData = {
