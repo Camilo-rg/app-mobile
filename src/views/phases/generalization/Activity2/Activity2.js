@@ -44,7 +44,7 @@ const CelebrationPage = ({ navigation }) => {
   return (
     <TouchableOpacity
       style={StyleSheet.absoluteFill}
-      onPress={() => navigation.navigate(RP.generalization.four)}
+      onPress={() => navigation.navigate(RP.generalization.three)}
     >
       <View style={styles.celebrationContainer}>
         <LottieView

@@ -93,6 +93,13 @@ const allAnimals = [
   },
 ]
 
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+
 const Act1D = ({ navigation }) => {
   const [level, setLevel] = useState(1)
   const [animalCorrect, setAnimalCorrect] = useState(0)
@@ -176,14 +183,15 @@ const Act1D = ({ navigation }) => {
           Math.floor(Math.random() * animal.characteristics.length)
         ]
       await speak(characteristic)
+      console.log('SONIDO', characteristic)
       setIsAnimalSelectionAllowed(true)
       setIsPlaying(false)
     } else {
       await speak(animal.name)
+      console.log('SONIDO', animal.name)
       setIsAnimalSelectionAllowed(true)
       setIsPlaying(false)
     }
-
     // Configurar el sonido actual
     setCurrentAnimal(animal)
   }
@@ -261,12 +269,6 @@ const Act1D = ({ navigation }) => {
     }
   }
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
   //region PANTALLA
   return (
     <ImageBackground

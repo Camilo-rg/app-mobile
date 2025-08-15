@@ -94,6 +94,22 @@ const bolsosInitialList = [
     imagen: imagenes.bolsoVerde,
   },
 ]
+
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
+
 const NotaAnimada = memo(({ mensaje, style }) => (
   <Animatable.View
     animation='fadeInDown'
@@ -329,21 +345,6 @@ const Act4D = ({ navigation }) => {
     },
     [notaActual, errores, prendasColocadas.current]
   )
-
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
-  }
 
   //region PANTALLA
   return (
@@ -691,16 +692,6 @@ const Act4D = ({ navigation }) => {
           </View>
         </>
       )}
-
-      {/* Botón de navegación */}
-      {/* <View style={{ alignSelf: 'flex-end' }}>
-                <TouchableOpacity
-                    style={styles.cajaBoton}
-                    onPress={() => navigation.navigate('Actividad3')}
-                >
-                    <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity>
-            </View> */}
     </ImageBackground>
   )
 }

@@ -18,6 +18,7 @@ import * as Animatable from 'react-native-animatable'
 
 import { styles } from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const animaciones = {
   animation: 'rotate',
@@ -26,18 +27,18 @@ const animaciones = {
   iterationCount: 'infinite',
 }
 
-export const Act1A = ({ navigation }) => {
+const Act1A = ({ navigation }) => {
   const {
     droppedItems,
     score,
     currentLevel,
-    completedPairs,
-    totalCompletedPairs,
     gameCompleted,
     currentImages,
     stampCounts,
-    levelConfig,
+    errores,
+    resetkey,
     handleDrop,
+    handleFailedDrop,
     onDropZoneLayout,
   } = useGameLogic()
 
@@ -86,6 +87,10 @@ export const Act1A = ({ navigation }) => {
           const dropSuccessful = onDropEnd ? onDropEnd(gestureState) : false
 
           if (!dropSuccessful) {
+            handleFailedDrop(dragData, {
+              x: gestureState.moveX,
+              y: gestureState.moveY,
+            })
             // Regresar a posición original con animación
             Animated.spring(position, {
               toValue: originalPosition,
@@ -122,6 +127,7 @@ export const Act1A = ({ navigation }) => {
   //region PANTALLA
   return (
     <ImageBackground
+      key={resetkey} // Forzar re-render al reiniciar
       source={require('../../../../assets/Actfondos/wallpaper7.png')}
       style={styles.container}
     >
@@ -197,7 +203,15 @@ export const Act1A = ({ navigation }) => {
                 style={StyleSheet.absoluteFill}
                 onPress={() => navigation.navigate(RP.association.two)}
               >
-                <BlurView intensity={180} style={StyleSheet.absoluteFill}>
+                <View
+                  style={[
+                    StyleSheet.absoluteFill,
+                    {
+                      borderRadius: 30,
+                      backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                    },
+                  ]}
+                >
                   <LottieView
                     source={celebracion}
                     autoPlay
@@ -212,12 +226,11 @@ export const Act1A = ({ navigation }) => {
                   >
                     ¡Felicidades lo Lograste!
                   </Animatable.Text>
-                </BlurView>
+                </View>
               </TouchableOpacity>
             </View>
           )}
         </View>
-
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <View>
             <TouchableOpacity
@@ -230,16 +243,6 @@ export const Act1A = ({ navigation }) => {
           </View>
           <View style={styles.viewScore}>
             <Text style={{ fontSize: 40 }}>{score}</Text>
-          </View>
-          {/* NUEVO: Mostrar progreso del nivel */}
-          <View style={{ marginVertical: 5 }}>
-            <Text style={{ fontSize: 16, textAlign: 'center', color: '#06AED5' }}>
-              Nivel {currentLevel}: {completedPairs}/
-              {levelConfig[currentLevel].pairs}
-            </Text>
-            <Text style={{ fontSize: 14, textAlign: 'center', color: '#06AED5' }}>
-              Total: {totalCompletedPairs}/12 parejas
-            </Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
@@ -289,6 +292,11 @@ export const Act1A = ({ navigation }) => {
               <Text style={styles.txtPuntajeInterno}>{stampCounts.morada}</Text>
             </View>
           </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errores}/10`}
+          />
         </BlurView>
       </View>
     </ImageBackground>

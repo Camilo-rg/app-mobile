@@ -19,7 +19,7 @@ import Parte3 from './components/Parte3'
 import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
 
-const MAX_ERRORES = 20
+const MAX_ERRORES = 10
 
 // region COMPONENTE
 const Act4G = ({ navigation }) => {
@@ -70,7 +70,7 @@ const Act4G = ({ navigation }) => {
       {nivel >= 3 ? (
         <TouchableOpacity
           style={StyleSheet.absoluteFill}
-          onPress={() => navigation.navigate(RP.phases)}
+          onPress={() => navigation.navigate(RP.generalization.five)}
         >
           <View style={styles.celebrationContainer}>
             <LottieView

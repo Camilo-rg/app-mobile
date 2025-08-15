@@ -85,6 +85,7 @@ export const styles = StyleSheet.create({
   },
   viewScore: {
     alignItems: 'center',
+    borderWidth: 2,
     width: '50%',
     borderRadius: 20,
   },
@@ -131,6 +132,16 @@ export const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: 'Ocean',
     color: '#fc6e3d',
+  },
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
   },
   estampillas: {
     width: 55,

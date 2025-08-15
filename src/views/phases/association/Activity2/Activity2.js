@@ -617,7 +617,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: 'Ocean',
     color: '#32cd32',
-    margin: 20,
   },
   txtPuntajeInterno: {
     fontSize: 30,

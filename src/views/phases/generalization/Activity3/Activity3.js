@@ -14,6 +14,21 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/style'
 
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
+
 const Act3G = ({ navigation }) => {
   const [containerLayout, setContainerLayout] = useState(null)
   const [currentInstruction, setCurrentInstruction] = useState(null)
@@ -102,21 +117,6 @@ const Act3G = ({ navigation }) => {
     tres: 'Tpinia',
     cuatro: 'Tsal',
     cinco: 'Tpepi',
-  }
-
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
   }
 
   const checkAndAwardStamps = newCorrectSelections => {

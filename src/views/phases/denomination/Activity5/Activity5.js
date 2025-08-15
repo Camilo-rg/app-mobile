@@ -85,6 +85,14 @@ const Opcion = ({
     </View>
   )
 }
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+
 // Componente principal de la actividad
 const Act5D = ({ navigation }) => {
   useEffect(() => {
@@ -353,12 +361,6 @@ const Act5D = ({ navigation }) => {
     })
   }
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
   //region PANTALLA
   return (
     <ImageBackground

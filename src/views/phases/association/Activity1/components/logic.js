@@ -1,14 +1,22 @@
 import { useState, useRef, useEffect } from 'react'
 import { levelImages } from './assets'
 
+const MAX_ERRORES = 3
+
 export const useGameLogic = () => {
   const [droppedItems, setDroppedItems] = useState({})
   const [score, setScore] = useState(0)
   const [currentLevel, setCurrentLevel] = useState(1)
   const [completedPairs, setCompletedPairs] = useState(0)
-  const [totalCompletedPairs, setTotalCompletedPairs] = useState(0)
   const [gameCompleted, setGameCompleted] = useState(false)
   const dropZonesRef = useRef([])
+  const [errores, setErrores] = useState(0)
+  const [resetkey, setResetKey] = useState(0)
+  const [earnedStamps, setEarnedStamps] = useState({
+    amarilla: 0,
+    azul: 0,
+    morada: 0,
+  })
 
   const levelConfig = {
     1: { pairs: 2, pointsPerPair: 10 },
@@ -16,17 +24,12 @@ export const useGameLogic = () => {
     3: { pairs: 6, pointsPerPair: 20 },
   }
 
-  const getStampCounts = totalPairs => {
-    return {
-      amarilla: totalPairs >= 2 ? 1 : 0, // Se gana al completar las primeras 2 parejas
-      azul: totalPairs >= 6 ? 1 : 0, // Se gana al completar las primeras 6 parejas (2+4)
-      morada: totalPairs >= 12 ? 1 : 0, // Se gana al completar las primeras 12 parejas (2+4+6)
-    }
+  const getStampCounts = () => {
+    return earnedStamps
   }
 
   // calcu puntaje por estampillas
-  const calculateScore = totalPairs => {
-    const stamps = getStampCounts(totalPairs)
+  const calculateScore = stamps => {
     return stamps.amarilla + stamps.azul + stamps.morada
   }
 
@@ -47,11 +50,6 @@ export const useGameLogic = () => {
         if (isWithinZone) {
           setDroppedItems(prev => ({ ...prev, [zone.id]: draggedItem }))
           setCompletedPairs(prev => prev + 1)
-          setTotalCompletedPairs(prev => {
-            const newTotal = prev + 1
-            setScore(calculateScore(newTotal))
-            return newTotal
-          })
           return true
         }
       }
@@ -59,12 +57,108 @@ export const useGameLogic = () => {
     })
   }
 
+  const handleFailedDrop = (draggedItem, dropPosition) => {
+    // Solo contar error si se soltó dentro de alguna zona pero no era la correcta
+    const droppedInWrongZone = Object.values(dropZonesRef.current).some(zone => {
+      const isWithinZone =
+        dropPosition.x >= zone.x &&
+        dropPosition.x <= zone.x + zone.width &&
+        dropPosition.y >= zone.y &&
+        dropPosition.y <= zone.y + zone.height
+
+      // Si está dentro de una zona pero no es del tipo correcto
+      if (isWithinZone && zone.type !== draggedItem.type) {
+        return true
+      }
+      return false
+    })
+
+    if (droppedInWrongZone) {
+      setErrores(prev => {
+        const newErrores = prev + 1
+        console.log(`Error ${newErrores}/${MAX_ERRORES}`)
+        return newErrores
+      })
+    }
+  }
+
+  const handleMaxErrors = () => {
+    if (currentLevel > 1) {
+      // Retroceder al nivel anterior
+      const previousLevel = currentLevel - 1
+      setCurrentLevel(previousLevel)
+
+      setEarnedStamps(prev => {
+        const newStamps = { ...prev }
+
+        if (currentLevel === 3) {
+          newStamps.morada = 0
+          console.log('Perdiste la estampilla morada')
+        } else if (currentLevel === 2) {
+          newStamps.azul = 0
+          console.log('Perdiste la estampilla azul')
+        }
+
+        setScore(calculateScore(newStamps))
+        return newStamps
+      })
+      // Reset lvl anterior
+      setCompletedPairs(0)
+      // Limpiar items dropeados del nivel actual
+      setDroppedItems({})
+      console.log(`Retrocediendo al nivel ${previousLevel}`)
+    } else {
+      // si lvl 1, reini lvl
+      setDroppedItems({})
+      setCompletedPairs(0)
+
+      // lvl 1, si falla pierde todas las estampillas
+      setEarnedStamps({
+        amarilla: 0,
+        azul: 0,
+        morada: 0,
+      })
+      setScore(0)
+      console.log(
+        'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas'
+      )
+    }
+
+    // Reiniciar contador de errores
+    setErrores(0)
+    dropZonesRef.current = []
+    setResetKey(prev => prev + 1) //forzar re-render
+  }
+
   // detecta lvl completado
   useEffect(() => {
     const requiredPairs = levelConfig[currentLevel].pairs
 
+    if (errores >= MAX_ERRORES) {
+      handleMaxErrors()
+      return
+    }
+
     if (completedPairs === requiredPairs && completedPairs > 0) {
-      // Nivel completado, avanzar al siguiente después de una pausa
+      // Nivel completado - otorgar estampilla correspondiente
+      setEarnedStamps(prev => {
+        const newStamps = { ...prev }
+
+        if (currentLevel === 1) {
+          newStamps.amarilla = 1
+          console.log('¡Ganaste la estampilla amarilla!')
+        } else if (currentLevel === 2) {
+          newStamps.azul = 1
+          console.log('¡Ganaste la estampilla azul!')
+        } else if (currentLevel === 3) {
+          newStamps.morada = 1
+          console.log('¡Ganaste la estampilla morada!')
+        }
+        // Actualizar el puntaje
+        setScore(calculateScore(newStamps))
+        return newStamps
+      })
+      // avanza al siguiente después de una pausa
       setTimeout(() => {
         if (currentLevel < 3) {
           // Limpiar pantalla y avanzar nivel
@@ -77,7 +171,7 @@ export const useGameLogic = () => {
         }
       }, 1500) // Pausa de 1.5seg
     }
-  }, [completedPairs, currentLevel])
+  }, [completedPairs, currentLevel, errores])
 
   const onDropZoneLayout = (event, img) => {
     // Umeasure para obtener coordenadas absolutas
@@ -95,17 +189,23 @@ export const useGameLogic = () => {
 
   // reini el juego
   const resetGame = () => {
+    setErrores(0)
     setDroppedItems({})
     setScore(0)
     setCurrentLevel(1)
     setCompletedPairs(0)
-    setTotalCompletedPairs(0)
     setGameCompleted(false)
+    setEarnedStamps({
+      amarilla: 0,
+      azul: 0,
+      morada: 0,
+    })
     dropZonesRef.current = [] // Limpiar referencias
+    setResetKey(prev => prev + 1) // Forzar re-render
   }
 
   const currentImages = getCurrentLevelImages() // Obtener imágenes del nivel actual
-  const stampCounts = getStampCounts(totalCompletedPairs) // Obtener conteo de estampillas
+  const stampCounts = getStampCounts() // Obtener conteo de estampillas
 
   return {
     // Estados
@@ -113,19 +213,17 @@ export const useGameLogic = () => {
     score,
     currentLevel,
     completedPairs,
-    totalCompletedPairs,
     gameCompleted,
     currentImages,
     stampCounts,
-
+    errores,
+    resetkey,
+    earnedStamps,
     // Referencias
     dropZonesRef,
-
-    // Configuración
-    levelConfig,
-
     // Funciones
     handleDrop,
+    handleFailedDrop,
     onDropZoneLayout,
     resetGame,
     getStampCounts,

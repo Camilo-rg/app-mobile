@@ -43,7 +43,6 @@ const Login = () => {
       )
     }
   }
-  console.log('Avatar login', avatar)
   const handleFinish = values => dispatch(login({ ...values }))
 
   const { handleChange, values, errors, handleSubmit } = useFormik({

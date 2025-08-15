@@ -20,7 +20,7 @@ import Parte4 from './components/parte4'
 import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
 
-const MAX_ERRORES = 20
+const MAX_ERRORES = 10
 
 // region COMPONENTE
 const Act5G = ({ navigation }) => {
@@ -33,10 +33,6 @@ const Act5G = ({ navigation }) => {
   const [nivel, setNivel] = useState(0)
   const [martinaImageSelected, setMartinaImageSelected] = useState(null)
 
-  useEffect(() => {
-    NavigationBar.setVisibilityAsync('hidden')
-  }, [])
-
   const resetGame = () => {
     setPuntaje(0)
     setErrores(0)
@@ -47,7 +43,11 @@ const Act5G = ({ navigation }) => {
   }
 
   useEffect(() => {
-    //if (errores % 4 === 0) mostrarMensaje('¡Intentemos de nuevo!', 2000)
+    NavigationBar.setVisibilityAsync('hidden')
+  }, [])
+
+  useEffect(() => {
+    if (errores % 4 === 0) mostrarMensaje('¡Intentemos de nuevo!', 2000)
     if (errores >= MAX_ERRORES) {
       resetGame()
     }
