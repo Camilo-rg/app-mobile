@@ -38,10 +38,34 @@ export const SignUpPlayer = ({ navigation }) => {
     onCompleted,
     onError
   )
+  const especialCases = values => (values.yes ? { ...values } : { yes: false })
 
   const handleOnSubmit = async value => {
+    const {
+      intelligenceTest,
+      presentsPsychiatricDiagnosis,
+      presentsNeurologicalDiagnosis,
+      useMedications,
+      birthDate,
+      ...values
+    } = value
+
+    const tests = {
+      intelligenceTest: especialCases(intelligenceTest),
+      presentsPsychiatricDiagnosis: especialCases(presentsPsychiatricDiagnosis),
+      presentsNeurologicalDiagnosis: especialCases(presentsNeurologicalDiagnosis),
+      useMedications: especialCases(useMedications),
+    }
+
     try {
-      const res = await mutation(formatForm(value))
+      const newValue = formatForm({
+        ...values,
+        birthDate: birthDate.split('/').reverse().join('-'),
+        ...tests,
+      })
+
+      const res = await mutation(newValue)
+      console.log('El resultado de la mutation es: ', res)
       console.log('Player created successfully', res)
     } catch (error) {
       console.error('Error submitting form:', error)
@@ -63,7 +87,7 @@ export const SignUpPlayer = ({ navigation }) => {
     validationSchema: SignPlayerSchema[currentStep],
     validateOnChange: true,
     validateOnBlur: true,
-    onSubmit: async value => handleOnSubmit(value),
+    onSubmit: value => handleOnSubmit(value),
   })
 
   useEffect(() => headerShows(navigation), [])

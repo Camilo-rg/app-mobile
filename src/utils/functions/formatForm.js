@@ -1,27 +1,33 @@
 export const formatForm = value => {
-    const formData = new FormData()
+  console.log('value before formatForm', value)
 
-    // Agregar el avatar primero
-    if (value.avatar) {
-        formData.append('avatar', value.avatar)
-    }
+  const formData = new FormData()
 
-    const extractAndAppendSubJsonToFormData = (parentKey, value) => {
-        Object.entries(value).forEach(item => {
-            formData.append(`${parentKey}[${item[0]}]`, item[1])
-        })
-    }
-
-    Object.entries(value).forEach(item => {
-        // Excluir el avatar ya que ya fue agregado
-        if (item[0] === 'avatar') return
-
-        if (typeof item[1] === 'object')
-            //caso complejo, diferente a file
-            extractAndAppendSubJsonToFormData(item[0], item[1])
-        // caso de objectos simples
-        else formData.append(item[0], item[1])
+  // Agregar el avatar primero
+  if (value.avatar && value.avatar.uri) {
+    formData.append('avatar', {
+      uri: value.avatar.uri,
+      name: value.avatar.fileName,
+      type: value.avatar.mimeType,
     })
+  }
 
-    return formData._parts
+  const extractAndAppendSubJsonToFormData = (parentKey, value) => {
+    Object.entries(value).forEach(item => {
+      formData.append(`${parentKey}[${item[0]}]`, item[1])
+    })
+  }
+
+  Object.entries(value).forEach(item => {
+    // Excluir el avatar ya que ya fue agregado
+    if (item[0] === 'avatar') return
+
+    if (typeof item[1] === 'object')
+      //caso complejo, diferente a file
+      extractAndAppendSubJsonToFormData(item[0], item[1])
+    // caso de objectos simples
+    else formData.append(item[0], item[1])
+  })
+
+  return formData
 }
