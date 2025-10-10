@@ -1,6 +1,6 @@
 import { Mutation, Query } from './core/api'
 
-const players = () => Mutation({ url: 'player/find-by-user' })
+const players = () => Mutation({ url: 'player' })
 
 const playersByUser = () => Query({ url: 'player/find-by-user' })
 
