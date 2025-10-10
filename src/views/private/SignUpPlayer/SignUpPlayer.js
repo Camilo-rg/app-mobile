@@ -40,7 +40,7 @@ export const SignUpPlayer = ({ navigation }) => {
   )
   const especialCases = values => (values.yes ? { ...values } : { yes: false })
 
-  const handleOnSubmit = async value => {
+  const handleOnSubmit = value => {
     const {
       intelligenceTest,
       presentsPsychiatricDiagnosis,
@@ -64,7 +64,7 @@ export const SignUpPlayer = ({ navigation }) => {
         ...tests,
       })
 
-      const res = await mutation(newValue)
+      const res = mutation(newValue)
       console.log('El resultado de la mutation es: ', res)
       console.log('Player created successfully', res)
     } catch (error) {
