@@ -22,7 +22,7 @@ export const levelImages = {
       },
       {
         id: 4,
-        src: require('../../../../../assets/ActImg/Act2-Fresa.png'),
+        src: require('../../../../../assets/ActImg/Act2-Cereza.png'),
         type: 'fruta',
       },
     ],
@@ -36,12 +36,12 @@ export const levelImages = {
       },
       {
         id: 6,
-        src: require('../../../../../assets/ActImg/Act2-Cereza.png'),
+        src: require('../../../../../assets/ActImg/Act2-Fresa.png'),
         type: 'fruta',
       },
       {
         id: 7,
-        src: require('../../../../../assets/ActImg/Act5-ovalo.png'),
+        src: require('../../../../../assets/ActImg/Act5-cuadrado.png'),
         type: 'geometria',
       },
       {
@@ -119,7 +119,7 @@ export const levelImages = {
       },
       {
         id: 21,
-        src: require('../../../../../assets/ActImg/gato.png'),
+        src: require('../../../../../assets/ActImg/perro.png'),
         type: 'domestico',
       },
       {
@@ -134,7 +134,7 @@ export const levelImages = {
       },
       {
         id: 24,
-        src: require('../../../../../assets/ActImg/vehiculo3.png'),
+        src: require('../../../../../assets/ActImg/vehiculo1.png'),
         type: 'vehiculo',
       },
     ],

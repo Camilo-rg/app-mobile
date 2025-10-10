@@ -102,7 +102,16 @@ const styles = StyleSheet.create({
     zIndex: 10, // Asegura que el texto esté por encima de la animación
     width: '100%',
   },
-
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
+  },
   //region JUEGO
   juego: {
     flex: 1,
@@ -119,9 +128,8 @@ const styles = StyleSheet.create({
   },
   categoriasContainer: {
     borderWidth: 2,
-    borderColor: 'black',
-    width: '80%',
-    height: '60%',
+    width: '90%',
+    height: '70%',
     justifyContent: 'flex-start',
   },
   txtCategoria: {
@@ -129,7 +137,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     paddingTop: '5%',
     fontFamily: 'Ocean',
-    color: '#000',
+    color: '#da70d6',
   },
   categoria: {
     width: '35%',

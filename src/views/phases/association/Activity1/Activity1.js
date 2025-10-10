@@ -295,7 +295,7 @@ const Act1A = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errores}/10`}
+            errorText={`${errores}/5`}
           />
         </BlurView>
       </View>

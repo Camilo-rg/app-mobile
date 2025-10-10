@@ -13,8 +13,18 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import { celebracion } from './components/assets'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 import { RP } from '../../../../utils/constants/routes.constants'
+
+const MAX_ERRORES = 3
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 
 const Act2A = ({ navigation }) => {
   const [droppedItems, setDroppedItems] = useState({})
@@ -24,6 +34,13 @@ const Act2A = ({ navigation }) => {
   const [totalCompletedPairs, setTotalCompletedPairs] = useState(0)
   const [gameCompleted, setGameCompleted] = useState(false)
   const dropZonesRef = useRef([])
+  const [errores, setErrores] = useState(0)
+  const [resetkey, setResetKey] = useState(0)
+  const [earnedStamps, setEarnedStamps] = useState({
+    amarilla: 0,
+    azul: 0,
+    morada: 0,
+  })
 
   const levelImages = {
     1: {
@@ -171,52 +188,136 @@ const Act2A = ({ navigation }) => {
     3: { pairs: 6, pointsPerPair: 20 },
   }
 
-  const getStampCounts = totalPairs => {
-    return {
-      amarilla: totalPairs >= 2 ? 1 : 0, // Se gana al completar las primeras 2 parejas
-      azul: totalPairs >= 6 ? 1 : 0, // Se gana al completar las primeras 6 parejas (2+4)
-      morada: totalPairs >= 12 ? 1 : 0, // Se gana al completar las primeras 12 parejas (2+4+6)
-    }
+  const getStampCounts = () => {
+    return earnedStamps
+  }
+
+  const calculateScore = stamps => {
+    return stamps.amarilla + stamps.azul + stamps.morada
   }
 
   const getCurrentLevelImages = () => {
     return levelImages[currentLevel] || levelImages[1]
   }
-  const calculateScore = totalPairs => {
-    const stamps = getStampCounts(totalPairs)
-    return stamps.amarilla + stamps.azul + stamps.morada
-  }
 
   const handleDrop = (draggedItem, dropPosition) => {
-    const zones = Object.values(dropZonesRef.current).filter(zone => zone != null)
-
-    for (const zone of zones) {
-      if (zone.type === draggedItem.type) {
+    return Object.values(dropZonesRef.current).some(zone => {
+      if (zone?.type === draggedItem.type) {
         const isWithinZone =
           dropPosition.x >= zone.x &&
           dropPosition.x <= zone.x + zone.width &&
           dropPosition.y >= zone.y &&
           dropPosition.y <= zone.y + zone.height
+
         if (isWithinZone) {
           setDroppedItems(prev => ({ ...prev, [zone.id]: draggedItem }))
           setCompletedPairs(prev => prev + 1)
-          setTotalCompletedPairs(prev => {
-            const newTotal = prev + 1
-            setScore(calculateScore(newTotal))
-            return newTotal
-          })
-          return true // RETORNAR TRUE cuando hay match exitoso
+          return true
         }
       }
+      return false
+    })
+  }
+
+  const handleFailedDrop = (draggedItem, dropPosition) => {
+    // Solo contar error si se soltó dentro de alguna zona pero no era la correcta
+    const droppedInWrongZone = Object.values(dropZonesRef.current).some(zone => {
+      const isWithinZone =
+        dropPosition.x >= zone.x &&
+        dropPosition.x <= zone.x + zone.width &&
+        dropPosition.y >= zone.y &&
+        dropPosition.y <= zone.y + zone.height
+
+      // Si está dentro de una zona pero no es del tipo correcto
+      if (isWithinZone && zone.type !== draggedItem.type) {
+        return true
+      }
+      return false
+    })
+
+    if (droppedInWrongZone) {
+      setErrores(prev => {
+        const newErrores = prev + 1
+        console.log(`Error ${newErrores}/${MAX_ERRORES}`)
+        return newErrores
+      })
     }
-    return false // RETORNAR FALSE cuando no hay match
+  }
+
+  const handleMaxErrors = () => {
+    if (currentLevel > 1) {
+      // Retroceder al nivel anterior
+      const previousLevel = currentLevel - 1
+      setCurrentLevel(previousLevel)
+
+      setEarnedStamps(prev => {
+        const newStamps = { ...prev }
+
+        if (currentLevel === 3) {
+          newStamps.morada = 0
+          console.log('Perdiste la estampilla morada')
+        } else if (currentLevel === 2) {
+          newStamps.azul = 0
+          console.log('Perdiste la estampilla azul')
+        }
+
+        setScore(calculateScore(newStamps))
+        return newStamps
+      })
+      // Reset lvl anterior
+      setCompletedPairs(0)
+      // Limpiar items dropeados del nivel actual
+      setDroppedItems({})
+      console.log(`Retrocediendo al nivel ${previousLevel}`)
+    } else {
+      // si lvl 1, reini lvl
+      setDroppedItems({})
+      setCompletedPairs(0)
+
+      // lvl 1, si falla pierde todas las estampillas
+      setEarnedStamps({
+        amarilla: 0,
+        azul: 0,
+        morada: 0,
+      })
+      setScore(0)
+      console.log(
+        'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas'
+      )
+    }
+
+    // Reiniciar contador de errores
+    setErrores(0)
+    dropZonesRef.current = []
+    setResetKey(prev => prev + 1) //forzar re-render
   }
 
   useEffect(() => {
     const requiredPairs = levelConfig[currentLevel].pairs
 
+    if (errores >= MAX_ERRORES) {
+      handleMaxErrors()
+      return
+    }
+
     if (completedPairs === requiredPairs && completedPairs > 0) {
-      // Nivel completado, avanzar al siguiente después de una pausa
+      setEarnedStamps(prev => {
+        const newStamps = { ...prev }
+        if (currentLevel === 1) {
+          newStamps.amarilla = 1
+          console.log('¡Ganaste la estampilla amarilla!')
+        } else if (currentLevel === 2) {
+          newStamps.azul = 1
+          console.log('¡Ganaste la estampilla azul!')
+        } else if (currentLevel === 3) {
+          newStamps.morada = 1
+          console.log('¡Ganaste la estampilla morada!')
+        }
+        // Actualizar el puntaje
+        setScore(calculateScore(newStamps))
+        return newStamps
+      })
+
       setTimeout(() => {
         if (currentLevel < 3) {
           // Limpiar pantalla y avanzar nivel
@@ -229,52 +330,37 @@ const Act2A = ({ navigation }) => {
         }
       }, 1500)
     }
-  }, [completedPairs, currentLevel])
+  }, [completedPairs, currentLevel, errores])
 
-  const onDropZoneLayout = useCallback((event, img) => {
-    // Usar ref para acceder al nodo nativo
-    const node = event.target
-    if (node && node.measureInWindow) {
-      node.measureInWindow((x, y, width, height) => {
-        if (!dropZonesRef.current) {
-          dropZonesRef.current = {}
-        }
-        dropZonesRef.current[img.id] = {
-          id: img.id,
-          type: img.type,
-          x: x - 10, // Expandir zona hacia la izquierda
-          y: y - 10, // Expandir zona hacia arriba
-          width: width + 20, // Hacer zona más ancha
-          height: height + 20, // Hacer zona más alta
-        }
-      })
-    } else {
-      // Fallback usando measure
-      node.measure((fx, fy, width, height, px, py) => {
-        if (!dropZonesRef.current) {
-          dropZonesRef.current = {}
-        }
-        dropZonesRef.current[img.id] = {
-          id: img.id,
-          type: img.type,
-          x: px - 10,
-          y: py - 10,
-          width: width + 20,
-          height: height + 20,
-        }
-      })
-    }
-  }, [])
+  const onDropZoneLayout = (event, img) => {
+    // Umeasure para obtener coordenadas absolutas
+    event.target.measure((fx, fy, width, height, px, py) => {
+      dropZonesRef.current[img.id] = {
+        id: img.id,
+        type: img.type,
+        x: px,
+        y: py,
+        width,
+        height,
+      }
+    })
+  }
 
-  // const resetGame = () => {
-  //   setDroppedItems({})
-  //   setScore(0)
-  //   setCurrentLevel(1)
-  //   setCompletedPairs(0)
-  //   setTotalCompletedPairs(0)
-  //   setGameCompleted(false)
-  //   dropZonesRef.current = [] // Limpiar referencias
-  // }
+  const resetGame = () => {
+    setErrores(0)
+    setDroppedItems({})
+    setScore(0)
+    setCurrentLevel(1)
+    setCompletedPairs(0)
+    setGameCompleted(false)
+    setEarnedStamps({
+      amarilla: 0,
+      azul: 0,
+      morada: 0,
+    })
+    dropZonesRef.current = [] // Limpiar referencias
+    setResetKey(prev => prev + 1) // Limpiar referencias
+  }
 
   const currentImages = getCurrentLevelImages() // Obtener imágenes del nivel actual
   const stampCounts = getStampCounts(totalCompletedPairs) // Obtener conteo de estampillas
@@ -283,7 +369,6 @@ const Act2A = ({ navigation }) => {
     const position = useRef(new Animated.ValueXY()).current
     const [dragging, setDragging] = useState(false)
     const [originalPosition, setOriginalPosition] = useState({ x: 0, y: 0 })
-    const viewRef = useRef(null)
     const isSuccessfullyDropped = Object.values(droppedItems).some(
       item => item.id === dragData.id
     )
@@ -291,9 +376,10 @@ const Act2A = ({ navigation }) => {
     const panResponder = useRef(
       PanResponder.create({
         onStartShouldSetPanResponder: () => !gameCompleted && !isSuccessfullyDropped,
-        onMoveShouldSetPanResponder: () => !gameCompleted && !isSuccessfullyDropped,
+        onMoveShouldSetPanResponder: () => !gameCompleted && !isSuccessfullyDropped, // Desactiva si ya fue dropeada,
 
         onPanResponderGrant: () => {
+          // Guardar posición original
           setOriginalPosition({
             x: position.x._value,
             y: position.y._value,
@@ -319,30 +405,26 @@ const Act2A = ({ navigation }) => {
         onPanResponderRelease: (event, gestureState) => {
           position.flattenOffset()
           setDragging(false)
-          // coordenadas absolutas correctas
-          if (viewRef.current) {
-            viewRef.current.measureInWindow((x, y, width, height) => {
-              const dropPosition = {
-                x: gestureState.moveX,
-                y: gestureState.moveY,
-              }
 
-              const dropSuccessful = onDropEnd
-                ? onDropEnd(dragData, dropPosition)
-                : false
+          // Verificar si el drop fue exitoso
+          const dropSuccessful = onDropEnd ? onDropEnd(gestureState) : false
 
-              if (!dropSuccessful) {
-                Animated.spring(position, {
-                  toValue: originalPosition,
-                  useNativeDriver: false,
-                  tension: 150,
-                  friction: 8,
-                }).start()
-              } else {
-                // Animación de éxito - mantener en posición original
-                position.setValue(originalPosition)
-              }
+          if (!dropSuccessful) {
+            handleFailedDrop(dragData, {
+              x: gestureState.moveX,
+              y: gestureState.moveY,
             })
+            // Regresar a posición original con animación
+            Animated.spring(position, {
+              toValue: originalPosition,
+              useNativeDriver: false,
+              tension: 150,
+              friction: 8,
+            }).start()
+          } else {
+            // Si el drop fue exitoso, resetear la posición para que la imagen
+            // en el dropZone se muestre correctamente
+            position.setValue({ x: 0, y: 0 })
           }
         },
       })
@@ -350,7 +432,6 @@ const Act2A = ({ navigation }) => {
 
     return (
       <Animated.View
-        ref={viewRef}
         style={[
           styles.imageContainer,
           {
@@ -365,14 +446,6 @@ const Act2A = ({ navigation }) => {
       </Animated.View>
     )
   }
-
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
-
   const getImageStyle = (index, totalImages) => {
     // Calcular posiciones más naturales basadas en el índice
     const styles = [
@@ -383,18 +456,20 @@ const Act2A = ({ navigation }) => {
       { alignSelf: 'flex-end', marginTop: 15 },
       { alignSelf: 'center', marginTop: 35 },
     ]
-
     return styles[index % styles.length] || { alignSelf: 'center' }
   }
 
   //region PANTALLA
   return (
     <ImageBackground
+      key={resetkey}
       source={require('../../../../assets/Actfondos/wallpaper3.png')}
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 2: La gran conexion</Text>
+        <Text style={styles.instructions1}>
+          Actividad 2: La gran conexion - Nivel {currentLevel}
+        </Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -474,7 +549,16 @@ const Act2A = ({ navigation }) => {
                       getImageStyle(index, currentImages.dragImages.length),
                     ]}
                   >
-                    <DragDropImg key={img.id} dragData={img} onDropEnd={handleDrop}>
+                    <DragDropImg
+                      key={img.id}
+                      dragData={img}
+                      onDropEnd={gestureState => {
+                        return handleDrop(img, {
+                          x: gestureState.moveX,
+                          y: gestureState.moveY,
+                        })
+                      }}
+                    >
                       <Image source={img.src} style={styles.image} />
                     </DragDropImg>
                   </View>
@@ -524,8 +608,11 @@ const Act2A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(stampCounts.amarilla > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: stampCounts.amarilla > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
               />
             </View>
@@ -537,8 +624,11 @@ const Act2A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(stampCounts.azul > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: stampCounts.azul > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
             </View>
@@ -550,8 +640,11 @@ const Act2A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(stampCounts.morada > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: stampCounts.morada > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaMorada.png')}
               />
             </View>
@@ -560,6 +653,11 @@ const Act2A = ({ navigation }) => {
               <Text style={styles.txtPuntajeInterno}>{stampCounts.morada}</Text>
             </View>
           </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errores}/10`}
+          />
         </BlurView>
       </View>
     </ImageBackground>
@@ -682,8 +780,8 @@ const styles = StyleSheet.create({
     margin: 6,
   },
   image: {
-    width: 80,
-    height: 80,
+    width: 70,
+    height: 70,
     borderRadius: 8,
     resizeMode: 'contain',
     borderColor: '#b8860b',
@@ -761,6 +859,16 @@ const styles = StyleSheet.create({
   overlayGameCompleted: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 10, // Muy alto para estar encima de todo
+  },
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
   },
 })
 
