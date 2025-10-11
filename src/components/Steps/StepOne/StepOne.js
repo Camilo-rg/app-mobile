@@ -35,9 +35,9 @@ export const StepOne = ({ ...props }) => {
           setFieldValue('avatar', newImage)
         }}
       />
-      {/*  {errors.avatar && (
-                <ErrorMessages style={styles.error} message={errors.avatar} />
-            )} */}
+      {errors.avatar && (
+        <ErrorMessages style={styles.error} message={errors.avatar} />
+      )}
       <Text style={styles.label}>{formatMessage({ id: 'text.fullName' })}</Text>
       <TextInput
         value={values.name}
