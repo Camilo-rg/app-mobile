@@ -22,6 +22,12 @@ export const ListPlayers = ({ navigation }) => {
     navigation.navigate(RP.phases)
   }
 
+  const mapPlayers = players
+    ?.sort((a, b) => a.name.localeCompare(b.name))
+    .map(item => (
+      <ChildCard key={item._id} player={item} onSelectPlayer={handleSelectPlayer} />
+    ))
+
   return (
     <ImgBackground title={formatMessage({ id: 'text.players' })}>
       <View style={styles.container}>
@@ -29,15 +35,7 @@ export const ListPlayers = ({ navigation }) => {
         {loading ? (
           <Loading loading={loading} />
         ) : (
-          <ScrollView style={styles.list}>
-            {players?.map(item => (
-              <ChildCard
-                key={item._id}
-                player={item}
-                onSelectPlayer={handleSelectPlayer}
-              />
-            ))}
-          </ScrollView>
+          <ScrollView style={styles.list}>{mapPlayers}</ScrollView>
         )}
       </View>
     </ImgBackground>
