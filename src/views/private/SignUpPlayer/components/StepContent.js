@@ -4,68 +4,69 @@ import { StepOne, StepThree, StepTwo } from '../../../../components/Steps'
 
 import { getStepValues } from '../../../../utils/functions/getStepValues'
 
-export const StepContent = ({ ...props }) => {
-    const {
-        styles,
-        errors,
-        touched,
-        handleBlur,
-        currentStep,
-        handleChange,
-        setFieldValue,
-        setFieldTouched,
-    } = props
-    const renderStepContent = () => {
-        const stepValues = getStepValues(currentStep)
-        const stepErrors = {}
-        const stepTouched = {}
-        console.log(getStepValues(currentStep))
+export const StepContent = props => {
+  const {
+    styles,
+    errors,
+    touched,
+    handleBlur,
+    currentStep,
+    handleChange,
+    setFieldValue,
+    setFieldTouched,
+    values,
+  } = props
 
-        Object.keys(stepValues).forEach(key => {
-            if (errors[key]) stepErrors[key] = errors[key]
-            if (touched[key]) stepTouched[key] = touched[key]
-        })
+  const renderStepContent = () => {
+    const stepValues = getStepValues(currentStep, values)
+    const stepErrors = {}
+    const stepTouched = {}
 
-        switch (currentStep) {
-            case 0:
-                return (
-                    <StepOne
-                        values={stepValues}
-                        errors={stepErrors}
-                        touched={stepTouched}
-                        onBlur={handleBlur}
-                        handleChange={handleChange}
-                        setFieldValue={setFieldValue}
-                        setFieldTouched={setFieldTouched}
-                    />
-                )
-            case 1:
-                return (
-                    <StepTwo
-                        values={stepValues}
-                        errors={stepErrors}
-                        touched={stepTouched}
-                        handleChange={handleChange}
-                        setFieldValue={setFieldValue}
-                        setFieldTouched={setFieldTouched}
-                    />
-                )
-            case 2:
-                return (
-                    <StepThree
-                        styles={styles}
-                        values={stepValues}
-                        errors={stepErrors}
-                        touched={stepTouched}
-                        handleChange={handleChange}
-                        handleBlur={handleBlur}
-                    />
-                )
+    Object.keys(stepValues).forEach(key => {
+      if (errors[key]) stepErrors[key] = errors[key]
+      if (touched[key]) stepTouched[key] = touched[key]
+    })
 
-            default:
-                return <Text>Unknown Steps</Text>
-        }
+    switch (currentStep) {
+      case 0:
+        return (
+          <StepOne
+            values={stepValues}
+            errors={stepErrors}
+            touched={stepTouched}
+            onBlur={handleBlur}
+            handleChange={handleChange}
+            setFieldValue={setFieldValue}
+            setFieldTouched={setFieldTouched}
+          />
+        )
+      case 1:
+        return (
+          <StepTwo
+            values={stepValues}
+            errors={stepErrors}
+            touched={stepTouched}
+            handleChange={handleChange}
+            setFieldValue={setFieldValue}
+            setFieldTouched={setFieldTouched}
+          />
+        )
+      case 2:
+        return (
+          <StepThree
+            styles={styles}
+            values={stepValues}
+            errors={stepErrors}
+            touched={stepTouched}
+            handleChange={handleChange}
+            handleBlur={handleBlur}
+          />
+        )
+
+      default:
+        return <Text>Unknown Steps</Text>
     }
+  }
 
-    return <>{renderStepContent()}</>
+  return <>{renderStepContent()}</>
 }
