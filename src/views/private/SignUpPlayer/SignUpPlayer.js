@@ -30,8 +30,7 @@ export const SignUpPlayer = ({ navigation }) => {
 
   const [mutation] = useMutation(
     { functionFetch: api.player.signUpPlayer },
-    onCompleted,
-    onError
+    { onCompleted, onError }
   )
   const especialCases = values => (values.yes ? { ...values } : { yes: false })
 
