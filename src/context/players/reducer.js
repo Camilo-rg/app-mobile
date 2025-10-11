@@ -5,6 +5,7 @@ export const initialState = {
   players: [],
   dispatch: action => action,
   loading: false,
+  refetch: () => {},
 }
 
 export const playerReducer = (state, action) => {

@@ -17,14 +17,34 @@ import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 
 import { styles } from './styles'
+import { HTTP_STATUS_CODE } from '../../../utils/constants/http.constants'
+import { usePlayers } from '../../../hooks/usePlayers'
+import { successMessage } from '../../../utils/notifications/message.actions'
+import { errorNotification } from '../../../utils/notifications/notification.action'
 
 export const SignUpPlayer = ({ navigation }) => {
   const { formatMessage } = useIntl()
-
+  const { refetch } = usePlayers()
   const { steps, currentStep, nextStep, prevStep, isLastStep, isFirstStep } =
     useStep()
 
-  const onCompleted = () => navigation.navigate(RP.listPlayers)
+  const onCompleted = ({ data }) => {
+    /*llega data, variables 
+    "data": {
+    "message": "Se ha creado exitosamente el jugador!", 
+    "payload": {}, 
+    "status": "success", 
+    "statusCode": 201
+  }, */
+    const { statusCode, message } = data
+    if (statusCode === HTTP_STATUS_CODE.CREATED) {
+      refetch()
+      successMessage(message)
+
+      return navigation.navigate(RP.listPlayers)
+    }
+    errorNotification(`Error encontrado: ${message}`)
+  }
 
   const onError = err => console.error('Error submitting form:', err)
 
@@ -57,8 +77,7 @@ export const SignUpPlayer = ({ navigation }) => {
         birthDate: birthDate.split('/').reverse().join('-'),
         ...tests,
       })
-      const res = mutation(newValue)
-      return res
+      return mutation(newValue)
     } catch (error) {
       console.error('Error submitting form:', error)
     }

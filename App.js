@@ -11,6 +11,7 @@ import { StackNavigator } from './src/views/StackNavigator'
 import i18n from './src/i18n/config'
 import store from './src/store/Store'
 import { Akaju, Ocean } from './src/utils/constants/font.constants'
+import { AlertNotificationRoot } from 'react-native-alert-notification'
 
 export default function App() {
   NavigationBar.setVisibilityAsync('hidden')
@@ -21,10 +22,12 @@ export default function App() {
   return (
     <Provider store={store}>
       <I18nextProvider i18n={i18n}>
-        <NavigationContainer>
-          <StackNavigator />
-          <StatusBar hidden />
-        </NavigationContainer>
+        <AlertNotificationRoot>
+          <NavigationContainer>
+            <StackNavigator />
+            <StatusBar hidden />
+          </NavigationContainer>
+        </AlertNotificationRoot>
       </I18nextProvider>
     </Provider>
   )

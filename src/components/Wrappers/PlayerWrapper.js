@@ -12,7 +12,11 @@ import {
 
 export const PlayerWrapper = ({ children }) => {
   const [state, dispatch] = useReducer(playerReducer, initialState)
-  const { data: players, loading } = useQuery({
+  const {
+    data: players,
+    loading,
+    refetch,
+  } = useQuery({
     functionFetch: api.player.playersByUser,
   })
 
@@ -22,7 +26,7 @@ export const PlayerWrapper = ({ children }) => {
     }
   }, [players])
 
-  const values = useMemo(() => ({ ...state, loading, dispatch }), [state])
+  const values = useMemo(() => ({ ...state, loading, dispatch, refetch }), [state])
 
   return <PlayerProvider values={values}>{children}</PlayerProvider>
 }

@@ -1,6 +1,4 @@
 export const formatForm = value => {
-  console.log('value before formatForm', value)
-
   const formData = new FormData()
 
   // Agregar el avatar primero
