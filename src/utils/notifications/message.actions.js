@@ -1,33 +1,15 @@
 import { Toast, ALERT_TYPE } from 'react-native-alert-notification'
 
-const infoMessage = description =>
-    Toast.show({
-        type: ALERT_TYPE.WARNING,
-        title: 'Message',
-        textBody: description,
-    })
+const infoMessage = (title = 'Message', textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.WARNING, title, textBody })
 
-const successMessage = description =>
-    Toast.show({
-        type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: description,
-    })
+const successMessage = (title = 'Success', textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.SUCCESS, title, textBody })
 
-const warningMessage = description =>
-    Toast.show({
-        type: ALERT_TYPE.WARNING,
-        title: 'Message',
-        textBody: description,
-    })
+const warningMessage = (title = 'Warning', textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.WARNING, title, textBody })
 
-const errorMessage = error =>
-    Toast.show({
-        type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: error?.response
-            ? error.response.data.message
-            : error?.message || error,
-    })
+const errorMessage = (title = 'Danger', textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.DANGER, title, textBody })
 
 export { infoMessage, successMessage, warningMessage, errorMessage }
