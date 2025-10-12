@@ -8,15 +8,13 @@ import { useQuery } from '../../../hooks/useQuery'
 import api from '../../../api'
 import Loading from '../../Loading/Loading'
 
-export const StepTwo = ({ ...props }) => {
-  const {
-    values,
-    errors = {},
-    touched,
-    setFieldValue,
-    setFieldTouched = false,
-  } = props
-
+export const StepTwo = ({
+  values,
+  errors = {},
+  touched,
+  setFieldValue,
+  setFieldTouched = false,
+}) => {
   const { data: municipalities, loading } = useQuery({
     functionFetch: api.location.getMunicipalities,
   })

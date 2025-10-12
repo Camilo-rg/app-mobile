@@ -11,17 +11,16 @@ import { styles } from './styles'
 import SelectItems from '../../SelectItems'
 import { useQuery } from '../../../hooks/useQuery'
 
-export const StepOne = ({ ...props }) => {
+export const StepOne = ({
+  values,
+  errors,
+  touched,
+  handleChange,
+  onBlur,
+  setFieldValue,
+  setFieldTouched,
+}) => {
   const { formatMessage } = useIntl()
-  const {
-    values,
-    errors,
-    touched,
-    handleChange,
-    onBlur,
-    setFieldValue,
-    setFieldTouched,
-  } = props
 
   const { data } = useQuery({ functionFetch: api.genders.getGenders })
 

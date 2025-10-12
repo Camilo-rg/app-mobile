@@ -4,27 +4,25 @@ import { StepOne, StepThree, StepTwo } from '../../../../components/Steps'
 
 import { getStepValues } from '../../../../utils/functions/getStepValues'
 
-export const StepContent = props => {
-  const {
-    styles,
-    errors,
-    touched,
-    handleBlur,
-    currentStep,
-    handleChange,
-    setFieldValue,
-    setFieldTouched,
-    values,
-  } = props
-
+export const StepContent = ({
+  styles,
+  errors,
+  touched,
+  handleBlur,
+  handleChange,
+  setFieldValue,
+  setFieldTouched,
+  currentStep,
+  values,
+}) => {
   const renderStepContent = () => {
     const stepValues = getStepValues(currentStep, values)
     const stepErrors = {}
     const stepTouched = {}
 
     Object.keys(stepValues).forEach(key => {
-      if (errors[key]) stepErrors[key] = errors[key]
       if (touched[key]) stepTouched[key] = touched[key]
+      if (errors[key]) stepErrors[key] = errors[key]
     })
 
     switch (currentStep) {
