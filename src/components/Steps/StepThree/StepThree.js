@@ -1,58 +1,19 @@
+import { CheckBox } from 'react-native-elements'
 import { ScrollView, Text, TextInput, View } from 'react-native'
 
+import { ErrorMessages } from '../../ErrorMessage'
 import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
 
 import { useIntl } from '../../../hooks/useIntl'
-import { CheckBox } from 'react-native-elements'
-import { ErrorMessages } from '../../ErrorMessage'
+import { checkboxFields } from '../../../utils/functions/checkBoxField'
 
 import { styles } from './styles'
 
-export const StepThree = props => {
+export const StepThree = ({ values, handleChange, handleBlur, errors, touched }) => {
   const { formatMessage } = useIntl()
-  const { values, handleChange, handleBlur, errors, touched } = props
 
+  const checks = checkboxFields({ formatMessage })
   const stepThree = styles => {
-    // Convertir los values en un array de objetos para mapear
-    const checkboxFields = [
-      {
-        title: formatMessage({ id: 'text.intelligenceTest' }),
-        field: 'intelligenceTest',
-        descriptionName: 'intelligenceTest.description',
-      },
-      {
-        title: formatMessage({ id: 'text.presentsPsychiatricDiagnosis' }),
-        field: 'presentsPsychiatricDiagnosis',
-        descriptionName: 'presentsPsychiatricDiagnosis.description',
-      },
-      {
-        title: formatMessage({ id: 'text.presentsNeurologicalDiagnosis' }),
-        field: 'presentsNeurologicalDiagnosis',
-        descriptionName: 'presentsNeurologicalDiagnosis.description',
-      },
-      {
-        title: formatMessage({ id: 'text.useMedications' }),
-        field: 'useMedications',
-        descriptionName: [
-          {
-            placeholder: 'useMedications.dosage',
-            description: 'useMedications.dosage',
-            title: formatMessage({ id: 'text.dosage' }),
-          },
-          {
-            placeholder: 'useMedications.timeUsing',
-            description: 'useMedications.timeUsing',
-            title: formatMessage({ id: 'text.timeUsing' }),
-          },
-          {
-            placeholder: 'useMedications.whichOnes',
-            description: 'useMedications.whichOnes',
-            title: formatMessage({ id: 'text.whichOnes' }),
-          },
-        ],
-      },
-    ]
-
     return (
       <View>
         <Text style={styles.label}>
@@ -85,7 +46,7 @@ export const StepThree = props => {
           <ErrorMessages style={styles.error} message={errors.comorbidity} />
         )}
 
-        {checkboxFields.map((item, index) => (
+        {checks.map((item, index) => (
           <CustomCheckbox
             key={index}
             title={item.title}
