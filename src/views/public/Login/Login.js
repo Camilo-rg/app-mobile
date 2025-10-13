@@ -29,10 +29,7 @@ const Login = () => {
     try {
       const supported = await Linking.canOpenURL(RP.signup)
 
-      if (!supported) {
-        console.log('La URL no es soportada por el dispositivo')
-        return
-      }
+      if (!supported) return
 
       await Linking.openURL(RP.signup)
     } catch (error) {
