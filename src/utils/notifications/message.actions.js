@@ -1,17 +1,20 @@
 import { Toast, ALERT_TYPE } from 'react-native-alert-notification'
 
-const autoClose = 500
+import {
+  TYPE_NOTIFICATION,
+  AUTO_CLOSE as autoClose,
+} from '../constants/notifications.constants'
 
-const infoMessage = (title = 'Message', textBody = null) =>
-  Toast.show({ type: ALERT_TYPE.WARNING, title, textBody })
+const infoMessage = (title = TYPE_NOTIFICATION.info, textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.WARNING, title, textBody, autoClose })
 
-const successMessage = (title = 'Success', textBody = null) =>
+const successMessage = (title = TYPE_NOTIFICATION.success, textBody = null) =>
   Toast.show({ type: ALERT_TYPE.SUCCESS, title, textBody, autoClose })
 
-const warningMessage = (title = 'Warning', textBody = null) =>
-  Toast.show({ type: ALERT_TYPE.WARNING, title, textBody })
+const warningMessage = (title = TYPE_NOTIFICATION.warning, textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.WARNING, title, textBody, autoClose })
 
-const errorMessage = (title = 'Danger', textBody = null) =>
-  Toast.show({ type: ALERT_TYPE.DANGER, title, textBody })
+const errorMessage = (title = TYPE_NOTIFICATION.danger, textBody = null) =>
+  Toast.show({ type: ALERT_TYPE.DANGER, title, textBody, autoClose })
 
 export { infoMessage, successMessage, warningMessage, errorMessage }
