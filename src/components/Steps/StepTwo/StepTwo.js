@@ -25,12 +25,12 @@ export const StepTwo = ({
     return (
       <>
         <SelectItems
-          title='Municipality'
-          data={municipalities?.payload}
-          setFieldValue={setFieldValue}
-          setFieldTouched={setFieldTouched}
           name='municipality'
+          title='Municipality'
           value={values.municipality}
+          setFieldValue={setFieldValue}
+          data={municipalities?.payload}
+          setFieldTouched={setFieldTouched}
         />
 
         {DataStep2?.map(({ name, data, label }) => {

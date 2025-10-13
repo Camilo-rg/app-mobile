@@ -1,5 +1,5 @@
 import { CheckBox } from 'react-native-elements'
-import { ScrollView, Text, TextInput, View } from 'react-native'
+import { Text, TextInput, View, Animated } from 'react-native'
 
 import { ErrorMessages } from '../../ErrorMessage'
 import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
@@ -11,7 +11,6 @@ import { styles } from './styles'
 
 export const StepThree = ({ values, handleChange, handleBlur, errors, touched }) => {
   const { formatMessage } = useIntl()
-
   const checks = checkboxFields({ formatMessage })
   const stepThree = styles => {
     return (
@@ -29,8 +28,9 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
         <ErrorMessages message={errors.familyHistory} />
 
         <CheckBox
-          containerStyle={styles.input}
+          checkedColor='green'
           checked={values.comorbidity}
+          containerStyle={styles.input}
           title={formatMessage({ id: 'text.comorbidity' })}
           onPress={() =>
             handleChange({
@@ -40,7 +40,6 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
               },
             })
           }
-          checkedColor='green'
         />
         {errors?.comorbidity && touched?.comorbidity && (
           <ErrorMessages style={styles.error} message={errors.comorbidity} />
@@ -66,7 +65,7 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
 
   return (
     <View style={styles.container}>
-      <ScrollView>{stepThree(styles)}</ScrollView>
+      <Animated.ScrollView>{stepThree(styles)}</Animated.ScrollView>
     </View>
   )
 }

@@ -17,8 +17,10 @@ import { formatForm } from '../../../utils/functions/formatForm'
 import { headerShows } from '../../../utils/functions/headerShows'
 import { SignPlayerSchema, initialValues } from './sign.validation'
 import { HTTP_STATUS_CODE } from '../../../utils/constants/http.constants'
-import { successMessage } from '../../../utils/notifications/message.actions'
-import { errorNotification } from '../../../utils/notifications/notification.action'
+import {
+  errorMessage,
+  successMessage,
+} from '../../../utils/notifications/message.actions'
 
 import { styles } from './styles'
 
@@ -39,7 +41,7 @@ export const SignUpPlayer = ({ navigation }) => {
       successMessage(message)
       return navigation.navigate(RP.listPlayers)
     }
-    errorNotification(`Error encontrado: ${message}`)
+    return errorMessage(message)
   }
 
   const onError = err => console.error('Error submitting form:', err)
@@ -72,7 +74,7 @@ export const SignUpPlayer = ({ navigation }) => {
       })
       return mutation(newValue)
     } catch (error) {
-      console.error('Error submitting form:', error)
+      errorMessage(error)
     }
   }
 
