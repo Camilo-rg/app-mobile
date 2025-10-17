@@ -67,4 +67,8 @@ export const Texts = {
   info: 'Information',
   warning: 'Warning',
   personalInformation: 'Personal Information',
+  avatarRequired: 'Avatar is required',
+  avatarUriRequired: 'Avatar URI is required',
+  itemRequiredObj: '{{item}} is {{required}}',
+  required: 'Required',
 }

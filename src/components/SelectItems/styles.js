@@ -10,14 +10,14 @@ export const styles = StyleSheet.create({
   },
   selectItem: {
     height: 40,
-    fontSize: 16,
+    fontSize: 18,
     borderRadius: 50,
     borderColor: '#ddd',
     backgroundColor: '#fff',
     justifyContent: 'center',
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     color: '#333',
     fontWeight: 600,
     marginBottom: 10,

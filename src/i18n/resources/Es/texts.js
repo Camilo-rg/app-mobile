@@ -77,4 +77,8 @@ export const Texts = {
   danger: 'Peligro',
   info: 'Información',
   warning: 'Adevertencia',
+  avatarRequired: 'Avatar es requerido',
+  avatarUriRequired: 'Avatar URI es required',
+  itemRequiredObj: '{{item}} es {{required}}',
+  required: 'Requerido',
 }

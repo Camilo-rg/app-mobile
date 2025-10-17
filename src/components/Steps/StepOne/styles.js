@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontSize: 16,
+    fontSize: 18,
     color: '#333',
     fontWeight: 600,
     marginBottom: 10,
@@ -21,7 +21,6 @@ export const styles = StyleSheet.create({
   input: {
     fontSize: 16,
     borderRadius: 30,
-    marginBottom: 10,
     height: 40,
     borderColor: '#ddd',
     backgroundColor: '#fff',

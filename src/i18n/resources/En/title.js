@@ -10,5 +10,5 @@ export const Title = {
   verified: 'Your have successfully verified the account',
   editObj: 'Edit {{obj}}',
   phases: 'Phases',
-  signPlayer: 'Sign player',
+  signPlayer: 'Sign Player',
 }

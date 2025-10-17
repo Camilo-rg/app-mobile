@@ -10,12 +10,14 @@ const img = require('../../assets/logo-login.png')
 export const ChildCard = ({ player, onSelectPlayer }) => {
   const { formatMessage } = useIntl()
 
+  const handleOnSelectPlayer = () => onSelectPlayer(player)
+
   const renderCard = () => (
-    <TouchableOpacity onPress={() => onSelectPlayer(player)}>
+    <TouchableOpacity onPress={handleOnSelectPlayer}>
       <Card containerStyle={styles.card} wrapperStyle={styles.wrapper}>
         <Image style={styles.img} source={{ uri: player.avatar ?? img }} />
         <View style={styles.contentText}>
-          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='clip'>
             {player.name}
           </Text>
           <Text style={styles.gender}>

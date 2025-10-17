@@ -12,8 +12,8 @@ import { styles } from './styles'
 export const StepThree = ({ values, handleChange, handleBlur, errors, touched }) => {
   const { formatMessage } = useIntl()
   const checks = checkboxFields({ formatMessage })
-  const stepThree = styles => {
-    return (
+  const stepThree = (
+    <View>
       <View>
         <Text style={styles.label}>
           {formatMessage({ id: 'text.familyHistory' })}
@@ -26,11 +26,12 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
           placeholder={formatMessage({ id: 'text.familyHistory' })}
         />
         <ErrorMessages message={errors.familyHistory} />
-
+      </View>
+      <View style={{ marginLeft: -10, marginTop: 6 }}>
         <CheckBox
           checkedColor='green'
           checked={values.comorbidity}
-          containerStyle={styles.input}
+          containerStyle={styles.check}
           title={formatMessage({ id: 'text.comorbidity' })}
           onPress={() =>
             handleChange({
@@ -44,28 +45,28 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
         {errors?.comorbidity && touched?.comorbidity && (
           <ErrorMessages style={styles.error} message={errors.comorbidity} />
         )}
-
-        {checks.map((item, index) => (
-          <CustomCheckbox
-            key={index}
-            title={item.title}
-            isChecked={values[item.field]?.yes}
-            description={values[item.field]?.description}
-            name={`${item.field}.yes`}
-            descriptionName={item.descriptionName}
-            error={errors[item.field]}
-            touched={touched[item.field]}
-            handleBlur={handleBlur}
-            handleChange={handleChange}
-          />
-        ))}
       </View>
-    )
-  }
+
+      {checks.map((item, index) => (
+        <CustomCheckbox
+          key={index}
+          title={item.title}
+          isChecked={values[item.field]?.yes}
+          description={values[item.field]?.description}
+          name={`${item.field}.yes`}
+          descriptionName={item.descriptionName}
+          error={errors[item.field]}
+          touched={touched[item.field]}
+          handleBlur={handleBlur}
+          handleChange={handleChange}
+        />
+      ))}
+    </View>
+  )
 
   return (
     <View style={styles.container}>
-      <Animated.ScrollView>{stepThree(styles)}</Animated.ScrollView>
+      <Animated.ScrollView>{stepThree}</Animated.ScrollView>
     </View>
   )
 }
