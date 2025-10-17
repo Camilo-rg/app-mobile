@@ -1,8 +1,9 @@
 import { Card } from 'react-native-elements'
 import { View, Text, Image, TouchableOpacity } from 'react-native'
 
-import { styles } from './styles'
 import useIntl from '../../hooks/useIntl'
+
+import { styles } from './styles'
 
 const img = require('../../assets/logo-login.png')
 
@@ -14,7 +15,9 @@ export const ChildCard = ({ player, onSelectPlayer }) => {
       <Card containerStyle={styles.card} wrapperStyle={styles.wrapper}>
         <Image style={styles.img} source={{ uri: player.avatar ?? img }} />
         <View style={styles.contentText}>
-          <Text style={styles.title}>{player.name}</Text>
+          <Text style={styles.title} numberOfLines={1} ellipsizeMode='tail'>
+            {player.name}
+          </Text>
           <Text style={styles.gender}>
             {`${formatMessage({ id: 'text.gender' })}: ${player.gender}`}
           </Text>

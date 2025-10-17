@@ -7,7 +7,6 @@ import {
   Text,
   StatusBar,
   Linking,
-  Alert,
 } from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
@@ -18,9 +17,12 @@ import { LoginSchema } from './Login.validation'
 import avatar from '../../../assets/logo-login.png'
 import { login } from '../../../services/Auth/auth.slice'
 import { RP } from '../../../utils/constants/routes.constants'
+import {
+  errorNotification,
+  infoNotification,
+} from '../../../utils/notifications/notification.action'
 
 import { styles } from './styles'
-import { infoNotification } from '../../../utils/notifications/notification.action'
 
 const Login = () => {
   const dispatch = useDispatch()
@@ -34,13 +36,10 @@ const Login = () => {
 
       await Linking.openURL(RP.signup)
     } catch (error) {
-      Alert.alert(
-        'Error',
-        'No se pudo abrir el navegador. Por favor, intente nuevamente.',
-        error
-      )
+      errorNotification(error)
     }
   }
+
   const handleFinish = values => dispatch(login({ ...values }))
 
   const { handleChange, values, errors, handleSubmit } = useFormik({
