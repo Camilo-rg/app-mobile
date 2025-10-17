@@ -20,6 +20,7 @@ import { login } from '../../../services/Auth/auth.slice'
 import { RP } from '../../../utils/constants/routes.constants'
 
 import { styles } from './styles'
+import { infoNotification } from '../../../utils/notifications/notification.action'
 
 const Login = () => {
   const dispatch = useDispatch()
@@ -29,7 +30,7 @@ const Login = () => {
     try {
       const supported = await Linking.canOpenURL(RP.signup)
 
-      if (!supported) return
+      if (!supported) infoNotification()
 
       await Linking.openURL(RP.signup)
     } catch (error) {
