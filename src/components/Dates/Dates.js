@@ -11,7 +11,7 @@ export const Dates = ({ value, styles, handleChange }) => {
     ? new Date(value.split('/').reverse().join('-'))
     : new Date(2020, 0, 1)
 
-  const minimumDate = new Date(2019, 12)
+  const minimumDate = new Date(2018, 12)
 
   const { date, showPicker, handleDateChange, openPicker } = useDate(initialDate, {
     handleChange,
@@ -32,6 +32,7 @@ export const Dates = ({ value, styles, handleChange }) => {
           display='spinner'
           minimumDate={minimumDate}
           onChange={handleDateChange}
+          placeholderText={minimumDate}
         />
       )}
     </View>

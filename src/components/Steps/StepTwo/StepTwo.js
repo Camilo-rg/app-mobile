@@ -1,12 +1,13 @@
 import { View } from 'react-native'
+
+import Loading from '../../Loading/Loading'
 import SelectItems from '../../SelectItems'
+
+import api from '../../../api'
+import { useQuery } from '../../../hooks/useQuery'
 import { DataStep2 } from '../../../views/private/SignUpPlayer/mock'
-import { ErrorMessages } from '../../ErrorMessage/ErrorMessage'
 
 import { styles } from './styles'
-import { useQuery } from '../../../hooks/useQuery'
-import api from '../../../api'
-import Loading from '../../Loading/Loading'
 
 export const StepTwo = ({
   values,
@@ -26,14 +27,15 @@ export const StepTwo = ({
       <>
         <SelectItems
           name='municipality'
-          title='Municipality'
+          keyTranslation='subTitle'
+          title='municipality'
           value={values.municipality}
           setFieldValue={setFieldValue}
           data={municipalities?.payload}
           setFieldTouched={setFieldTouched}
         />
 
-        {DataStep2?.map(({ name, data, label }) => {
+        {DataStep2?.map(({ name, data }) => {
           const hasError = touched[name] && errors[name]
 
           return (
@@ -41,13 +43,14 @@ export const StepTwo = ({
               <SelectItems
                 name={name}
                 data={data}
-                title={label}
+                title={name}
+                keyTranslation='subTitle'
+                styles={styles}
+                hasError={hasError}
                 value={values[name]}
                 setFieldValue={setFieldValue}
                 setFieldTouched={setFieldTouched}
               />
-
-              <ErrorMessages style={styles.error} message={hasError} />
             </View>
           )
         })}

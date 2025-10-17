@@ -41,7 +41,7 @@ export const StepOne = ({
       <TextInput
         value={values.name}
         style={styles.input}
-        placeholder='Enter your name'
+        placeholder='Juán Pérez García'
         onChangeText={handleChange('name')}
         onBlur={onBlur('name')}
       />
@@ -49,7 +49,8 @@ export const StepOne = ({
         <ErrorMessages style={styles.error} message={errors.name} />
       )}
       <SelectItems
-        title='Gender'
+        keyTranslation='text'
+        title='gender'
         data={payload}
         setFieldValue={setFieldValue}
         setFieldTouched={setFieldTouched}

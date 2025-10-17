@@ -99,7 +99,7 @@ export const SignUpPlayer = ({ navigation }) => {
   const onFinish = () => (steps.isLastStep ? form.handleSubmit() : onNext())
 
   return (
-    <ImgBackground title={formatMessage({ id: 'text.signPlayer' })}>
+    <ImgBackground title={formatMessage({ id: 'title.signPlayer' })}>
       <Steps steps={steps.steps} currentStep={steps.currentStep} />
       <View style={styles.content}>
         <StepContent styles={styles} {...form} currentStep={steps.currentStep} />

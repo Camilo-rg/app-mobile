@@ -2,16 +2,22 @@ import { Text, View } from 'react-native'
 import Select from 'react-native-picker-select'
 
 import { styles } from './styles'
+import useIntl from '../../hooks/useIntl'
+import { ErrorMessages } from '../ErrorMessage/ErrorMessage'
 
 export const SelectItems = ({
-  title,
   data,
-  setFieldValue,
-  setFieldTouched,
   name,
+  title,
   value,
   disabled,
+  hasError,
+  setFieldValue,
+  setFieldTouched,
+  keyTranslation,
 }) => {
+  const { formatMessage } = useIntl()
+
   const formattedData =
     data?.map(item => {
       return {
@@ -28,16 +34,22 @@ export const SelectItems = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>
+        {formatMessage({ id: `${keyTranslation}.${title}` })}
+      </Text>
       <View style={styles.selectItem}>
         <Select
           disabled={disabled}
           value={value}
           items={formattedData}
           onValueChange={handleValueChange}
-          placeholder={{ label: 'Select an option...', value: null }}
+          placeholder={{
+            value: null,
+            label: `${formatMessage({ id: 'placeHolder.selectOption' })}`,
+          }}
         />
       </View>
+      <ErrorMessages style={styles.error} message={hasError} />
     </View>
   )
 }
