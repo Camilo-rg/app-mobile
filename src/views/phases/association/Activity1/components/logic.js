@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { levelImages } from './assets'
 
-const MAX_ERRORES = 3
+//const MAX_ERRORES = 3
 
-export const useGameLogic = () => {
+export const useGameLogic = numberOfAttempts => {
   const [droppedItems, setDroppedItems] = useState({})
   const [score, setScore] = useState(0)
   const [currentLevel, setCurrentLevel] = useState(1)
@@ -76,7 +76,7 @@ export const useGameLogic = () => {
     if (droppedInWrongZone) {
       setErrores(prev => {
         const newErrores = prev + 1
-        console.log(`Error ${newErrores}/${MAX_ERRORES}`)
+        console.log(`Error ${newErrores}/${numberOfAttempts}`)
         return newErrores
       })
     }
@@ -134,7 +134,7 @@ export const useGameLogic = () => {
   useEffect(() => {
     const requiredPairs = levelConfig[currentLevel].pairs
 
-    if (errores >= MAX_ERRORES) {
+    if (errores >= numberOfAttempts) {
       handleMaxErrors()
       return
     }
@@ -211,7 +211,6 @@ export const useGameLogic = () => {
     // Estados
     droppedItems,
     score,
-    currentLevel,
     completedPairs,
     gameCompleted,
     currentImages,

@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontFamily: 'Ocean',
     color: '#06AED5',
-    margin: 20,
   },
   cajaBoton: {
     backgroundColor: '#00bfff',
@@ -99,7 +98,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   viewColor: {
-    borderWidth: 3,
+    borderWidth: 2,
     flex: 0.3,
     alignItems: 'center',
     borderRadius: 20,
@@ -114,6 +113,16 @@ const styles = StyleSheet.create({
     height: 60,
     borderWidth: 2,
     borderColor: 'black',
+  },
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
   },
 })
 export default styles

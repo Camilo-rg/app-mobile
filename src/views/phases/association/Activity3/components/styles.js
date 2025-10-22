@@ -24,18 +24,18 @@ const styles = StyleSheet.create({
     flex: 0.78,
     backgroundColor: '#fff',
     borderRadius: 30,
-    borderStyle: 'dashed',
+    /* borderStyle: 'dashed',
     borderWidth: 2,
-    borderColor: '#5f9ea0',
+    borderColor: '#5f9ea0', */
   },
   blurPuntaje: {
     flex: 0.2,
     overflow: 'hidden',
     borderRadius: 30,
     alignItems: 'center',
-    borderStyle: 'dashed',
+    /* borderStyle: 'dashed',
     borderWidth: 2,
-    borderColor: '#5f9ea0',
+    borderColor: '#5f9ea0', */
   },
   viewScore: {
     alignItems: 'center',
@@ -52,12 +52,12 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontWeight: 'bold',
 
-    color: '#06AED5',
+    color: '#da70d6',
   },
   txtpuntaje: {
     fontSize: 24,
     fontFamily: 'Ocean',
-    color: '#06AED5',
+    color: '#da70d6',
   },
   cajaBoton: {
     backgroundColor: '#00bfff',

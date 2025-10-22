@@ -1,4 +1,4 @@
-import { useState, useContext, createContext, useEffect, useRef } from 'react'
+import React, { useState, useContext, createContext, useEffect, useRef } from 'react'
 import { View, Animated, Dimensions } from 'react-native'
 import {
   GestureHandlerRootView,
@@ -69,15 +69,12 @@ export const Droppable = ({ id, droppableId = [], children, style }) => {
   }
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      registerDropZone({ id, droppableId, layout })
-    }, 100)
+    registerDropZone({ id, droppableId, layout })
 
     return () => {
-      clearTimeout(timer)
       removeDropZone(id)
     }
-  }, [layout, id, droppableId])
+  }, [layout])
 
   return (
     <View ref={viewRef} onLayout={updateLayout} style={style}>
@@ -99,46 +96,37 @@ export const Draggable = ({
   const translateY = useRef(new Animated.Value(0)).current
   const viewRef = useRef(null)
   const isDraggingRef = useRef(false)
-  const itemPositionRef = useRef({ x: 0, y: 0 })
 
-  const MOVE_THRESHOLD = 5
-
-  useEffect(() => {
-    translateX.setValue(0)
-    translateY.setValue(0)
-    translateX.setOffset(0)
-    translateY.setOffset(0)
-    const warmUpAnimation = Animated.timing(translateX, {
-      toValue: 0,
-      duration: 0,
-      useNativeDriver: true,
-    })
-    warmUpAnimation.start()
-  }, [])
-
+  // gesture handler
   const onGestureEvent = Animated.event(
     [{ nativeEvent: { translationX: translateX, translationY: translateY } }],
     { useNativeDriver: true }
   )
 
+  // cambio de estado
   const onHandlerStateChange = ({ nativeEvent }) => {
-    const { state, translationX, translationY } = nativeEvent
+    const { state, translationX, translationY, absoluteX, absoluteY } = nativeEvent
 
     if (state === State.BEGAN) {
       if (isDraggingRef.current) return
-
       isDraggingRef.current = true
 
       translateX.stopAnimation()
       translateY.stopAnimation()
 
-      viewRef.current?.measure((fx, fy, width, height, px, py) => {
-        itemPositionRef.current = { x: px, y: py, width, height }
-      })
+      viewRef.current.measure((x, y, width, height, px, py) => {
+        const centerX = px + width / 2
+        const centerY = py + height / 2
+        const dx = absoluteX - centerX
+        const dy = absoluteY - centerY
 
-      translateX.setValue(0)
-      translateY.setValue(0)
-      startDrag(item)
+        // Eliminar la animación y establecer los offsets directamente
+        translateX.setOffset(dx)
+        translateY.setOffset(dy)
+        translateX.setValue(0)
+        translateY.setValue(0)
+        startDrag(item)
+      })
     } else if (
       state === State.END ||
       state === State.CANCELLED ||
@@ -146,81 +134,38 @@ export const Draggable = ({
     ) {
       endDrag()
 
-      const finalX =
-        itemPositionRef.current.x + translationX + itemPositionRef.current.width / 2
-      const finalY =
-        itemPositionRef.current.y + translationY + itemPositionRef.current.height / 2
-
-      // no importa si se movió o no, solo importa si está dentro de una zona
-      const findValidZone = () => {
-        return dropZones.find(zone => {
-          if (!zone?.layout || zone.layout.width === 0 || zone.layout.height === 0) {
-            return false
-          }
-          return (
-            finalX >= zone.layout.x &&
-            finalX <= zone.layout.x + zone.layout.width &&
-            finalY >= zone.layout.y &&
-            finalY <= zone.layout.y + zone.layout.height
-          )
-        })
-      }
-
-      const zoneFound = findValidZone()
-      processDropResult(zoneFound)
-
-      function processDropResult(zone) {
-        if (zone) {
-          const match =
-            (Array.isArray(zone.droppableId) &&
-              zone.droppableId.includes(targetId)) ||
-            zone.droppableId === targetId
-
-          if (match) {
-            // ✅ CAMBIO: Match exitoso - resetear y ejecutar callback inmediatamente
-            translateX.setValue(0)
-            translateY.setValue(0)
-            isDraggingRef.current = false
-
-            // Ejecutar callback sin delay
-            onDrop?.(item, zone.droppableId, zone.id, finalX, finalY)
+      dropZones.forEach(zone => {
+        if (
+          absoluteX >= zone.layout.x &&
+          absoluteX <= zone.layout.x + zone.layout.width &&
+          absoluteY >= zone.layout.y &&
+          absoluteY <= zone.layout.y + zone.layout.height
+        ) {
+          if (zone.droppableId?.includes(targetId)) {
+            onDrop?.(item, zone.droppableId, zone.id)
           } else {
-            // Match fallido: ejecutar callback y animar retorno
-            onDropFail?.(item, finalX, finalY)
-
-            Animated.parallel([
-              Animated.timing(translateX, {
-                toValue: 0,
-                duration: 200,
-                useNativeDriver: true,
-              }),
-              Animated.timing(translateY, {
-                toValue: 0,
-                duration: 200,
-                useNativeDriver: true,
-              }),
-            ]).start(() => {
-              isDraggingRef.current = false
-            })
+            onDropFail?.(item, zone.layout.droppableId, zone.id)
           }
-        } else {
-          // No está en ninguna zona: solo retornar sin contar error
-          Animated.parallel([
-            Animated.timing(translateX, {
-              toValue: 0,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-            Animated.timing(translateY, {
-              toValue: 0,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-          ]).start(() => {
-            isDraggingRef.current = false
-          })
         }
-      }
+      })
+      //Confirmar categorias (color titulo) ambpliar recuardo layout, y vision en niños
+      translateX.flattenOffset()
+      translateY.flattenOffset()
+
+      Animated.parallel([
+        Animated.timing(translateX, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start(animationFinished => {
+        if (animationFinished.finished) isDraggingRef.current = false
+      })
     }
   }
 

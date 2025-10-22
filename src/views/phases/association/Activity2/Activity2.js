@@ -467,9 +467,7 @@ const Act2A = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>
-          Actividad 2: La gran conexion - Nivel {currentLevel}
-        </Text>
+        <Text style={styles.instructions1}>Actividad 2: La gran conexion</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>

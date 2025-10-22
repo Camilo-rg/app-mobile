@@ -13,12 +13,14 @@ import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
 import { celebracion } from './components/assets'
 import { useGameLogic } from './components/logic'
+import { useActivity } from '../../../../hooks/useActivity'
 
 import * as Animatable from 'react-native-animatable'
 
 import { styles } from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
   animation: 'rotate',
@@ -28,10 +30,11 @@ const animaciones = {
 }
 
 const Act1A = ({ navigation }) => {
+  const { getActivity } = useActivity()
+  const { title, numberOfAttempts } = getActivity(PHASES.association, 1)
   const {
     droppedItems,
     score,
-    currentLevel,
     gameCompleted,
     currentImages,
     stampCounts,
@@ -40,7 +43,7 @@ const Act1A = ({ navigation }) => {
     handleDrop,
     handleFailedDrop,
     onDropZoneLayout,
-  } = useGameLogic()
+  } = useGameLogic(numberOfAttempts)
 
   const DragDropImg = ({ children, onDropEnd, dragData }) => {
     const position = useRef(new Animated.ValueXY()).current
@@ -132,9 +135,7 @@ const Act1A = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>
-          Actividad 1: Encuentra el par - Nivel {currentLevel}
-        </Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>

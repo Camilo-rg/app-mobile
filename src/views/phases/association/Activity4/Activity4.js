@@ -13,16 +13,20 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/style'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+
+const MAX_ERRORES = 3
 
 const DragAndDropImage = ({ image, onDrop, isActive }) => {
   const position = useRef(new Animated.ValueXY()).current
   const [dragging, setDragging] = useState(false)
+  const [isPlaced, setIsPlaced] = useState(false)
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => isActive,
       onPanResponderGrant: () => {
-        if (isActive) {
+        if (isActive && !isPlaced) {
           setDragging(true)
           position.setOffset({
             x: position.x._value,
@@ -42,17 +46,18 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
         { useNativeDriver: false }
       ),
       onPanResponderRelease: (event, gestureState) => {
-        if (isActive) {
+        if (isActive && !isPlaced) {
           setDragging(false)
           position.flattenOffset()
           const absoluteX = event.nativeEvent.pageX
           const absoluteY = event.nativeEvent.pageY
           const elementPosition = { x: absoluteX, y: absoluteY }
           const result = onDrop(elementPosition, image)
-          if (result === 'Incorrecto' || result === 'Correcto (Nivel 1-4)') {
-            // Animar la imagen de vuelta a su posición inicial
+          if (result === 'Correcto') {
+            setIsPlaced(true)
+          } else {
             Animated.spring(position, {
-              toValue: { x: 0, y: 0 }, // Volver a la posición inicial
+              toValue: { x: 0, y: 0 },
               useNativeDriver: false,
             }).start()
           }
@@ -67,7 +72,7 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
       style={[
         position.getLayout(),
         styles.draggableImage,
-        !isActive && styles.disabled,
+        (!isActive || isPlaced) && styles.disabled,
       ]}
     >
       <Image style={styles.image} source={image.source} />
@@ -140,6 +145,7 @@ const Act4A = ({ navigation }) => {
   const negroblancoRef = useRef() // Ref para la mezcla negro-blanco
   const azulrojoRef = useRef() // Ref para la mezcla azul-rojo
   const azulamarilloRef = useRef() // Ref para la mezcla azul-amarillo
+  const [errores, setErrores] = useState(0)
 
   // Objeto que agrupa todas las referencias de mezclas
   const mixRefs = {
@@ -181,22 +187,20 @@ const Act4A = ({ navigation }) => {
     inactiveColors: [],
   })
 
-  // Update the useEffect for stamps
   useEffect(() => {
-    console.log(gameProgress.score, gameProgress.level)
-    const { score } = gameProgress
+    const { score, gameCompleted } = gameProgress
 
     const updatedStamps = {
       yellow: score >= 1,
       blue: score >= 3,
-      purple: score >= 5,
+      purple: gameCompleted,
     }
 
     setGameProgress(prev => ({
       ...prev,
       stamps: updatedStamps,
     }))
-  }, [gameProgress.score])
+  }, [gameProgress.score, gameProgress.gameCompleted])
 
   // useEffect para actualizar la referencia de dropZones cada vez que cambia dropZones
   useEffect(() => {
@@ -404,14 +408,16 @@ const Act4A = ({ navigation }) => {
 
         const isCorrectZone = isDropInCorrectZone(dropZone, elementPosition)
 
-        if (isCorrectZone && expectedImageName === image.name) {
-          resultMessage = 'Correcto (Nivel 1-4)'
-          Alert.alert(
-            '¡Bien hecho!',
-            `Has colocado correctamente "${dropZoneName}".`
-          )
+        if (!isCorrectZone) {
+          resultMessage = 'Fuera de zona'
+          return prev
+        }
 
-          // Select new combination logic
+        //Si esta en zona, verifico si img correcta
+        if (expectedImageName === image.name) {
+          resultMessage = 'Correcto (Nivel 1-4)'
+          Alert.alert('Bien hecho bokeNay')
+
           const remainingCombinations = prev.unsolvedCombinations.filter(
             c => c.name !== dropZoneName
           )
@@ -442,6 +448,7 @@ const Act4A = ({ navigation }) => {
                 3 - newErrorCount
               } intento(s) restante(s)!`
             )
+
             return { ...prev, errorCount: newErrorCount }
           } else {
             Alert.alert(
@@ -467,61 +474,71 @@ const Act4A = ({ navigation }) => {
           }
         }
       } else if (isLevel5) {
-        // Level 5 logic remains similar
         const dropZoneName = Object.keys(correctCombinations).find(
           key => correctCombinations[key] === image.name
         )
+        if (!dropZoneName) {
+          resultMessage = 'Sin zona asociada'
+          return prev
+        }
         const dropZone = dropZonesRef.current[dropZoneName]
         const isCorrectZone = isDropInCorrectZone(dropZone, elementPosition)
 
-        if (isCorrectZone) {
-          if (!prev.completedCombinations.includes(dropZoneName)) {
+        if (!isCorrectZone) {
+          resultMessage = 'Fuera de zona'
+          return prev
+        }
+
+        // Si ESTÁ en la zona correcta para esta imagen
+        if (!prev.completedCombinations.includes(dropZoneName)) {
+          Alert.alert(
+            '¡Bien hecho!',
+            `Has colocado correctamente "${dropZoneName}".`
+          )
+          resultMessage = 'Correcto'
+
+          const updatedCompletedCombinations = [
+            ...prev.completedCombinations,
+            dropZoneName,
+          ]
+          const updatedInactiveColors = [...prev.inactiveColors, dropZoneName]
+
+          // Verificar si todas las combinaciones han sido resueltas
+          const allCompleted = updatedCompletedCombinations.length === mixes.length
+
+          if (allCompleted) {
             Alert.alert(
-              '¡Bien hecho!',
-              `Has colocado correctamente "${dropZoneName}".`
+              '¡Felicidades!',
+              'Has completado todas las combinaciones del nivel 5. ¡Obtuviste la estampilla morada!'
             )
-            resultMessage = 'Correcto'
-            const updatedCompletedCombinations = [
-              ...prev.completedCombinations,
-              dropZoneName,
-            ]
-            const updatedInactiveColors = [...prev.inactiveColors, dropZoneName]
 
-            // Verificar si todas las combinaciones han sido resueltas
-            const allCompleted = updatedCompletedCombinations.length === mixes.length
-
-            if (allCompleted) {
-              Alert.alert(
-                '¡Felicidades!',
-                'Has completado todas las combinaciones del nivel 5.'
-              )
-
-              return {
-                ...prev,
-                score: prev.score + 1,
-                completedCombinations: updatedCompletedCombinations,
-                gameCompleted: true, // Puedes usar este flag para finalizar el juego
-              }
-            } else {
-              return {
-                ...prev,
-                completedCombinations: updatedCompletedCombinations,
-                inactiveColors: updatedInactiveColors,
-              }
+            return {
+              ...prev,
+              score: prev.score + 1,
+              completedCombinations: updatedCompletedCombinations,
+              inactiveColors: updatedInactiveColors,
+              gameCompleted: true,
             }
           } else {
-            Alert.alert('Esta combinación ya ha sido resuelta.')
-            resultMessage = 'Ya Resuelta'
-            return prev
+            return {
+              ...prev,
+              score: prev.score + 1,
+              completedCombinations: updatedCompletedCombinations,
+              inactiveColors: updatedInactiveColors,
+            }
           }
         } else {
-          Alert.alert('Inténtalo de nuevo', 'No es la combinación correcta.')
-          resultMessage = 'Incorrecto'
+          // Ya fue resuelta esta combinación
+          Alert.alert('Esta combinación ya ha sido resuelta.')
+          resultMessage = 'Ya Resuelta'
           return prev
         }
       }
+
+      return prev
     })
-    return resultMessage // Retorna el resultado
+
+    return resultMessage
   }
 
   //region PANTALLA
@@ -542,8 +559,8 @@ const Act4A = ({ navigation }) => {
                 style={styles.imageBocina}
               ></ImageBackground>
             </View>
-            <View style={{ borderWidth: 1, flex: 0.5 }}>
-              <Text style={{ fontWeight: 'bold', marginLeft: 5 }}>
+            <View style={{ borderWidth: 2, flex: 0.65, marginLeft: 5 }}>
+              <Text style={{ fontWeight: 'bold', marginLeft: 10, fontSize: 18 }}>
                 Despues de usar colores o pinturas, deberas colocar al frente de las
                 combinaciones de colores, los resultados correspondientes.
               </Text>
@@ -607,7 +624,6 @@ const Act4A = ({ navigation }) => {
               </>
             )}
           </View>
-          {/* ... */}
           <View style={styles.viewColor}>
             {imageUrls.map((image, index) => {
               const dropZoneName = Object.keys(correctCombinations).find(
@@ -681,6 +697,11 @@ const Act4A = ({ navigation }) => {
               <Text style={styles.txtPuntajeInterno}>{purpleStamp ? 1 : 0}</Text>
             </View>
           </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errores}/3`}
+          />
         </BlurView>
       </View>
     </ImageBackground>
