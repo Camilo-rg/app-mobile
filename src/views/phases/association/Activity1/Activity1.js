@@ -21,6 +21,7 @@ import { styles } from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useProgress } from '../../../../hooks/useProgress'
 
 const animaciones = {
   animation: 'rotate',
@@ -31,7 +32,15 @@ const animaciones = {
 
 const Act1A = ({ navigation }) => {
   const { getActivity } = useActivity()
-  const { title, numberOfAttempts } = getActivity(PHASES.association, 1)
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.association, 1)
+
+  const { loading, submitProgress, data } = useProgress()
+
+  console.log('DATOS: ', data)
   const {
     droppedItems,
     score,
@@ -43,7 +52,7 @@ const Act1A = ({ navigation }) => {
     handleDrop,
     handleFailedDrop,
     onDropZoneLayout,
-  } = useGameLogic(numberOfAttempts)
+  } = useGameLogic({ numberOfAttempts, submitProgress, _idActivity })
 
   const DragDropImg = ({ children, onDropEnd, dragData }) => {
     const position = useRef(new Animated.ValueXY()).current

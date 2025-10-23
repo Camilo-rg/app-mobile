@@ -26,14 +26,13 @@ const Mutation = async ({ url, body, params, method }) => {
   const isFormData = body instanceof FormData
 
   // Obtener los headers usando getHeader
-  const headers = getHeader(await GetItem({}))
+  const { headers } = getHeader(await GetItem({}), isFormData)
 
   // Si es FormData, eliminar el Content-Type para que el navegador lo establezca automáticamente
   // De lo contrario, establecer Content-Type a application/json (como antes)
-  const requestHeaders = isFormData
-    ? headers
-    : { ...headers, 'Content-Type': 'application/json' }
+  const requestHeaders = !isFormData ? headers : { ...headers }
 
+  console.log('Request Headers:', requestHeaders)
   if (isFormData && requestHeaders['Content-Type']) {
     delete requestHeaders['Content-Type']
   }
@@ -41,7 +40,7 @@ const Mutation = async ({ url, body, params, method }) => {
   return Promise.race([
     fetch(newUrl, {
       method,
-      headers: requestHeaders,
+      headers,
       body: isFormData ? body : JSON.stringify(body),
     }),
     new Promise((_res, rej) =>

@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { levelImages } from './assets'
 
-//const MAX_ERRORES = 3
-
-export const useGameLogic = numberOfAttempts => {
+export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) => {
+  const [startedAt, setStartedAt] = useState(new Date().toISOString()) //verificar que se reinicie cuando nivel reinicia
   const [droppedItems, setDroppedItems] = useState({})
   const [score, setScore] = useState(0)
   const [currentLevel, setCurrentLevel] = useState(1)
@@ -119,6 +118,16 @@ export const useGameLogic = numberOfAttempts => {
         morada: 0,
       })
       setScore(0)
+      setStartedAt(new Date().toISOString()) // Reiniciar tiempo de inicio
+      submitProgress({
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score,
+      })
+      console.log('Tiempo inicio:', startedAt)
       console.log(
         'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas'
       )
@@ -167,6 +176,16 @@ export const useGameLogic = numberOfAttempts => {
           setCurrentLevel(prev => prev + 1)
           dropZonesRef.current = [] // Limpiar referencias
         } else {
+          const body = {
+            _idActivity,
+            approved: true,
+            numberOfErrors: errores,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score,
+          }
+          console.log('Juego completado. Enviando progreso:', body)
+          submitProgress(body)
           setGameCompleted(true) // Juego completado
         }
       }, 1500) // Pausa de 1.5seg
