@@ -12,7 +12,6 @@ const CustomCheckbox = ({ ...props }) => {
     description,
     handleChange,
     handleBlur,
-
     touched,
     name,
     descriptionName,

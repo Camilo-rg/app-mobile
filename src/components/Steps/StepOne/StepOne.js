@@ -11,17 +11,16 @@ import { styles } from './styles'
 import SelectItems from '../../SelectItems'
 import { useQuery } from '../../../hooks/useQuery'
 
-export const StepOne = ({ ...props }) => {
+export const StepOne = ({
+  values,
+  errors,
+  touched,
+  handleChange,
+  onBlur,
+  setFieldValue,
+  setFieldTouched,
+}) => {
   const { formatMessage } = useIntl()
-  const {
-    values,
-    errors,
-    touched,
-    handleChange,
-    onBlur,
-    setFieldValue,
-    setFieldTouched,
-  } = props
 
   const { data } = useQuery({ functionFetch: api.genders.getGenders })
 
@@ -35,14 +34,14 @@ export const StepOne = ({ ...props }) => {
           setFieldValue('avatar', newImage)
         }}
       />
-      {/*  {errors.avatar && (
-                <ErrorMessages style={styles.error} message={errors.avatar} />
-            )} */}
+      {errors.avatar && (
+        <ErrorMessages style={styles.error} message={errors.avatar} />
+      )}
       <Text style={styles.label}>{formatMessage({ id: 'text.fullName' })}</Text>
       <TextInput
         value={values.name}
         style={styles.input}
-        placeholder='Enter your name'
+        placeholder='Juán Pérez García'
         onChangeText={handleChange('name')}
         onBlur={onBlur('name')}
       />
@@ -50,7 +49,8 @@ export const StepOne = ({ ...props }) => {
         <ErrorMessages style={styles.error} message={errors.name} />
       )}
       <SelectItems
-        title='Gender'
+        keyTranslation='text'
+        title='gender'
         data={payload}
         setFieldValue={setFieldValue}
         setFieldTouched={setFieldTouched}

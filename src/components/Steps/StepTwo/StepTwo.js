@@ -1,22 +1,21 @@
 import { View } from 'react-native'
+
+import Loading from '../../Loading/Loading'
 import SelectItems from '../../SelectItems'
+
+import api from '../../../api'
+import { useQuery } from '../../../hooks/useQuery'
 import { DataStep2 } from '../../../views/private/SignUpPlayer/mock'
-import { ErrorMessages } from '../../ErrorMessage/ErrorMessage'
 
 import { styles } from './styles'
-import { useQuery } from '../../../hooks/useQuery'
-import api from '../../../api'
-import Loading from '../../Loading/Loading'
 
-export const StepTwo = ({ ...props }) => {
-  const {
-    values,
-    errors = {},
-    touched,
-    setFieldValue,
-    setFieldTouched = false,
-  } = props
-
+export const StepTwo = ({
+  values,
+  errors = {},
+  touched,
+  setFieldValue,
+  setFieldTouched = false,
+}) => {
   const { data: municipalities, loading } = useQuery({
     functionFetch: api.location.getMunicipalities,
   })
@@ -27,15 +26,16 @@ export const StepTwo = ({ ...props }) => {
     return (
       <>
         <SelectItems
-          title='Municipality'
-          data={municipalities?.payload}
-          setFieldValue={setFieldValue}
-          setFieldTouched={setFieldTouched}
           name='municipality'
+          keyTranslation='subTitle'
+          title='municipality'
           value={values.municipality}
+          setFieldValue={setFieldValue}
+          data={municipalities?.payload}
+          setFieldTouched={setFieldTouched}
         />
 
-        {DataStep2?.map(({ name, data, label }) => {
+        {DataStep2?.map(({ name, data }) => {
           const hasError = touched[name] && errors[name]
 
           return (
@@ -43,13 +43,14 @@ export const StepTwo = ({ ...props }) => {
               <SelectItems
                 name={name}
                 data={data}
-                title={label}
+                title={name}
+                keyTranslation='subTitle'
+                styles={styles}
+                hasError={hasError}
                 value={values[name]}
                 setFieldValue={setFieldValue}
                 setFieldTouched={setFieldTouched}
               />
-
-              <ErrorMessages style={styles.error} message={hasError} />
             </View>
           )
         })}

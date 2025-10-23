@@ -16,7 +16,6 @@ function* fetchLogin({ payload }) {
       ...payload,
       device: 'Mobile',
     })
-    console.log({ res, type: '<===' })
     if (res && res.status === ENUM_STATUS.success && res?.payload) {
       yield put(
         loginSuccess({
