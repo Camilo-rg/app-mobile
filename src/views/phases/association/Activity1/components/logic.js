@@ -150,6 +150,7 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
 
     if (completedPairs === requiredPairs && completedPairs > 0) {
       // Nivel completado - otorgar estampilla correspondiente
+      let finalScore = score
       setEarnedStamps(prev => {
         const newStamps = { ...prev }
 
@@ -163,8 +164,9 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
           newStamps.morada = 1
           console.log('¡Ganaste la estampilla morada!')
         }
-        // Actualizar el puntaje
-        setScore(calculateScore(newStamps))
+        finalScore = calculateScore(newStamps)
+        setScore(finalScore)
+        console.log('Puntaje actualizado:', finalScore)
         return newStamps
       })
       // avanza al siguiente después de una pausa
@@ -182,7 +184,7 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
             numberOfErrors: errores,
             startedAt,
             endedAt: new Date().toISOString(),
-            score,
+            score: finalScore,
           }
           console.log('Juego completado. Enviando progreso:', body)
           submitProgress(body)

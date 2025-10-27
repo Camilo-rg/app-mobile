@@ -8,25 +8,70 @@ import {
   ImageBackground,
   TouchableOpacity,
   Alert,
+  StyleSheet,
 } from 'react-native'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/style'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import LottieView from 'lottie-react-native'
+import celebracion from '../../../../components/Celebration.json'
 
-const MAX_ERRORES = 3
-
-const DragAndDropImage = ({ image, onDrop, isActive }) => {
+const DragAndDropImage = ({ image, onDrop, isActive, resetKey, fixedPosition }) => {
   const position = useRef(new Animated.ValueXY()).current
   const [dragging, setDragging] = useState(false)
   const [isPlaced, setIsPlaced] = useState(false)
+  const elementRef = useRef(null)
+  const initialPosition = useRef({ x: 0, y: 0 })
+
+  useEffect(() => {
+    if (resetKey !== undefined) {
+      setIsPlaced(false)
+      position.setValue({ x: 0, y: 0 })
+      initialPosition.current = { x: 0, y: 0 }
+    }
+  }, [resetKey])
+
+  useEffect(() => {
+    if (
+      fixedPosition &&
+      initialPosition.current.x !== 0 &&
+      initialPosition.current.y !== 0
+    ) {
+      setIsPlaced(true)
+      const offsetX = fixedPosition.x - initialPosition.current.x
+      const offsetY = fixedPosition.y - initialPosition.current.y
+      position.setValue({ x: offsetX, y: offsetY })
+    }
+  }, [fixedPosition, initialPosition.current.x, initialPosition.current.y])
+
+  // Medir posición inicial cuando el componente se monta
+  useEffect(() => {
+    if (elementRef.current) {
+      elementRef.current.measure((x, y, width, height, pageX, pageY) => {
+        initialPosition.current = {
+          x: pageX + width / 2,
+          y: pageY + height / 2,
+        }
+      })
+    }
+  }, [])
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => isActive,
       onPanResponderGrant: () => {
         if (isActive && !isPlaced) {
+          if (elementRef.current) {
+            elementRef.current.measure((x, y, width, height, pageX, pageY) => {
+              initialPosition.current = {
+                x: pageX + width / 2,
+                y: pageY + height / 2,
+              }
+            })
+          }
+
           setDragging(true)
           position.setOffset({
             x: position.x._value,
@@ -45,22 +90,45 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
         ],
         { useNativeDriver: false }
       ),
-      onPanResponderRelease: (event, gestureState) => {
+      onPanResponderRelease: event => {
         if (isActive && !isPlaced) {
           setDragging(false)
-          position.flattenOffset()
-          const absoluteX = event.nativeEvent.pageX
-          const absoluteY = event.nativeEvent.pageY
-          const elementPosition = { x: absoluteX, y: absoluteY }
-          const result = onDrop(elementPosition, image)
-          if (result === 'Correcto') {
-            setIsPlaced(true)
-          } else {
-            Animated.spring(position, {
-              toValue: { x: 0, y: 0 },
-              useNativeDriver: false,
-            }).start()
-          }
+
+          elementRef.current?.measure((x, y, width, height, pageX, pageY) => {
+            const absoluteX = event.nativeEvent.pageX
+            const absoluteY = event.nativeEvent.pageY
+            const dropPosition = { x: absoluteX, y: absoluteY }
+
+            const currentElementCenter = {
+              x: pageX + width / 2,
+              y: pageY + height / 2,
+            }
+            const result = onDrop(dropPosition, image, currentElementCenter)
+            const isCorrect = result.status.includes('Correcto')
+
+            if (isCorrect && result.targetCenter) {
+              setIsPlaced(true)
+              position.flattenOffset()
+
+              const offsetX = result.targetCenter.x - initialPosition.current.x
+              const offsetY = result.targetCenter.y - initialPosition.current.y
+              Animated.spring(position, {
+                toValue: {
+                  x: offsetX,
+                  y: offsetY,
+                },
+                useNativeDriver: false,
+                tension: 50,
+                friction: 7,
+              }).start()
+            } else {
+              position.flattenOffset()
+              Animated.spring(position, {
+                toValue: { x: 0, y: 0 },
+                useNativeDriver: false,
+              }).start()
+            }
+          })
         }
       },
     })
@@ -68,11 +136,12 @@ const DragAndDropImage = ({ image, onDrop, isActive }) => {
 
   return (
     <Animated.View
-      {...(isActive ? panResponder.panHandlers : {})}
+      ref={elementRef}
+      {...(isActive && !isPlaced ? panResponder.panHandlers : {})}
       style={[
         position.getLayout(),
         styles.draggableImage,
-        (!isActive || isPlaced) && styles.disabled,
+        !isActive && styles.disabled,
       ]}
     >
       <Image style={styles.image} source={image.source} />
@@ -104,7 +173,6 @@ const Act4A = ({ navigation }) => {
       image: require('../../../../assets/ActImg/azulamarillo.png'),
     },
   ]
-
   // Array de objetos que contiene las imágenes disponibles para arrastrar
   const imageUrls = [
     {
@@ -129,7 +197,6 @@ const Act4A = ({ navigation }) => {
     },
     // ... Añadir más imágenes si es necesario
   ]
-
   // Objeto que define las combinaciones correctas entre mezclas y sus imágenes resultantes
   const correctCombinations = {
     rojoamarillo: 'Act9-naranja',
@@ -138,14 +205,13 @@ const Act4A = ({ navigation }) => {
     azulrojo: 'Act9-morado',
     azulamarillo: 'Act9-verde',
   }
-
-  // Referencias para cada mezcla de colores (dropZones específicas)
-  const rojoamarilloRef = useRef() // Ref para la mezcla rojo-amarillo
-  const blancorojoRef = useRef() // Ref para la mezcla blanco-rojo
-  const negroblancoRef = useRef() // Ref para la mezcla negro-blanco
-  const azulrojoRef = useRef() // Ref para la mezcla azul-rojo
-  const azulamarilloRef = useRef() // Ref para la mezcla azul-amarillo
-  const [errores, setErrores] = useState(0)
+  const rojoamarilloRef = useRef()
+  const blancorojoRef = useRef()
+  const negroblancoRef = useRef()
+  const azulrojoRef = useRef()
+  const azulamarilloRef = useRef()
+  //const [errores, setErrores] = useState(0)
+  //const [nivelSuperado, setNivelSuperado] = useState(false)
 
   // Objeto que agrupa todas las referencias de mezclas
   const mixRefs = {
@@ -155,19 +221,14 @@ const Act4A = ({ navigation }) => {
     azulrojo: azulrojoRef,
     azulamarillo: azulamarilloRef,
   }
+  const [dropZones, setDropZones] = useState({})
+  const dropZonesRef = useRef({})
 
-  // Estados para gestionar las zonas de drop de las combinaciones de colores
-  const [dropZones, setDropZones] = useState({}) // Almacena las coordenadas de las zonas de drop
-  const dropZonesRef = useRef({}) // Referencia para acceder a dropZones de manera persistente
-
-  // Estado para rastrear las imágenes que han sido colocadas correctamente
-  const [correctlyPlacedImages, setCorrectlyPlacedImages] = useState([])
-  const correctlyPlacedImagesRef = useRef(correctlyPlacedImages) // Referencia para acceder a correctlyPlacedImages
-
-  // Estados para controlar la visualización de las estampillas obtenidas
-  const [yellowStamp, setYellowStamp] = useState(false) // Estampilla amarilla
-  const [blueStamp, setBlueStamp] = useState(false) // Estampilla azul
-  const [purpleStamp, setPurpleStamp] = useState(false) // Estampilla morada
+  const [correctlyPlacedImages] = useState([])
+  const correctlyPlacedImagesRef = useRef(correctlyPlacedImages)
+  const [yellowStamp, setYellowStamp] = useState(false)
+  const [blueStamp, setBlueStamp] = useState(false)
+  const [purpleStamp, setPurpleStamp] = useState(false)
 
   const [gameProgress, setGameProgress] = useState({
     score: 0,
@@ -185,14 +246,17 @@ const Act4A = ({ navigation }) => {
     errorCount: 0,
     gameCompleted: false,
     inactiveColors: [],
+    resetCounter: 0,
   })
+  const [placedImages, setPlacedImages] = useState({})
+  const [showCelebration, setShowCelebration] = useState(false)
 
   useEffect(() => {
-    const { score, gameCompleted } = gameProgress
+    const { completedImages, gameCompleted } = gameProgress
 
     const updatedStamps = {
-      yellow: score >= 1,
-      blue: score >= 3,
+      yellow: completedImages.length >= 1,
+      blue: completedImages.length >= 3,
       purple: gameCompleted,
     }
 
@@ -200,7 +264,50 @@ const Act4A = ({ navigation }) => {
       ...prev,
       stamps: updatedStamps,
     }))
-  }, [gameProgress.score, gameProgress.gameCompleted])
+  }, [gameProgress.completedImages.length, gameProgress.gameCompleted])
+
+  useEffect(() => {
+    const { stamps } = gameProgress
+
+    let newScore = 0
+    if (stamps.yellow) newScore += 1
+    if (stamps.blue) newScore += 1
+    if (stamps.purple) newScore += 1
+
+    // Solo actualiza si el score cambió
+    if (newScore !== gameProgress.score) {
+      setGameProgress(prev => ({
+        ...prev,
+        score: newScore,
+      }))
+    }
+  }, [gameProgress.stamps])
+
+  useEffect(() => {
+    if (
+      gameProgress.level === 5 &&
+      gameProgress.completedCombinations.length === mixes.length &&
+      !gameProgress.gameCompleted
+    ) {
+      setGameProgress(prev => ({
+        ...prev,
+        gameCompleted: true,
+      }))
+    }
+  }, [
+    gameProgress.completedCombinations.length,
+    gameProgress.level,
+    gameProgress.gameCompleted,
+  ])
+  useEffect(() => {
+    if (gameProgress.gameCompleted && !showCelebration) {
+      const celebrationTimer = setTimeout(() => {
+        setShowCelebration(true)
+      }, 1500)
+
+      return () => clearTimeout(celebrationTimer)
+    }
+  }, [gameProgress.gameCompleted, showCelebration])
 
   // useEffect para actualizar la referencia de dropZones cada vez que cambia dropZones
   useEffect(() => {
@@ -239,8 +346,6 @@ const Act4A = ({ navigation }) => {
             currentCombination: combination,
             dropZones: {},
           }))
-
-          // Single initial delay
           await new Promise(resolve => setTimeout(resolve, 1000))
 
           if (combination && mixRefs[combination.name]?.current) {
@@ -253,18 +358,11 @@ const Act4A = ({ navigation }) => {
     initializeFirstCombination()
   }, [gameProgress.level])
 
-  /**
-   * Función para medir las dimensiones y posición de una zona de drop específica.
-   * @param {string} name - Nombre de la mezcla de colores.
-   */
   const measureDropZone = async name => {
-    console.log('Iniciando medición para:', name)
     let attempts = 0
     const maxAttempts = 5
 
     while (attempts < maxAttempts) {
-      console.log(`Intento ${attempts + 1} de medición para ${name}`)
-
       const result = await new Promise(resolve => {
         const measurementTimeout = setTimeout(() => {
           resolve({ success: false, error: 'timeout' })
@@ -310,10 +408,6 @@ const Act4A = ({ navigation }) => {
               [name]: dropZone,
             }
           }
-          console.log(
-            `Medición exitosa de ${name} en intento ${attempts + 1}`,
-            dropZone
-          )
           return true
         }
       }
@@ -323,12 +417,9 @@ const Act4A = ({ navigation }) => {
         await new Promise(resolve => setTimeout(resolve, 500))
       }
     }
-
-    console.error(`Error al medir ${name} después de ${maxAttempts} intentos`)
     return false
   }
 
-  // useEffect modificado
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (
@@ -361,20 +452,10 @@ const Act4A = ({ navigation }) => {
     iterationCount: 'infinite',
   }
 
-  /**
-   * Función para verificar si la posición del elemento arrastrado está dentro de la zona de drop correcta.
-   * @param {Object} dropZone - Coordenadas y dimensiones de la zona de drop.
-   * @param {Object} elementPosition - Posición X e Y del elemento arrastrado.
-   * @returns {boolean} - Retorna true si la posición está dentro de la zona, de lo contrario false.
-   */
-
   const isDropInCorrectZone = (dropZone, elementPosition) => {
     if (!dropZone) {
-      console.log('Error: dropZone is undefined.')
       return false // Retorna false si no se define la zona de drop
     }
-    console.log('drop zone', dropZone)
-
     const { height, width, x, y } = dropZone // Desestructura las propiedades de dropZone
     const elementX = Math.round(elementPosition.x) // Redondea la posición X del elemento
     const elementY = Math.round(elementPosition.y) // Redondea la posición Y del elemento
@@ -386,17 +467,44 @@ const Act4A = ({ navigation }) => {
 
     return isXInRange && isYInRange // Retorna true si ambas condiciones son verdaderas
   }
-
-  /**
-   * Función que maneja el evento de soltar una imagen en una zona de drop.
-   * @param {Object} elementPosition - Posición X e Y del elemento arrastrado.
-   * @param {Object} image - Objeto de la imagen que se está arrastrando.
-   * @returns {string} - Retorna el resultado de la operación ('Correcto', 'Incorrecto' o 'Ya colocado').
-   */
-
   //region handleDrop
   const handleDrop = (elementPosition, image) => {
-    let resultMessage = ''
+    let resultObject = { status: '', targetCenter: null }
+
+    // Calcular ANTES de setGameProgress para nivel 5
+    const correctDropZoneName = Object.keys(correctCombinations).find(
+      key => correctCombinations[key] === image.name
+    )
+
+    if (gameProgress.level === 5 && correctDropZoneName) {
+      let droppedZoneName = null
+
+      for (const zoneName of Object.keys(correctCombinations)) {
+        const zone = dropZonesRef.current[zoneName]
+        if (isDropInCorrectZone(zone, elementPosition)) {
+          droppedZoneName = zoneName
+          break
+        }
+      }
+
+      if (
+        droppedZoneName === correctDropZoneName &&
+        !gameProgress.completedCombinations.includes(correctDropZoneName)
+      ) {
+        const targetZone = dropZonesRef.current[correctDropZoneName]
+        if (targetZone) {
+          const targetCenterX = targetZone.x + targetZone.width / 2
+          const targetCenterY = targetZone.y + targetZone.height / 2
+
+          resultObject.targetCenter = {
+            x: targetCenterX,
+            y: targetCenterY,
+          }
+          resultObject.status = 'Correcto'
+        }
+      }
+    }
+
     setGameProgress(prev => {
       const isLevelOne4 = prev.level >= 1 && prev.level <= 4
       const isLevel5 = prev.level === 5
@@ -409,14 +517,12 @@ const Act4A = ({ navigation }) => {
         const isCorrectZone = isDropInCorrectZone(dropZone, elementPosition)
 
         if (!isCorrectZone) {
-          resultMessage = 'Fuera de zona'
+          resultObject.status = 'Fuera de zona'
           return prev
         }
-
         //Si esta en zona, verifico si img correcta
         if (expectedImageName === image.name) {
-          resultMessage = 'Correcto (Nivel 1-4)'
-          Alert.alert('Bien hecho bokeNay')
+          resultObject.status = 'Correcto (Nivel 1-4)'
 
           const remainingCombinations = prev.unsolvedCombinations.filter(
             c => c.name !== dropZoneName
@@ -430,7 +536,6 @@ const Act4A = ({ navigation }) => {
 
           return {
             ...prev,
-            score: prev.score + 1,
             completedImages: [...prev.completedImages, image.name],
             unsolvedCombinations: remainingCombinations,
             currentCombination: newCombination,
@@ -439,21 +544,14 @@ const Act4A = ({ navigation }) => {
             level: prev.level + 1,
           }
         } else {
-          resultMessage = 'Incorrecto'
+          resultObject.status = 'Incorrecto'
           const newErrorCount = prev.errorCount + 1
           if (newErrorCount < 3) {
-            Alert.alert(
-              'Inténtalo de nuevo',
-              `No es la combinación correcta. ¡Tienes ${
-                3 - newErrorCount
-              } intento(s) restante(s)!`
-            )
-
             return { ...prev, errorCount: newErrorCount }
           } else {
             Alert.alert(
               'Cambio de combinación',
-              'Has alcanzado el número máximo de errores. Cambiamos la combinación.'
+              'Has alcanzado el número máximo de intentos.'
             )
 
             const remainingCombinations = prev.unsolvedCombinations
@@ -473,72 +571,113 @@ const Act4A = ({ navigation }) => {
             }
           }
         }
+        //region NIVEL 5
       } else if (isLevel5) {
-        const dropZoneName = Object.keys(correctCombinations).find(
+        const correctDropZoneName = Object.keys(correctCombinations).find(
           key => correctCombinations[key] === image.name
         )
-        if (!dropZoneName) {
-          resultMessage = 'Sin zona asociada'
-          return prev
-        }
-        const dropZone = dropZonesRef.current[dropZoneName]
-        const isCorrectZone = isDropInCorrectZone(dropZone, elementPosition)
 
-        if (!isCorrectZone) {
-          resultMessage = 'Fuera de zona'
+        if (!correctDropZoneName) {
+          resultObject.status = 'Sin zona asociada'
           return prev
         }
 
-        // Si ESTÁ en la zona correcta para esta imagen
-        if (!prev.completedCombinations.includes(dropZoneName)) {
-          Alert.alert(
-            '¡Bien hecho!',
-            `Has colocado correctamente "${dropZoneName}".`
-          )
-          resultMessage = 'Correcto'
+        let droppedInAnyZone = false
+        let droppedZoneName = null
 
-          const updatedCompletedCombinations = [
-            ...prev.completedCombinations,
-            dropZoneName,
-          ]
-          const updatedInactiveColors = [...prev.inactiveColors, dropZoneName]
+        for (const zoneName of Object.keys(correctCombinations)) {
+          const zone = dropZonesRef.current[zoneName]
+          if (isDropInCorrectZone(zone, elementPosition)) {
+            droppedInAnyZone = true
+            droppedZoneName = zoneName
+            break
+          }
+        }
+        // Si NO se soltó en ninguna zona, no hacer nada
+        if (!droppedInAnyZone) {
+          resultObject.status = 'Fuera de zona'
+          return prev
+        }
 
-          // Verificar si todas las combinaciones han sido resueltas
-          const allCompleted = updatedCompletedCombinations.length === mixes.length
+        // Si se soltó en la zona CORRECTA para esta imagen
+        if (droppedZoneName === correctDropZoneName) {
+          if (!prev.completedCombinations.includes(correctDropZoneName)) {
+            resultObject.status = 'Correcto'
 
-          if (allCompleted) {
-            Alert.alert(
-              '¡Felicidades!',
-              'Has completado todas las combinaciones del nivel 5. ¡Obtuviste la estampilla morada!'
-            )
+            const targetZone = dropZonesRef.current[correctDropZoneName]
+            if (targetZone) {
+              const margin = 50
+              const actualWidth = targetZone.width - margin
+              const targetCenterX = targetZone.x + actualWidth / 2
+              const targetCenterY = targetZone.y + targetZone.height / 2
 
-            return {
-              ...prev,
-              score: prev.score + 1,
-              completedCombinations: updatedCompletedCombinations,
-              inactiveColors: updatedInactiveColors,
-              gameCompleted: true,
+              resultObject.targetCenter = {
+                x: targetCenterX,
+                y: targetCenterY,
+              }
+            }
+            const updatedCompletedCombinations = [
+              ...prev.completedCombinations,
+              correctDropZoneName,
+            ]
+            const updatedInactiveColors = [
+              ...prev.inactiveColors,
+              correctDropZoneName,
+            ]
+            const updatedCompletedImages = [...prev.completedImages, image.name]
+            const allCompleted = updatedCompletedCombinations.length === mixes.length
+
+            if (allCompleted) {
+              return {
+                ...prev,
+                completedImages: updatedCompletedImages,
+                completedCombinations: updatedCompletedCombinations,
+                inactiveColors: updatedInactiveColors,
+                errorCount: 0,
+              }
+            } else {
+              return {
+                ...prev,
+                completedImages: updatedCompletedImages,
+                completedCombinations: updatedCompletedCombinations,
+                inactiveColors: updatedInactiveColors,
+                errorCount: 0,
+              }
             }
           } else {
-            return {
-              ...prev,
-              score: prev.score + 1,
-              completedCombinations: updatedCompletedCombinations,
-              inactiveColors: updatedInactiveColors,
-            }
+            // Ya fue resuelta esta combinación
+            Alert.alert('Esta combinación ya ha sido resuelta.')
+            resultObject.status = 'Ya Resuelta'
+            return prev
           }
         } else {
-          // Ya fue resuelta esta combinación
-          Alert.alert('Esta combinación ya ha sido resuelta.')
-          resultMessage = 'Ya Resuelta'
-          return prev
+          resultObject.status = 'Incorrecto'
+          const newErrorCount = prev.errorCount + 1
+          setPlacedImages({})
+
+          if (newErrorCount >= 3) {
+            Alert.alert('Reinicio nivel', 'Intentos alcanzados reiniciando..')
+            return {
+              ...prev,
+              errorCount: 0,
+              completedCombinations: [],
+              inactiveColors: [],
+              resetCounter: prev.resetCounter + 1,
+            }
+          } else {
+            return { ...prev, errorCount: newErrorCount }
+          }
         }
       }
-
       return prev
     })
-
-    return resultMessage
+    if (resultObject.status.includes('Correcto') && resultObject.targetCenter) {
+      setPlacedImages(prev => ({
+        ...prev,
+        [image.name]: resultObject.targetCenter,
+      }))
+    }
+    return resultObject
   }
 
   //region PANTALLA
@@ -547,163 +686,194 @@ const Act4A = ({ navigation }) => {
       source={require('../../../../assets/Actfondos/wallpaper4.png')}
       style={styles.container}
     >
-      <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 4: Experiencias Coloridas</Text>
-      </View>
-      <View style={styles.innerContainer}>
-        <View style={styles.contenedorActividad}>
-          <View style={styles.viewInstru2}>
-            <View style={{ flex: 0.2, marginTop: 20 }}>
-              <ImageBackground
-                source={require('../../../../assets/bocina.png')}
-                style={styles.imageBocina}
-              ></ImageBackground>
-            </View>
-            <View style={{ borderWidth: 2, flex: 0.65, marginLeft: 5 }}>
-              <Text style={{ fontWeight: 'bold', marginLeft: 10, fontSize: 18 }}>
-                Despues de usar colores o pinturas, deberas colocar al frente de las
-                combinaciones de colores, los resultados correspondientes.
-              </Text>
-            </View>
+      {showCelebration ? (
+        <View style={StyleSheet.absoluteFill}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            onPress={() => navigation.navigate(RP.association.five)}
+          >
+            <BlurView intensity={180} style={StyleSheet.absoluteFill}>
+              <LottieView source={celebracion} autoPlay loop style={styles.lottie} />
+              <Animatable.Text
+                animation={'rubberBand'}
+                duration={2000}
+                iterationCount={2}
+                style={styles.floatingText}
+              >
+                ¡Felicidades lo Lograste!
+              </Animatable.Text>
+            </BlurView>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+          <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
+            <Text style={styles.title}>Actividad 4: Experiencias Coloridas</Text>
           </View>
-          {/* ... */}
-          <View style={{ flex: 1 }}>
-            {gameProgress.level >= 1 &&
-              gameProgress.level <= 4 &&
-              gameProgress.currentCombination && (
-                <View
-                  key={`${gameProgress.currentCombination.name}-${Date.now()}`}
-                  style={[
-                    styles.viewImgs,
-                    {
-                      opacity: 1,
-                      pointerEvents: 'auto',
-                    },
-                    styles.combinationContainer,
-                  ]}
-                  isActive={true}
-                >
-                  <Image
-                    source={gameProgress.currentCombination.image}
-                    style={styles.imagActivi}
-                  />
-                  <View
-                    ref={ref => {
-                      if (gameProgress.currentCombination?.name) {
-                        mixRefs[gameProgress.currentCombination.name].current = ref
+          <View style={styles.innerContainer}>
+            <View style={styles.contenedorActividad}>
+              <View style={styles.viewInstru1}>
+                <View style={{ flex: 0.2, marginTop: 20 }}>
+                  <ImageBackground
+                    source={require('../../../../assets/bocina.png')}
+                    style={styles.imageBocina}
+                  ></ImageBackground>
+                </View>
+                <View style={styles.viewInstru2}>
+                  <Text style={styles.text1}>
+                    Despues de usar colores o pinturas, deberas colocar al frente de
+                    las combinaciones de colores, los resultados
+                  </Text>
+                  <Text style={styles.text1}>correspondientes.</Text>
+                </View>
+              </View>
+              <View style={{ flex: 1 }}>
+                {gameProgress.level >= 1 &&
+                  gameProgress.level <= 4 &&
+                  gameProgress.currentCombination && (
+                    <View
+                      key={`${gameProgress.currentCombination.name}-${Date.now()}`}
+                      style={[
+                        styles.viewImgs,
+                        {
+                          opacity: 1,
+                          pointerEvents: 'auto',
+                        },
+                        styles.combinationContainer,
+                      ]}
+                      isActive={true}
+                    >
+                      <Image
+                        source={gameProgress.currentCombination.image}
+                        style={styles.imagActivi}
+                      />
+                      <View
+                        ref={ref => {
+                          if (gameProgress.currentCombination?.name) {
+                            mixRefs[gameProgress.currentCombination.name].current =
+                              ref
+                          }
+                        }}
+                        style={styles.dropZoneSquare}
+                      />
+                    </View>
+                  )}
+                {gameProgress.level === 5 && (
+                  <>
+                    {mixes.map(mix => (
+                      <View
+                        key={mix.name}
+                        style={[
+                          styles.viewImgs,
+                          {
+                            opacity: 1,
+                            pointerEvents: 'auto',
+                            margin: 10, // Añade un margen para separación
+                          },
+                          styles.combinationContainer,
+                        ]}
+                      >
+                        <Image source={mix.image} style={styles.imagActivi} />
+                        <View
+                          ref={ref => {
+                            mixRefs[mix.name].current = ref
+                          }}
+                          style={styles.dropZoneSquare}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
+              </View>
+              <View style={styles.viewColor}>
+                {imageUrls.map((image, index) => {
+                  const dropZoneName = Object.keys(correctCombinations).find(
+                    key => correctCombinations[key] === image.name
+                  )
+
+                  const isActive =
+                    gameProgress.level !== 5 ||
+                    !gameProgress.inactiveColors.includes(dropZoneName)
+
+                  return (
+                    <DragAndDropImage
+                      key={index}
+                      image={image}
+                      onDrop={handleDrop}
+                      isActive={isActive}
+                      resetKey={
+                        gameProgress.level === 5
+                          ? gameProgress.resetCounter
+                          : undefined
                       }
-                    }}
-                    style={styles.dropZoneSquare}
+                      fixedPosition={placedImages[image.name]}
+                    />
+                  )
+                })}
+              </View>
+            </View>
+
+            <BlurView intensity={200} style={styles.blurPuntaje}>
+              <View>
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate(RP.association.five)
+                  }}
+                >
+                  <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.viewScore}>
+                <Text style={{ fontSize: 40 }}>{gameProgress.score}</Text>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <View>
+                  <Animatable.Image
+                    {...(yellowStamp ? animaciones : {})}
+                    style={[styles.estampillas, { opacity: yellowStamp ? 1 : 0.3 }]}
+                    source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
                   />
                 </View>
-              )}
-            {gameProgress.level === 5 && (
-              <>
-                {mixes.map((mix, index) => (
-                  <View
-                    key={mix.name}
-                    style={[
-                      styles.viewImgs,
-                      {
-                        opacity: 1,
-                        pointerEvents: 'auto',
-                        margin: 10, // Añade un margen para separación
-                      },
-                      styles.combinationContainer,
-                    ]}
-                  >
-                    <Image source={mix.image} style={styles.imagActivi} />
-                    <View
-                      ref={ref => {
-                        mixRefs[mix.name].current = ref
-                      }}
-                      style={styles.dropZoneSquare}
-                    />
-                  </View>
-                ))}
-              </>
-            )}
-          </View>
-          <View style={styles.viewColor}>
-            {imageUrls.map((image, index) => {
-              const dropZoneName = Object.keys(correctCombinations).find(
-                key => correctCombinations[key] === image.name
-              )
-
-              const isActive =
-                gameProgress.level !== 5 ||
-                !gameProgress.inactiveColors.includes(dropZoneName)
-
-              return (
-                <DragAndDropImage
-                  key={index}
-                  image={image}
-                  onDrop={handleDrop}
-                  isActive={isActive}
-                />
-              )
-            })}
-          </View>
-        </View>
-        <BlurView intensity={200} style={styles.blurPuntaje}>
-          <View>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.navigate(RP.association.five)
-              }}
-            >
-              <Text style={styles.txtpuntaje}>PUNTAJE</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>{gameProgress.score}</Text>
-          </View>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
-                source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
+                  <Text style={styles.txtPuntajeInterno}> x </Text>
+                  <Text style={styles.txtPuntajeInterno}>{yellowStamp ? 1 : 0}</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <View>
+                  <Animatable.Image
+                    {...(blueStamp ? animaciones : {})}
+                    style={[styles.estampillas, { opacity: blueStamp ? 1 : 0.3 }]}
+                    source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                  />
+                </View>
+                <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
+                  <Text style={styles.txtPuntajeInterno}> x </Text>
+                  <Text style={styles.txtPuntajeInterno}>{blueStamp ? 1 : 0}</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <View>
+                  <Animatable.Image
+                    {...(purpleStamp ? animaciones : {})}
+                    style={[styles.estampillas, { opacity: purpleStamp ? 1 : 0.3 }]}
+                    source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                  />
+                </View>
+                <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
+                  <Text style={styles.txtPuntajeInterno}> x </Text>
+                  <Text style={styles.txtPuntajeInterno}>{purpleStamp ? 1 : 0}</Text>
+                </View>
+              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${gameProgress.errorCount}/3`}
               />
-            </View>
-            <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
-              <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>{yellowStamp ? 1 : 0}</Text>
-            </View>
+            </BlurView>
           </View>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
-                source={require('../../../../assets/estampillas/estampillaAzul.png')}
-              />
-            </View>
-            <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
-              <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>{blueStamp ? 1 : 0}</Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
-                source={require('../../../../assets/estampillas/estampillaMorada.png')}
-              />
-            </View>
-            <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
-              <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>{purpleStamp ? 1 : 0}</Text>
-            </View>
-          </View>
-          <ErrorIcon
-            style={styles.errorIcon}
-            textStyle={styles.errorText}
-            errorText={`${errores}/3`}
-          />
-        </BlurView>
-      </View>
+        </>
+      )}
     </ImageBackground>
   )
 }

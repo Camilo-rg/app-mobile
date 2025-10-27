@@ -7,7 +7,7 @@ i18n.use(initReactI18next).init({
   compatibilityJSON: 'v3',
   debug: true,
   fallbackLng: 'es',
-  lng: 'en',
+  lng: 'es',
   resources: {
     en: { translation: EN },
     es: { translation: ES },

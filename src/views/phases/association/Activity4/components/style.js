@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFF',
   },
-  instructions1: {
+  title: {
     fontSize: 30,
     fontFamily: 'Akaju',
     color: '#00bfff',
@@ -16,9 +16,20 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 1, height: 2 },
     textShadowRadius: 10,
   },
-  viewInstru2: {
+  viewInstru1: {
     flex: 0.5,
     alignItems: 'center',
+  },
+  viewInstru2: {
+    borderWidth: 2,
+    flex: 0.7,
+    marginLeft: 5,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  text1: {
+    fontWeight: 'bold',
+    fontSize: 18,
   },
   imageBocina: {
     width: 40,
@@ -123,6 +134,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#d32f2f',
+  },
+  lottie: { width: 700, height: 700, alignSelf: 'center', marginTop: '10%' },
+  floatingText: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: 'black',
+    textAlign: 'center',
+    position: 'absolute', // Asegura que el texto se posicione sobre la animación
+    top: '40%', // Ajusta según lo necesites
+    zIndex: 10, // Asegura que el texto esté por encima de la animación
+    width: '100%',
   },
 })
 export default styles
