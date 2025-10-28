@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   instructions1: {
     fontSize: 30,
     fontFamily: 'Akaju',
-    color: '#da70d6',
+    color: '#1cb829ff',
     textAlign: 'left',
   },
   viewInstru2: {
@@ -45,26 +45,16 @@ const styles = StyleSheet.create({
     marginStart: 10,
   },
   image: {
-    width: '70%',
+    width: '100%',
     height: '70%',
-    //aspectRatio: 1,
     resizeMode: 'contain',
-    //marginBottom: 10, // Espacio entre filas
-    //marginHorizontal: '2.5%',
-    /* borderRadius: 10,
-        borderWidth: 2,
-        borderColor: '#ff7f50',
-        margin: 10, */
-    //marginLeft: 20,
-    //justifyContent: 'center',
-    //alignContent: 'center',
   },
   imageContainer: {
-    width: '24%', // Ajusta el ancho del contenedor de la imagen
-    margin: '0.5%', // Agrega márgenes entre las imágenes
+    width: '25.5%', // Ajusta el ancho del contenedor de la imagen
+    //margin: '0.5%', // Agrega márgenes entre las imágenes
     aspectRatio: 1,
-    marginLeft: '3%',
     alignItems: 'center',
+    //borderWidth: 1,
   },
   blurPuntaje: {
     flex: 0.2,
@@ -94,8 +84,7 @@ const styles = StyleSheet.create({
   txtpuntaje: {
     fontSize: 24,
     fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
+    color: '#1cb829ff',
   },
   cajaBoton: {
     backgroundColor: '#00bfff',
@@ -117,6 +106,16 @@ const styles = StyleSheet.create({
     //borderWidth: 4,
     //borderColor: 'white',
     //marginBottom: 5,
+  },
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
   },
   celebrationContainer: {
     position: 'absolute',

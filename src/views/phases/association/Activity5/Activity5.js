@@ -14,6 +14,7 @@ import StarSegmented from './components/estrella'
 import LottieView from 'lottie-react-native'
 import explo from '../../../../components/Celebration.json'
 import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const imageUrls = [
   require('../../../../assets/ActImg/CajaSala.png'), //0** estrella1
@@ -28,7 +29,6 @@ const imageUrls = [
   require('../../../../assets/ActImg/CajaSotano.png'), //3** estrella6
   require('../../../../assets/ActImg/CajaCocina.png'), //3**
   require('../../../../assets/ActImg/CajaEscritorio.png'), //3**
-  // ... Add more img
 ]
 
 const imageCategories = {
@@ -200,8 +200,6 @@ const imageCategories = {
       fragment: false,
     },
   ],
-
-  // Agregar el resto de las categorías de manera similar...
 }
 
 const shuffleArray = array => {
@@ -212,6 +210,14 @@ const shuffleArray = array => {
   }
   return shuffledArray
 }
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+const MAX_ERRORES = 5
 
 const Act5A = ({ navigation }) => {
   const [shuffledImages, setShuffledImages] = useState([])
@@ -225,6 +231,8 @@ const Act5A = ({ navigation }) => {
   const [yellowStampScore, setYellowStampScore] = useState(0)
   const [blueStampScore, setBlueStampScore] = useState(0)
   const [purpleStampScore, setPurpleStampScore] = useState(0)
+  const [errores, setErrores] = useState(0)
+  const [totalScore, setTotalScore] = useState(0)
 
   useEffect(() => {
     const shuffled = shuffleArray(imageUrls) // Asumiendo que tienes una lista de imageUrls
@@ -258,27 +266,10 @@ const Act5A = ({ navigation }) => {
         return 'Habpapas'
       case require('../../../../assets/ActImg/CajaMama.png'):
         return 'Mama'
-      // Agregar más casos según las categorías...
       default:
         return null
     }
   }
-
-  // const handleFragmentFound = fragment => {
-  //   console.log(`Ejecutando handleFragmentFound con fragmento: ${fragment}`) // Log para depuración
-  //   if (!foundFragments.includes(fragment)) {
-  //     setFoundFragments(prev => {
-  //       const updatedFragments = [...prev, fragment]
-  //       console.log(`Fragmentos actualizados: ${updatedFragments}`)
-
-  //       if (updatedFragments.includes(fragment)) {
-  //         setYellowStampScore(updatedFragments.length) // Actualiza el puntaje según el número de fragmentos encontrados
-  //         console.log(`Puntaje actualizado: ${updatedFragments.length}`) // Log para verificar el puntaje
-  //       }
-  //       return updatedFragments
-  //     })
-  //   }
-  // }
 
   const handleImagePress = index => {
     const selected = remainingImages[index]
@@ -298,7 +289,9 @@ const Act5A = ({ navigation }) => {
     setRemainingImages(updatedImages)
 
     if (updatedImages.length === 0) {
-      advanceLevel() // Avanza al siguiente nivel
+      setTimeout(() => {
+        advanceLevel()
+      }, 0)
     }
   }
 
@@ -313,25 +306,63 @@ const Act5A = ({ navigation }) => {
           const updatedFragments = [...prev, fragmentName]
           console.log(`Fragmentos actualizados: ${updatedFragments}`) // Log para verificar los fragmentos
 
-          // Actualizar el puntaje solo si el fragmento rellena la estrella
-          // Actualizar el puntaje solo si es el primer fragmento encontrado
           if (yellowStampScore === 0) {
             setYellowStampScore(1) // Incrementar solo una vez
+            setTotalScore(prev => prev + 1)
             console.log(`Puntaje actualizado: ${yellowStampScore}`) // Log para verificar el puntaje
           }
           if (updatedFragments.length === 3 && blueStampScore === 0) {
             setBlueStampScore(1) // Incrementar solo una vez
+            setTotalScore(prev => prev + 1)
             console.log(`Puntaje azul actualizado: ${blueStampScore}`) // Log para verificar el puntaje
           }
           if (updatedFragments.length === 6 && purpleStampScore === 0) {
             setPurpleStampScore(1) // Incrementar solo una vez
+            setTotalScore(prev => prev + 1)
             console.log(`Puntaje morado actualizado: ${purpleStampScore}`) // Log para verificar el puntaje
           }
           return updatedFragments
         })
       }
+      setSelectedImage(null)
+      setAdditionalImages([])
     } else {
-      console.log('Fragmento incorrecto') // Log para depuración
+      console.log('Fragmento incorrecto')
+      const newErrores = errores + 1
+      setErrores(newErrores)
+      if (newErrores >= MAX_ERRORES) {
+        console.log('Maximo error alcanzado reiniciando..')
+        reiniciarNivel()
+      }
+    }
+  }
+
+  const reiniciarNivel = () => {
+    // Reiniciar solo el nivel actual
+    setErrores(0)
+    setSelectedImage(null)
+    setAdditionalImages([])
+
+    // Recalcular las imágenes disponibles para el nivel actual
+    const filteredImages = shuffledImages.filter(imageUrl => {
+      const category = obtenerCategoria(imageUrl)
+      if (category) {
+        const categoryImages = imageCategories[category]
+        return !categoryImages.some(
+          img =>
+            img.fragment && foundFragments.includes(obtenerFragmento(img.source))
+        )
+      }
+      return true
+    })
+
+    // Resetear las imágenes del nivel actual
+    if (level === 1) {
+      setRemainingImages(filteredImages.slice(0, 3))
+    } else if (level === 2) {
+      setRemainingImages(filteredImages.slice(0, 6))
+    } else if (level === 3) {
+      setRemainingImages(filteredImages.slice(0, 12))
     }
   }
 
@@ -369,24 +400,24 @@ const Act5A = ({ navigation }) => {
       }
       return true
     })
-    // Avanzar al siguiente nivel
+
     if (level === 1) {
-      setLevel(2) // Cambiar a nivel 2
-      setImagesToShow(6) // Mostrar 6 imágenes en el siguiente nivel
+      setLevel(2)
+      setImagesToShow(6)
       setRemainingImages(filteredImages.slice(0, 6))
+      setErrores(0) // Resetear errores al cambiar nivel
     } else if (level === 2) {
-      setLevel(3) // Cambiar a nivel 3
-      setImagesToShow(12) // Mostrar 12 imágenes en el nivel final
+      setLevel(3)
+      setImagesToShow(12)
       setRemainingImages(filteredImages.slice(0, 12))
+      setErrores(0) // Resetear errores al cambiar nivel
     } else {
-      // Si ya ha completado el nivel 3, el juego ha terminado
       console.log('¡Felicidades! Has completado todos los niveles.')
       setShowCelebration(true)
     }
   }
 
   useEffect(() => {
-    // Filtra solo las cajas que ya están en pantalla
     setRemainingImages(prev =>
       prev.filter(imageUrl => {
         const category = obtenerCategoria(imageUrl)
@@ -397,7 +428,7 @@ const Act5A = ({ navigation }) => {
               img.fragment && foundFragments.includes(obtenerFragmento(img.source))
           )
         }
-        return true // Mantener imágenes que no tienen fragmentos
+        return true
       })
     )
   }, [foundFragments])
@@ -407,13 +438,6 @@ const Act5A = ({ navigation }) => {
       setShowCelebration(true)
     }
   }, [foundFragments])
-
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
 
   //region PANTALLA
   return (
@@ -434,10 +458,9 @@ const Act5A = ({ navigation }) => {
                   style={styles.imageBocina}
                 ></ImageBackground>
               </View>
-              <View style={{ borderWidth: 1, flex: 1 }}>
-                <Text style={{ fontWeight: 'bold' }}>
-                  Tendrás que buscar en las cajas de trasteo los 5 fragmentos de la
-                  estrella.
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: 'bold', fontSize: 18 }}>
+                  Busca en las cajas 5 fragmentos de la estrella.
                 </Text>
               </View>
             </View>
@@ -475,15 +498,16 @@ const Act5A = ({ navigation }) => {
               flex: 0.5,
             }}
           >
-            <View id='imgseleccion' style={{ flex: 1 }}>
+            <View id='imgseleccion' style={{ flex: 1, alignItems: 'center' }}>
               {selectedImage ? (
                 <>
                   <Image
                     source={selectedImage}
                     style={{
-                      width: '40%',
-                      height: '40%',
+                      width: '45%',
+                      height: '45%',
                       margin: '5%',
+                      resizeMode: 'contain',
                     }}
                   />
                   <View
@@ -504,6 +528,7 @@ const Act5A = ({ navigation }) => {
                             width: 50,
                             height: 50,
                             resizeMode: 'contain',
+                            margin: 10,
                           }}
                         />
                       </TouchableOpacity>
@@ -531,13 +556,16 @@ const Act5A = ({ navigation }) => {
             <Text style={styles.txtpuntaje}>PUNTAJE</Text>
           </View>
           <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>0</Text>
+            <Text style={{ fontSize: 40 }}>{totalScore}</Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(yellowStampScore > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: yellowStampScore > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
               />
             </View>
@@ -549,8 +577,11 @@ const Act5A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(blueStampScore > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: blueStampScore > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
             </View>
@@ -562,8 +593,11 @@ const Act5A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(purpleStampScore > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: purpleStampScore > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaMorada.png')}
               />
             </View>
@@ -572,6 +606,11 @@ const Act5A = ({ navigation }) => {
               <Text style={styles.txtPuntajeInterno}>{purpleStampScore}</Text>
             </View>
           </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errores}/${MAX_ERRORES}`}
+          />
         </BlurView>
       </View>
       <View style={{ alignSelf: 'flex-end' }}></View>
