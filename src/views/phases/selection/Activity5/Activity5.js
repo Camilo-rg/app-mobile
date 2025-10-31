@@ -20,6 +20,7 @@ import * as Speech from 'expo-speech'
 import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 // kits
 const kitsList = [
@@ -44,6 +45,8 @@ const animaciones = {
   },
 }
 
+const MAX_ERRORES = 3
+
 // region COMPONENTE
 const Act5S = ({ navigation }) => {
   const [nivelSuperado, setNivelSuperado] = useState(false)
@@ -52,11 +55,9 @@ const Act5S = ({ navigation }) => {
   const [kits, setKits] = useState([])
   const [showCelebration, setShowCelebration] = useState(false)
   const [textMessage, setTextMessage] = useState('')
-
   const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
   const [estampillasAzules, setEstampillasAzules] = useState(0)
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
-
   const [containerLayout, setContainerLayout] = useState(null)
 
   const handleLayout = event => {
@@ -73,7 +74,7 @@ const Act5S = ({ navigation }) => {
   }
   useEffect(() => {
     mostrarMensaje(
-      'Selecciona los kits de limpieza y arrástralos al lugar correspondiente.',
+      'Selecciona kits de limpieza y arrástralos al lugar correspondiente.',
       5000
     )
     startGame()
@@ -90,25 +91,31 @@ const Act5S = ({ navigation }) => {
   const startGame = () => {
     setErrores(0)
     setPuntaje(0)
+    setEstampillasAmarillas(0)
+    setEstampillasAzules(0)
+    setEstampillasMoradas(0)
     setKits(obtenerKits())
   }
 
   const obtenerKits = () => {
     return kitsList.map((kit, index) => ({ ...kit, id: index, usado: false }))
   }
-
+  const score = estampillasAmarillas + estampillasAzules + estampillasMoradas
   // region LOGICA JUEGO
   const handleDrop = (item, droppableId) => {
     // En caso de error
     if (item.target !== droppableId) {
       const nuevoErrores = errores + 1
-      if (nuevoErrores >= 10) {
+      if (nuevoErrores >= MAX_ERRORES) {
         startGame()
         mostrarMensaje(
-          'Selecciona los kits de limpieza y arrástralos al lugar correspondiente.',
+          'Selecciona kits de limpieza y arrástralos al lugar correspondiente.',
           5000
         )
         setErrores(0)
+        setEstampillasAmarillas(0)
+        setEstampillasAzules(0)
+        setEstampillasMoradas(0)
         return
       }
       if (nuevoErrores % 3 === 0) {
@@ -118,22 +125,28 @@ const Act5S = ({ navigation }) => {
       return
     }
     // En caso de acierto
-    setKits(prev =>
-      prev.map(kit => (kit.id === item.id ? { ...kit, usado: true } : kit))
-    )
-    const nuevoPuntaje = puntaje + 1
 
+    const nuevosKits = kits.map(kit =>
+      kit.id === item.id ? { ...kit, usado: true } : kit
+    )
+    setKits(nuevosKits)
+
+    const nuevoPuntaje = nuevosKits.filter(kit => kit.usado).length
     setPuntaje(nuevoPuntaje)
-    if (nuevoPuntaje == 4) setEstampillasMoradas(estampillasMoradas + 1)
-    if (nuevoPuntaje == 3) setEstampillasAzules(estampillasAzules + 1)
-    if (nuevoPuntaje == 2 || nuevoPuntaje == 1)
-      setEstampillasAmarillas(estampillasAmarillas + 1)
+
+    if (nuevoPuntaje === 1 && estampillasAmarillas === 0) {
+      setEstampillasAmarillas(1)
+    } else if (nuevoPuntaje === 3 && estampillasAzules === 0) {
+      setEstampillasAzules(1)
+    } else if (nuevoPuntaje === 4 && estampillasMoradas === 0) {
+      setEstampillasMoradas(1)
+    }
     // Si se usó el último kit se completa el nivel
     if (nuevoPuntaje === 4) {
       setTimeout(() => {
         setNivelSuperado(true)
         mostrarMensaje('¡Gracias por limpiar el baño!', 2000)
-      }, 500)
+      }, 2000)
     }
   }
 
@@ -299,7 +312,7 @@ const Act5S = ({ navigation }) => {
                 <Text style={styles.txtpuntaje}>PUNTAJE</Text>
               </View>
               <View style={styles.viewScore}>
-                <Text style={{ fontSize: 40 }}>{puntaje}</Text>
+                <Text style={{ fontSize: 40 }}>{score}</Text>
               </View>
 
               {/* Estampillas */}
@@ -314,8 +327,11 @@ const Act5S = ({ navigation }) => {
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(estampillas > 0 ? animaciones.rotar : {})}
+                      style={[
+                        styles.estampillas,
+                        { opacity: estampillas > 0 ? 1 : 0.3 },
+                      ]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>
@@ -330,22 +346,11 @@ const Act5S = ({ navigation }) => {
                   </View>
                 </View>
               ))}
-              <View style={{ flexDirection: 'row' }}>
-                <Text
-                  style={[styles.txtpuntaje, { fontSize: 18 }, { color: 'red' }]}
-                >
-                  Errores{' '}
-                </Text>
-                <Text
-                  style={[
-                    styles.txtPuntajeInterno,
-                    { fontSize: 20 },
-                    { color: 'red' },
-                  ]}
-                >
-                  x {errores}
-                </Text>
-              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${errores}/3`}
+              />
             </BlurView>
           </View>
         </>

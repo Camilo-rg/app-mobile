@@ -15,6 +15,15 @@ import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import congratulationAnimation from '../../../../../src/components/Celebration.json'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 
 const Act4S = ({ navigation }) => {
   const [selectedEnunciado, setSelectedEnunciado] = useState(null)
@@ -22,18 +31,19 @@ const Act4S = ({ navigation }) => {
   const [errorCount, setErrorCount] = useState(0)
   const [incorrectMember, setIncorrectMember] = useState(null)
   const [showCongratulations, setShowCongratulations] = useState(false)
+  const [estampillaAmarilla, setEstampillaAmarilla] = useState(0)
+  const [estampillaAzul, setEstampillaAzul] = useState(0)
+  const [estampillaMorada, setEstampillaMorada] = useState(0)
+  const [score, setScore] = useState(0)
 
   useEffect(() => {
-    Speech.speak(
-      'Te presento , a la familia de Juanita. Escucha los comandos y selecciona lo que se te pide.',
-      {
-        language: 'es-ES',
-        voice: 'es-es-x-ana#female_2-local',
-        rate: 1.5,
-        pitch: 1,
-        volume: 1,
-      }
-    )
+    Speech.speak('Te pre', {
+      language: 'es-ES',
+      voice: 'es-es-x-ana#female_2-local',
+      rate: 1.5,
+      pitch: 1,
+      volume: 1,
+    })
   }, [])
 
   const enunciados = [
@@ -51,8 +61,8 @@ const Act4S = ({ navigation }) => {
       style: {
         position: 'absolute',
         left: 100,
-        top: -5,
-        width: 50,
+        top: 2,
+        width: 60,
         height: 30,
       },
     },
@@ -61,9 +71,9 @@ const Act4S = ({ navigation }) => {
       name: 'Mamá',
       style: {
         position: 'absolute',
-        left: 25,
+        left: 15,
         top: 20,
-        width: 50,
+        width: 60,
         height: 30,
       },
     },
@@ -72,10 +82,10 @@ const Act4S = ({ navigation }) => {
       name: 'Abuelo Juan',
       style: {
         position: 'absolute',
-        left: 150,
-        top: 10,
-        width: 50,
-        height: 30,
+        left: 140,
+        top: 110,
+        width: 80,
+        height: 50,
       },
     },
     {
@@ -83,9 +93,9 @@ const Act4S = ({ navigation }) => {
       name: 'Tía Aura',
       style: {
         position: 'absolute',
-        left: 220,
+        left: 230,
         top: 10,
-        width: 50,
+        width: 80,
         height: 30,
       },
     },
@@ -94,9 +104,9 @@ const Act4S = ({ navigation }) => {
       name: 'Tio Alex',
       style: {
         position: 'absolute',
-        left: 275,
+        left: 320,
         top: 0,
-        width: 50,
+        width: 80,
         height: 30,
       },
     },
@@ -105,9 +115,9 @@ const Act4S = ({ navigation }) => {
       name: 'Hermano',
       style: {
         position: 'absolute',
-        left: 30,
-        top: 200,
-        width: 50,
+        left: 10,
+        top: 210,
+        width: 80,
         height: 30,
       },
     },
@@ -116,10 +126,10 @@ const Act4S = ({ navigation }) => {
       name: 'Bebe Juan',
       style: {
         position: 'absolute',
-        left: 280,
-        top: 120,
+        left: 310,
+        top: 130,
         width: 50,
-        height: 30,
+        height: 50,
       },
     },
     {
@@ -128,8 +138,8 @@ const Act4S = ({ navigation }) => {
       style: {
         position: 'absolute',
         left: 90,
-        top: 240,
-        width: 50,
+        top: 250,
+        width: 70,
         height: 30,
       },
     },
@@ -139,9 +149,9 @@ const Act4S = ({ navigation }) => {
       style: {
         position: 'absolute',
         left: 185,
-        top: 180,
-        width: 50,
-        height: 30,
+        top: 190,
+        width: 80,
+        height: 50,
       },
     },
     {
@@ -149,10 +159,10 @@ const Act4S = ({ navigation }) => {
       name: 'Prima Cecilia',
       style: {
         position: 'absolute',
-        left: 245,
-        top: 230,
-        width: 50,
-        height: 30,
+        left: 260,
+        top: 280,
+        width: 60,
+        height: 50,
       },
     },
     {
@@ -160,10 +170,10 @@ const Act4S = ({ navigation }) => {
       name: 'Primo Sergio',
       style: {
         position: 'absolute',
-        left: 340,
-        top: 150,
-        width: 50,
-        height: 30,
+        left: 360,
+        top: 180,
+        width: 80,
+        height: 50,
       },
     },
   ]
@@ -178,13 +188,30 @@ const Act4S = ({ navigation }) => {
   }
 
   const handleSelectMember = member => {
-    if (selectedEnunciado === member.id) {
-      setCorrectSelections(prev => ({ ...prev, [member.id]: true }))
-      setSelectedEnunciado(null)
-      setErrorCount(0) // Reset error count on correct selection
-      setIncorrectMember(null) // Clear incorrect selection style
+    if (correctSelections[member.id]) {
+      return
+    }
 
-      if (Object.keys(correctSelections).length + 1 === enunciados.length) {
+    if (selectedEnunciado === member.id) {
+      const newCorrectSelections = { ...correctSelections, [member.id]: true }
+      setCorrectSelections(newCorrectSelections)
+      setSelectedEnunciado(null)
+      setIncorrectMember(null)
+
+      const totalCorrect = Object.keys(correctSelections).length
+      console.log('totalcorre: ', totalCorrect)
+
+      if (totalCorrect === 0 && estampillaAmarilla === 0) {
+        setEstampillaAmarilla(1)
+        setScore(prev => prev + 1)
+      }
+      if (totalCorrect === 2 && estampillaAzul === 0) {
+        setEstampillaAzul(1)
+        setScore(prev => prev + 1)
+      }
+      if (totalCorrect === 4 && estampillaMorada === 0) {
+        setEstampillaMorada(1)
+        setScore(prev => prev + 1)
         setShowCongratulations(true)
       }
     } else {
@@ -193,8 +220,13 @@ const Act4S = ({ navigation }) => {
         if (newErrorCount >= 10) {
           Alert.alert('Nivel Reiniciado', 'Has alcanzado el límite de errores.')
           setCorrectSelections({})
-          setErrorCount(0)
           setSelectedEnunciado(null)
+          setIncorrectMember(null)
+          setEstampillaAmarilla(0)
+          setEstampillaAzul(0)
+          setEstampillaMorada(0)
+          setScore(0)
+          return 0 // Resetea a 0 después de alcanzar el límite
         }
         return newErrorCount
       })
@@ -202,18 +234,15 @@ const Act4S = ({ navigation }) => {
     }
   }
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
   //region PANTALLA
   return (
     <ImageBackground
       source={require('../../../../assets/Actfondos/wallpaper7.png')}
       style={styles.container}
     >
+      <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
+        <Text style={styles.title}>Actividad 4: La familia de Juanita</Text>
+      </View>
       <View style={styles.innerContainer}>
         <View style={styles.activityContainer}>
           <View style={styles.familyContainer}>
@@ -221,7 +250,6 @@ const Act4S = ({ navigation }) => {
               source={require('../../../../assets/ActImg/family.png')}
               style={styles.familyImage}
             />
-
             {familyMembers.map(member => (
               <TouchableOpacity
                 key={member.id}
@@ -239,8 +267,6 @@ const Act4S = ({ navigation }) => {
           </View>
 
           <View style={styles.enunciadosContainer}>
-            <Text style={styles.title}>Actividad 4: La familia de Juanita</Text>
-
             {enunciados.map(enunciado => (
               <View key={enunciado.id} style={styles.enunciadoRow}>
                 <TouchableOpacity
@@ -255,34 +281,15 @@ const Act4S = ({ navigation }) => {
                 >
                   <Text style={styles.enunciadoText}>{enunciado.text}</Text>
                 </TouchableOpacity>
-                {/* Bocina */}
-                <TouchableOpacity
-                  onPress={() =>
-                    Speech.speak(enunciado.text, {
-                      language: 'es-ES',
-                      voice: 'es-es-x-ana#female_2-local',
-                      rate: 1.5,
-                      pitch: 1,
-                      volume: 1,
-                    })
-                  }
-                >
-                  <Ionicons
-                    name='volume-high-outline'
-                    size={24}
-                    color='#37A7D3'
-                    style={styles.bocinaIcon}
-                  />
-                </TouchableOpacity>
+                <Ionicons
+                  name='volume-high-outline'
+                  size={24}
+                  color='#37A7D3'
+                  style={styles.bocinaIcon}
+                />
               </View>
             ))}
           </View>
-
-          {/* Error Counter Display */}
-          <View style={styles.errorCounter}>
-            <Text style={styles.errorText}>Errores: {errorCount} / 10</Text>
-          </View>
-
           {showCongratulations && (
             <BlurView intensity={180} style={StyleSheet.absoluteFill}>
               <TouchableOpacity
@@ -323,202 +330,64 @@ const Act4S = ({ navigation }) => {
             </TouchableOpacity>
           </View>
           <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>0</Text>
+            <Text style={{ fontSize: 40 }}>{score}</Text>
           </View>
-          <View style={{ flexDirection: 'row', marginTop: 20 }}>
+          <View style={{ flexDirection: 'row', marginTop: 5 }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(estampillaAmarilla > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: estampillaAmarilla > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{estampillaAmarilla}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(estampillaAzul > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: estampillaAzul > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{estampillaAzul}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(estampillaMorada > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: estampillaMorada > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaMorada.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{estampillaMorada}</Text>
             </View>
           </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/10`}
+          />
         </BlurView>
       </View>
     </ImageBackground>
   )
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  innerContainer: {
-    //backgroundColor: 'gray',
-    flex: 0.85,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '92%',
-  },
-  activityContainer: {
-    flex: 0.84,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-  },
-  familyContainer: {
-    width: 400,
-    height: 300,
-    marginRight: 10,
-    position: 'relative',
-    //borderWidth: 1,
-  },
-  familyImage: {
-    width: '100%',
-    height: '100%',
-  },
-  familyMemberOverlay: {
-    position: 'absolute',
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    padding: 4,
-    borderRadius: 4,
-    alignItems: 'center',
-    borderColor: '#000', // Color del borde negro
-    borderWidth: 1, // Grosor del borde
-  },
-  correctSelection: {
-    backgroundColor: '#8BC34A',
-  },
-  incorrectSelection: {
-    backgroundColor: '#FF5252',
-  },
-  memberLabel: {
-    fontSize: 8,
-    color: '#333',
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  enunciadosContainer: {
-    width: 250,
-    alignItems: 'flex-start',
-  },
-  enunciadoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 5,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#37A7D3',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  enunciadoButton: {
-    padding: 10,
-    backgroundColor: '#DDD',
-    borderRadius: 10,
-    alignItems: 'center',
-    flex: 1,
-  },
-  selectedEnunciado: {
-    borderWidth: 2,
-    borderColor: '#000',
-  },
-  enunciadoText: {
-    fontSize: 14,
-  },
-  bocinaIcon: {
-    marginLeft: 10,
-    marginRight: 10,
-  },
-  errorCounter: {
-    position: 'absolute',
-    bottom: 0,
-    left: 20,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#FF5252',
-  },
-  congratulationsContainer: {
-    position: 'absolute',
-    top: 50,
-    left: 0,
-    right: 0,
-    bottom: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  lottieAnimation: {
-    width: 500,
-    height: 400,
-    // Añade un margen inferior para separar la animación del texto
-  },
-  congratulationsText: {
-    fontSize: 28, // Aumenta el tamaño de la fuente si deseas que sea más visible
-    color: '#000000',
-    marginTop: 10,
-    textAlign: 'center',
-    fontWeight: 'bold',
-  },
-  blurPuntaje: {
-    flex: 0.15,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 17,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-})
-
 export default Act4S

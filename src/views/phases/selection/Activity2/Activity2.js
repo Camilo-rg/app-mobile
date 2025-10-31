@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   StyleSheet,
   Text,
@@ -13,13 +13,8 @@ import { Audio } from 'expo-av'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
-
-/**
- * Componente reutilizable para la construccion del juego de seleccion
- * @param config {Objeto que contiene Array de imagenes y Array de sonidos Junto a una funcion de seleccion}
- * @param levelInfo {Entero que define el numero de imagenes que tomara el componente para construir el juego}
- * @param giveWelcomeEnable {Booleano para definir si el componente reproduce el mensaje de bienvenida}
- **/
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => {
   const [sound, setSound] = useState(null)
@@ -27,65 +22,179 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
   const [isDisabled, setIsDisabled] = useState(true)
   const [images, setImages] = useState([])
   const [correctId, setCorrectId] = useState(0)
+  const isMountedRef = useRef(true)
+  const timeoutRef = useRef(null)
+  const soundRef = useRef(null)
+  const isInitializingRef = useRef(false)
+  const lastCorrectIdRef = useRef(0)
 
-  //mensaje de bienvenida
+  useEffect(() => {
+    console.log('🔵 Mount effect ejecutado')
+    isMountedRef.current = true
 
-  const giveWelcome = () => {
+    return () => {
+      console.log('🔴 Cleanup general ejecutado')
+      isMountedRef.current = false
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+        timeoutRef.current = null
+      }
+      if (soundRef.current) {
+        soundRef.current.unloadAsync().catch(error => {
+          console.error('Error al limpiar audio:', error)
+        })
+      }
+      Speech.stop()
+    }
+  }, [])
+
+  useEffect(() => {
+    console.log('🟡 Sound effect ejecutado, sound:', sound ? 'existe' : 'null')
+    soundRef.current = sound
+    return () => {
+      if (sound) {
+        console.log('🟠 Limpiando sound anterior')
+        sound.unloadAsync().catch(error => {
+          console.error('Error al limpiar sound anterior:', error)
+        })
+      }
+    }
+  }, [sound])
+
+  const giveWelcome = useCallback(() => {
     return new Promise((resolve, reject) => {
-      const welcomeMessage =
-        '¡Hola, niños! Bienvenidos al juego del descubrimiento del oído, escuchen atentamente los siguientes sonidos y pulsen sobre el objeto que creen que lo esta haciendo. '
+      if (!isMountedRef.current) {
+        reject(new Error('Compo unmounted'))
+        return
+      }
+      //nidos al descubrimiento del oído, escucha atentamente los siguientes sonidos y toca sobre el objeto que lo hace.
+      const welcomeMessage = 'Bienve'
+      console.log('🎤 Reproduciendo mensaje de bienvenida')
       Speech.speak(welcomeMessage, {
         language: 'es-ES',
         pitch: 1.0,
         rate: 1.0,
-        onDone: () => resolve(),
+        onDone: () => {
+          if (isMountedRef.current) {
+            console.log('✅ Bienvenida completada')
+            resolve()
+          } else {
+            reject(new Error('Compo desmontado durante speech'))
+          }
+        },
         onError: error => reject(error),
       })
     })
-  }
+  }, [])
 
-  //Funcion general para reproducir sonidos
-  async function playSound() {
-    if (sound) {
-      await sound.unloadAsync()
-    }
-
-    console.log('config.sounds:', config.sounds)
-    console.log('correctId:', correctId)
-
-    if (!Array.isArray(config.sounds)) {
-      console.error('config.sounds no es un array válido')
+  const playSound = useCallback(async () => {
+    if (!isMountedRef.current) {
+      console.log('Componente desmontado, cancelando reproducción de sonido')
       return
     }
-
-    const soundObj = config.sounds.find(s => s.id === correctId)
-
-    if (!soundObj || !soundObj.sound) {
-      console.error('Sound not found for the correct ID:', correctId)
-      return
-    }
-    console.log('Intentando reproducir sonido:', soundObj.sound)
 
     try {
+      if (soundRef.current) {
+        await soundRef.current.unloadAsync()
+        if (!isMountedRef.current) return
+        soundRef.current = null
+        setSound(null)
+      }
+
+      console.log('config.sounds:', config.sounds)
+      console.log('correctId:', correctId)
+
+      if (!Array.isArray(config.sounds)) {
+        console.error('config.sounds no es un array válido')
+        return
+      }
+
+      const soundObj = config.sounds.find(s => s.id === correctId)
+
+      if (!soundObj || !soundObj.sound) {
+        console.error('Sound not found for the correct ID:', correctId)
+        return
+      }
+
+      console.log('Intentando reproducir sonido:', soundObj.sound)
+
       const { sound: newSound } = await Audio.Sound.createAsync(soundObj.sound)
+
+      if (!isMountedRef.current) {
+        await newSound.unloadAsync()
+        return
+      }
+
+      soundRef.current = newSound
       setSound(newSound)
       await newSound.playAsync()
+      console.log('✅ Sonido reproducido exitosamente')
     } catch (error) {
-      console.error('Error a reproducir el sonido:', error)
+      console.error('Error al reproducir el sonido:', error)
     }
-  }
+  }, [config.sounds, correctId])
 
-  /*Secuencia para reproducir en caso de que este habilidatado,
-   el mensaje de bienvenida y posteriormente el sonido de la prueba*/
+  const initialSounds = useCallback(async () => {
+    if (isInitializingRef.current) {
+      console.log('⚠️ initialSounds ya está en ejecución, saltando...')
+      return
+    }
+    isInitializingRef.current = true
+    console.log('🚀 Iniciando initialSounds para correctId:', correctId)
+    try {
+      if (giveWelcomeEnable) {
+        await giveWelcome()
+        if (!isMountedRef.current) {
+          console.log('Componente desmontado después de giveWelcome')
+          return
+        }
+      }
+      console.log('⏳ Esperando antes de reproducir sonido...')
+      await new Promise((resolve, reject) => {
+        timeoutRef.current = setTimeout(
+          () => {
+            if (isMountedRef.current) {
+              resolve()
+            } else {
+              reject(new Error('Component unmounted during timeout'))
+            }
+          },
+          giveWelcomeEnable ? 2000 : 4000
+        )
+      })
+      if (!isMountedRef.current) {
+        console.log('Componente desmontado antes de playSound')
+        return
+      }
+      await playSound()
+      if (isMountedRef.current) {
+        setIsDisabled(false)
+      }
+      console.log('✅ initialSounds completado exitosamente')
+    } catch (error) {
+      console.error('❌ Error en initialSounds:', error)
+      if (isMountedRef.current) {
+        setIsDisabled(false)
+      }
+    } finally {
+      // ✅ Liberar la bandera cuando termine
+      isInitializingRef.current = false
+    }
+  }, [giveWelcomeEnable, giveWelcome, playSound])
 
-  const initialSounds = async () => {
-    giveWelcomeEnable && (await giveWelcome())
-    await new Promise(resolve =>
-      setTimeout(resolve, giveWelcomeEnable ? 2000 : 4000)
-    )
-    await playSound()
-    setIsDisabled(false)
-  }
+  useEffect(() => {
+    if (correctId === 0) return
+
+    if (lastCorrectIdRef.current === correctId) {
+      console.log('Ejecutando initialSounds para CorrectID', correctId)
+      initialSounds()
+    }
+    // ✅ Actualizar el último correctId procesado
+    lastCorrectIdRef.current = correctId
+
+    console.log('🎵 Ejecutando initialSounds para CorrectID', correctId)
+    initialSounds()
+  }, [correctId, initialSounds])
 
   //Funcion para seleccionar las imagenes
 
@@ -93,7 +202,11 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
     if (isDisabled) return
 
     setIsDisabled(true)
-    setTimeout(() => setIsDisabled(false), 1000)
+    setTimeout(() => {
+      if (isMountedRef.current) {
+        setIsDisabled(false)
+      }
+    }, 1000)
 
     if (!selectedImage || selectedImage.id !== correctId) {
       setSelectedImage(null)
@@ -132,16 +245,12 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
   useEffect(() => {
     build()
   }, [levelInfo])
-
-  useEffect(() => {
-    if (correctId === 0) return
-    initialSounds()
-  }, [correctId])
-
+  //region WALLPAPER
   return (
     <ImageBackground
       source={require('../../../../assets/Actfondos/wallpaper4.png')}
       style={styles.gameBackground}
+      imageStyle={{ resizeMode: 'cover' }}
     >
       <TouchableOpacity onPress={() => !isDisabled && playSound()}>
         <Image
@@ -155,7 +264,10 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
             key={imageInfo.id}
             onPress={() => handleImageSelection(imageInfo, correctId)}
             disabled={isDisabled}
-            style={{ width: '25%' }}
+            style={{
+              width: images.length <= 3 ? '33%' : '25%',
+              alignItems: 'center',
+            }}
           >
             <Image
               source={imageInfo.image}
@@ -172,6 +284,14 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 }
 
 /*Funcion principal donde se definen los datos y el bucle del componente de construccion de juego*/
+//region ACT2S
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+const MAX_ERRORES = 2
 
 const Act2S = ({ navigation }) => {
   const [score, setScore] = useState(0)
@@ -181,13 +301,6 @@ const Act2S = ({ navigation }) => {
   const [isBegin, setIsBegin] = useState(true)
   const handleShakeRef = useRef(null)
   const [shakeKey, setShakeKey] = useState(0)
-
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
 
   const giveIncorrectMessage = () => {
     return new Promise((resolve, reject) => {
@@ -227,14 +340,36 @@ const Act2S = ({ navigation }) => {
     })
   }
 
+  useEffect(() => {
+    const newScore = insigniesScore.reduce((sum, count) => sum + count, 0)
+    setScore(newScore)
+  }, [insigniesScore])
+
   const incorrect = () => {
     giveIncorrectMessage()
 
     setErrorCount(prevErrorCount => {
       const newErrorCount = prevErrorCount + 1
 
-      if (newErrorCount >= 10) {
-        setIndex(0)
+      if (newErrorCount >= MAX_ERRORES) {
+        setIndex(prevIndex => {
+          const newIndex = prevIndex > 0 ? prevIndex - 1 : 0
+          console.log(
+            `${MAX_ERRORES} errores alcanzados, retrocede de nivel ${
+              prevIndex + 1
+            } al nivel ${newIndex + 1}`
+          )
+
+          setInsigniesScore(() => {
+            const newScores = [0, 0, 0]
+            if (newIndex >= 0) newScores[0] = 1
+            if (newIndex >= 2) newScores[1] = 1
+            if (newIndex >= 4) newScores[2] = 1
+            return newScores
+          })
+          return newIndex
+        })
+
         setIsBegin(false)
         setShakeKey(prevKey => prevKey + 1)
         setTimeout(() => {
@@ -244,42 +379,41 @@ const Act2S = ({ navigation }) => {
         }, 100)
         return 0
       }
-
       return newErrorCount
     })
   }
 
   const correct = () => {
     giveCorrectMessage()
-    setScore(score + 1)
-    setIndex(index => {
-      const newIndex = index + 1
+
+    if (index === 0) {
+      setInsigniesScore(prevState => {
+        const newScores = [...prevState]
+        newScores[0] = 1
+        return newScores
+      })
+    } else if (index === 2) {
+      setInsigniesScore(prevState => {
+        const newScores = [...prevState]
+        newScores[1] = 1
+        return newScores
+      })
+    } else if (index === 4) {
+      setInsigniesScore(prevState => {
+        const newScores = [...prevState]
+        newScores[2] = 1
+        return newScores
+      })
+    }
+
+    setIndex(prevIndex => {
+      const newIndex = prevIndex + 1
       console.log('Nivel actualizado:', newIndex)
       if (newIndex >= levels.length) {
         congratulations()
       }
       return newIndex
     })
-
-    if (index === 1) {
-      setInsigniesScore(prevState => {
-        const newScores = [...prevState]
-        newScores[0] += 1
-        return newScores
-      })
-    } else if (index >= 2 && index <= 3) {
-      setInsigniesScore(prevState => {
-        const newScores = [...prevState]
-        newScores[1] += 1
-        return newScores
-      })
-    } else if (index >= 4 && index <= 5) {
-      setInsigniesScore(prevState => {
-        const newScores = [...prevState]
-        newScores[2] += 1
-        return newScores
-      })
-    }
   }
 
   const handleImageSelection = (selectedImage, correctId) => {
@@ -349,7 +483,7 @@ const Act2S = ({ navigation }) => {
   }
 
   const levels = [3, 3, 4, 4, 6]
-
+  //region PANTALLA
   return (
     <ImageBackground
       source={require('../../../../assets/Actfondos/wallpaper1.png')}
@@ -359,13 +493,6 @@ const Act2S = ({ navigation }) => {
         <Text style={styles.instructions1}>
           Actividad 2: Descubrimiento del oído
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Image
-            source={require('../../../../assets/ActImg/error-icon.png')}
-            style={styles.errorIcon}
-          />
-          <Text style={styles.errorText}>{errorCount}/10</Text>
-        </View>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -375,7 +502,8 @@ const Act2S = ({ navigation }) => {
             animation='fadeIn'
             duration={500}
           >
-            {index < levels.length ? (
+            {/* {index < levels.length ? */}
+            {index < 1 ? (
               <BuildSelectionGame
                 key={index}
                 config={config}
@@ -383,22 +511,21 @@ const Act2S = ({ navigation }) => {
                 giveWelcomeEnable={isBegin && index == 0}
               />
             ) : (
-              <View style={StyleSheet.absoluteFill}>
+              <View style={[StyleSheet.absoluteFill, { justifyContent: 'center' }]}>
                 <TouchableOpacity
                   style={StyleSheet.absoluteFill}
                   onPress={() => navigation.navigate(RP.selection.three)}
                 >
-                  <BlurView intensity={100} style={StyleSheet.absoluteFill}>
+                  <View style={StyleSheet.absoluteFill}>
                     <LottieView
                       source={require('../../../../../src/components/Celebration.json')}
                       autoPlay
                       loop
                       style={styles.lottie}
                     />
-                    <Text style={styles.floatingText}>
-                      ¡Felicidades! Lo lograste!
-                    </Text>
-                  </BlurView>
+                    <Text style={styles.floatingText1}>¡Felicidades!</Text>
+                    <Text style={styles.floatingText2}>Lo lograste!</Text>
+                  </View>
                 </TouchableOpacity>
               </View>
             )}
@@ -435,159 +562,15 @@ const Act2S = ({ navigation }) => {
               </View>
             </View>
           ))}
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/${MAX_ERRORES}`}
+          />
         </BlurView>
       </View>
-      {/* <TouchableOpacity
-                style={styles.cajaBoton}
-                onPress={() => navigation.navigate('Actividad3S')}
-            >
-                <Text style={styles.TextoBoton}>--►</Text>
-            </TouchableOpacity> */}
     </ImageBackground>
   )
 }
-
-//region ESTILOS
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-  },
-  header: {
-    marginLeft: 45,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '90%',
-    marginBottom: 5,
-    //        borderWidth: 2,
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#da70d6',
-    textAlign: 'left',
-  },
-  innerContainer: {
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flexDirection: 'row',
-    flex: 0.78,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-    width: '90%',
-  },
-  gameBackground: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    resizeMode: 'contain',
-  },
-  imageContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
-    flexWrap: 'wrap',
-    height: 'auto',
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  cajaBoton: {
-    backgroundColor: '#00bfff',
-    borderRadius: 30,
-    paddingVertical: 1,
-    width: 50,
-    alignSelf: 'flex-end',
-    marginRight: 20,
-  },
-  TextoBoton: {
-    textAlign: 'center',
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  soundIcon: {
-    width: 50,
-    height: 50,
-  },
-  imageOption: {
-    width: 110,
-    height: 110,
-    margin: 10,
-    borderWidth: 3,
-    borderColor: 'transparent',
-  },
-  imageSelected: {
-    borderColor: 'green',
-    borderWidth: 1,
-    transform: [{ scale: 1.1 }],
-    shadowColor: 'rgba(0, 255, 0, 0.8)',
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 10,
-    shadowOpacity: 1,
-    //elevation: 10,
-    opacity: 0.9,
-    //animation: 'shine 1s ease-in-out infinite',
-    borderRadius: 20,
-  },
-  errorIcon: {
-    width: 42,
-    height: 40,
-    marginRight: 10,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#d32f2f',
-    marginRight: 30,
-  },
-  lottie: { width: 700, height: 700 },
-  floatingText: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: 'black',
-    textAlign: 'center',
-    position: 'absolute', // Asegura que el texto se posicione sobre la animación
-    top: '40%', // Ajusta según lo necesites
-    left: '50%', // Centra horizontalmente
-    transform: [{ translateX: 150 }], // Ajusta para centrar el texto con un valor de desplazamiento
-    zIndex: 10, // Asegura que el texto esté por encima de la animación
-  },
-})
 
 export default Act2S

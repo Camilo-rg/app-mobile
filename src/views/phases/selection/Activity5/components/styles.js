@@ -11,8 +11,11 @@ const styles = StyleSheet.create({
   instructions1: {
     fontSize: 30,
     fontFamily: 'Akaju',
-    color: '#da70d6',
+    color: '#2ebd4dff',
     textAlign: 'left',
+    textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   innerContainer: {
     flex: 0.98,
@@ -25,18 +28,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#fff',
     borderRadius: 30,
-    borderStyle: 'dashed',
-    borderWidth: 2,
-    borderColor: '#5f9ea0',
   },
   blurPuntaje: {
     flex: 0.2,
     overflow: 'hidden',
     borderRadius: 30,
     alignItems: 'center',
-    borderStyle: 'dashed',
-    borderWidth: 2,
-    borderColor: '#5f9ea0',
   },
   viewScore: {
     alignItems: 'center',
@@ -52,12 +49,18 @@ const styles = StyleSheet.create({
   txtPuntajeInterno: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#06AED5',
+    color: '#2ebd4dff',
+    textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   txtpuntaje: {
     fontSize: 24,
     fontFamily: 'Ocean',
-    color: '#06AED5',
+    color: '#2ebd4dff',
+    textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   cajaBoton: {
     backgroundColor: '#00bfff',
@@ -153,6 +156,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: 'Ocean',
     color: '#000',
+  },
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
   },
 })
 

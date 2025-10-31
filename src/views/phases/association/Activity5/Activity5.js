@@ -386,7 +386,7 @@ const Act5A = ({ navigation }) => {
         return null
     }
   }
-
+  //region AdvanceLevel
   const advanceLevel = () => {
     // Filtra las cajas con fragmentos ya encontrados usando shuffledImages
     const filteredImages = shuffledImages.filter(imageUrl => {
@@ -413,7 +413,11 @@ const Act5A = ({ navigation }) => {
       setErrores(0) // Resetear errores al cambiar nivel
     } else {
       console.log('¡Felicidades! Has completado todos los niveles.')
-      setShowCelebration(true)
+      const reshuffledImages = shuffleArray(filteredImages)
+      setRemainingImages(
+        reshuffledImages.slice(0, Math.min(12, filteredImages.length))
+      )
+      setErrores(0)
     }
   }
 

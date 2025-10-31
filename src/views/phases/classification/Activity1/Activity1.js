@@ -14,6 +14,7 @@ import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { Audio } from 'expo-av'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -36,8 +37,19 @@ const speak = message => {
 }
 
 const playSound = async soundFile => {
-  const { sound } = await Audio.Sound.createAsync(soundFile)
-  await sound.playAsync()
+  try {
+    const { sound } = await Audio.Sound.createAsync(soundFile)
+    await sound.playAsync()
+    // Limpiar sonido después de que termine
+    sound.setOnPlaybackStatusUpdate(status => {
+      if (status.didJustFinish) {
+        sound.unloadAsync()
+      }
+    })
+    return sound
+  } catch (error) {
+    console.error('Error playing sound:', error)
+  }
 }
 
 const CelebrationPage = () => {
@@ -73,11 +85,39 @@ const BuildBagCatchingGame = ({
   const [bagPosition, setBagPosition] = useState({ x: 0, y: 200 })
   const [gameArea, setGameArea] = useState({})
   const [correctCatched, setCorrectCatched] = useState(0)
+
   const bagPositionRef = useRef(bagPosition)
   const correctCategorieRef = useRef(category)
   const gameAreaRef = useRef(gameArea)
+  const animationFrameRef = useRef(null)
+  const sequenceTimeoutRef = useRef(null)
+  const initTimeoutRef = useRef(null)
+  const isMountedRef = useRef(true)
+
   const [isDisabled, setIsDisabled] = useState(true)
   const [isGameBucleRunning, setIsGameBucleRunning] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false
+
+      // Cancelar animation frame
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+      }
+
+      // Cancelar timers
+      if (sequenceTimeoutRef.current) {
+        clearTimeout(sequenceTimeoutRef.current)
+      }
+      if (initTimeoutRef.current) {
+        clearTimeout(initTimeoutRef.current)
+      }
+
+      // Detener speech
+      Speech.stop()
+    }
+  }, [])
 
   useEffect(() => {
     gameAreaRef.current = gameArea
@@ -92,6 +132,8 @@ const BuildBagCatchingGame = ({
   }, [category])
 
   const chooseImagesToUse = () => {
+    if (!isMountedRef.current) return
+
     let choosedCategory
     if (CorrectCategory) {
       choosedCategory = config.objects
@@ -114,7 +156,9 @@ const BuildBagCatchingGame = ({
   }
 
   const checkCollisions = () => {
-    const updates = [] // Almacena las actualizaciones para procesarlas después
+    if (!isMountedRef.current) return
+
+    const updates = []
 
     setElementsInScreen(prevPositions => {
       const remainingPositions = prevPositions.filter(pos => {
@@ -139,19 +183,14 @@ const BuildBagCatchingGame = ({
           const isCorrect = referedObject.categorie == correctCategorieRef.current
 
           if (isCorrect) {
-            setCorrectCatched(prev => prev + 1) // Incrementa aciertos
+            setCorrectCatched(prev => prev + 1)
           }
-
-          // En lugar de llamar directamente a OnSelect, lo almacenamos
           updates.push(() => OnSelect(isCorrect, pos.sourceId))
         }
-
         return !isColliding
       })
-
       return remainingPositions
     })
-    // Ejecutamos las actualizaciones después del render actual
     updates.forEach(update => update())
   }
 
@@ -176,30 +215,35 @@ const BuildBagCatchingGame = ({
   })
 
   const updateFallingObjects = () => {
+    if (!isMountedRef.current) return
+
     setElementsInScreen(prev =>
       prev.map(c => ({
         ...c,
         y: c.y + FallingSpeed / 5,
       }))
     )
-
     checkCollisions()
   }
 
   const onBagLayout = event => {
+    if (!isMountedRef.current) return
     const { x, y, width, height } = event.nativeEvent.layout
     setBagRef({ x, y, width, height })
   }
 
   useEffect(() => {
     const initialize = async () => {
-      if (!gameArea.width || !gameArea.height) return
+      if (!gameArea.width || !gameArea.height || !isMountedRef.current) return
 
       await chooseImagesToUse()
-      if (!CorrectCategory) await randomCategorieSelection()
-      setIsDisabled(false)
+      if (!CorrectCategory && isMountedRef.current) {
+        await randomCategorieSelection()
+      }
+      if (isMountedRef.current) {
+        setIsDisabled(false)
+      }
     }
-
     initialize()
   }, [gameArea])
 
@@ -212,35 +256,52 @@ const BuildBagCatchingGame = ({
   }, [correctCatched, MaxCorrects, onWin])
 
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      if (isGameBucleRunning) return
+    if (sequenceTimeoutRef.current) {
+      clearTimeout(sequenceTimeoutRef.current)
+    }
 
+    sequenceTimeoutRef.current = setTimeout(async () => {
+      if (isGameBucleRunning || !isMountedRef.current) return
       await setObjectsSequence()
     }, 10)
 
-    return () => clearTimeout(timer)
+    return () => {
+      if (sequenceTimeoutRef.current) {
+        clearTimeout(sequenceTimeoutRef.current)
+      }
+    }
   }, [showingImages])
+
   useEffect(() => {
-    let animationFrameId
+    if (!isMountedRef.current) return
 
     const animate = () => {
-      updateFallingObjects()
-      animationFrameId = requestAnimationFrame(animate)
+      if (isMountedRef.current) {
+        updateFallingObjects()
+        animationFrameRef.current = requestAnimationFrame(animate)
+      }
     }
 
-    animationFrameId = requestAnimationFrame(animate)
+    animationFrameRef.current = requestAnimationFrame(animate)
 
-    return () => cancelAnimationFrame(animationFrameId)
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+      }
+    }
   }, [])
 
   const setObjectsSequence = async () => {
+    if (!isMountedRef.current) return
+
     const getRandomObject = () => {
       const randomIndex = Math.floor(Math.random() * showingImages.length)
       return showingImages[randomIndex]
     }
     while (
       elementsInScreen.length < MaxElementsOnScreen &&
-      showingImages.length > 0
+      showingImages.length > 0 &&
+      isMountedRef.current
     ) {
       setIsGameBucleRunning(true)
       const currentObject = getRandomObject()
@@ -252,15 +313,19 @@ const BuildBagCatchingGame = ({
         x: Math.max(getRandom(gameArea.width - 100), 100),
         y: 0,
       }
-      setElementsInScreen(prev => [...prev, newElement])
-
+      if (isMountedRef.current) {
+        setElementsInScreen(prev => [...prev, newElement])
+      }
       const randomWaitTime = Math.max(getRandom(2000), 1900)
       await wait(randomWaitTime)
     }
-    setIsGameBucleRunning(false)
+    if (isMountedRef.current) {
+      setIsGameBucleRunning(false)
+    }
   }
 
   const onGameAreaLayout = event => {
+    if (!isMountedRef.current) return
     const { x, y, width, height } = event.nativeEvent.layout
     setGameArea({ x, y, width, height })
   }
@@ -304,6 +369,13 @@ const BuildBagCatchingGame = ({
   )
 }
 
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+//region ACT1C
 const Act1C = ({ navigation }) => {
   const [index, setIndex] = useState(0)
   const [shakeKey, setShakeKey] = useState(0)
@@ -316,18 +388,33 @@ const Act1C = ({ navigation }) => {
   const [totalError, setTotalErrors] = useState(0)
   const [isUpdating, setIsUpdating] = useState(false)
 
-  const handlePushKey = () => {
-    setShakeKey(shakeKey + 1)
-  }
+  const isMountedRef = useRef(true)
+  const speechTimeoutRef = useRef(null)
+  const errorTimeoutRef = useRef(null)
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false
+      Speech.stop()
+
+      if (speechTimeoutRef.current) {
+        clearTimeout(speechTimeoutRef.current)
+      }
+      if (errorTimeoutRef.current) {
+        clearTimeout(errorTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  const handlePushKey = () => {
+    if (isMountedRef.current) {
+      setShakeKey(prev => prev + 1)
+    }
   }
 
   const giveIncorrectMessage = async () => {
+    if (!isMountedRef.current) return
+
     const incorrectAssociations = [
       '¡Oh no! Ese objeto no pertenece a esta categoría, prueba otra vez.',
       '¡Uy! Ese no es el objeto que estamos buscando.',
@@ -340,10 +427,17 @@ const Act1C = ({ navigation }) => {
     ]
     const randomChoosedMessage =
       incorrectAssociations[getRandom(incorrectAssociations.length)]
-    await speak(randomChoosedMessage)
+
+    try {
+      await speak(randomChoosedMessage)
+    } catch (error) {
+      console.error('Error en voz:', error)
+    }
   }
 
   const giveCorrectMessage = async () => {
+    if (!isMountedRef.current) return
+
     const congratulationMessages = [
       '¡Genial! Atrapaste el objeto correcto.',
       '¡Muy bien! Ese objeto pertenece a la categoría.',
@@ -358,10 +452,17 @@ const Act1C = ({ navigation }) => {
     ]
     const randomChoosedMessage =
       congratulationMessages[getRandom(congratulationMessages.length)]
-    await speak(randomChoosedMessage)
+
+    try {
+      await speak(randomChoosedMessage)
+    } catch (error) {
+      console.error('Error en voz:', error)
+    }
   }
 
   const giveScore = () => {
+    if (!isMountedRef.current) return
+
     if (corrects <= 2) {
       setInsigniesScore(prev => {
         const newScore = [...prev]
@@ -369,16 +470,14 @@ const Act1C = ({ navigation }) => {
         setScore(prev => prev + 1)
         return newScore
       })
-    }
-    if (corrects >= 3 && corrects <= 4) {
+    } else if (corrects >= 3 && corrects <= 4) {
       setInsigniesScore(prev => {
         const newScore = [...prev]
         newScore[1] += 1
         setScore(prev => prev + 1)
         return newScore
       })
-    }
-    if (corrects >= 6) {
+    } else if (corrects >= 5) {
       setInsigniesScore(prev => {
         const newScore = [...prev]
         newScore[2] += 1
@@ -396,23 +495,27 @@ const Act1C = ({ navigation }) => {
       } catch (error) {
         console.error('Error al ejecutar la animación de shake:', error)
       }
-    } else {
-      console.warn("Referencia inválida o el método 'shake' no está disponible.")
     }
   }
 
   const incorrect = () => {
+    if (!isMountedRef.current) return
+
     setTotalErrors(totalError + 1)
     setIncorrects(incorrects + 1)
     giveIncorrectMessage()
+
     setErrorCount(prev => {
       const newCount = prev + 1
       if (newCount >= 3) {
-        if (index > 0) setIndex(index - 1)
+        if (index > 0 && isMountedRef.current) {
+          setIndex(index - 1)
+        }
         handlePushKey()
         giveScore()
-        setTimeout(() => {
-          if (handleShakeRef.current) {
+
+        errorTimeoutRef.current = setTimeout(() => {
+          if (handleShakeRef.current && isMountedRef.current) {
             handleShake(handleShakeRef.current)
           }
         }, 100)
@@ -423,20 +526,30 @@ const Act1C = ({ navigation }) => {
   }
 
   const win = () => {
+    if (!isMountedRef.current) return
+
     setIsUpdating(true)
-    setIndex(index + 1)
+    setIndex(prev => prev + 1)
     handlePushKey()
     setErrorCount(0)
-    if (!index < levels.length) giveScore()
+    setCorrects(0)
+
+    if (index < levels.length - 1) {
+      giveScore()
+    }
     setIsUpdating(false)
   }
 
   const correct = () => {
+    if (!isMountedRef.current) return
+
     giveCorrectMessage()
     setCorrects(corrects + 1)
   }
 
   const handleResponse = async (isAscerted, id) => {
+    if (!isMountedRef.current) return
+
     Speech.stop()
     if (!isAscerted) {
       incorrect()
@@ -451,7 +564,7 @@ const Act1C = ({ navigation }) => {
     objects: [
       {
         id: 1,
-        categorie: 'Partes Cuerpos',
+        categorie: 'Partes Cuerpo',
         image: require('../../../../assets/ActImg/hand.png'),
       },
       {
@@ -535,6 +648,7 @@ const Act1C = ({ navigation }) => {
 
   const levels = [
     <BuildBagCatchingGame
+      key={'level-0'}
       OnSelect={handleResponse}
       config={config}
       CorrectCategory='Partes Cuerpo'
@@ -543,6 +657,7 @@ const Act1C = ({ navigation }) => {
       MaxCorrects={5}
     />,
     <BuildBagCatchingGame
+      key={'level-1'}
       OnSelect={handleResponse}
       config={config}
       CorrectCategory='Emociones'
@@ -551,6 +666,7 @@ const Act1C = ({ navigation }) => {
       MaxCorrects={5}
     />,
     <BuildBagCatchingGame
+      key={'level-2'}
       OnSelect={handleResponse}
       config={config}
       CorrectCategory='Transporte'
@@ -559,6 +675,7 @@ const Act1C = ({ navigation }) => {
       MaxCorrects={5}
     />,
     <TouchableOpacity
+      key={'celebration'}
       style={StyleSheet.absoluteFill}
       onPress={() => navigation.navigate(RP.classification.two)}
     >
@@ -626,163 +743,7 @@ const Act1C = ({ navigation }) => {
           ))}
         </BlurView>
       </View>
-      {/* <View style={{ alignSelf: 'flex-end' }}>
-                <TouchableOpacity
-                    style={styles.cajaBoton}
-                    onPress={() => {
-                        navigation.navigate('Actividad2C')
-                    }}
-                >
-                    <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity>
-            </View> */}
     </ImageBackground>
   )
 }
-
-//region STYLES
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-  },
-  instructions1: {
-    fontSize: 25,
-    fontFamily: 'Akaju',
-    color: '#da70d6',
-    textAlign: 'left',
-  },
-  innerContainer: {
-    //backgroundColor: 'gray',
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flexDirection: 'row',
-    flex: 0.78,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-    alignContent: 'space-between',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  cajaBoton: {
-    backgroundColor: '#00bfff',
-    borderRadius: 30,
-    paddingVertical: 1,
-    width: 50,
-  },
-  TextoBoton: {
-    textAlign: 'center',
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  errorIcon: {
-    width: 42,
-    height: 40,
-    marginRight: 10,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#d32f2f',
-  },
-  header: {
-    marginLeft: 40,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    width: '90%',
-    marginBottom: 5,
-  },
-  soundImage: {
-    height: 40,
-    width: 40,
-  },
-  animal: {
-    position: 'absolute',
-    width: 50,
-    height: 50,
-  },
-  gameContainerDraw: {
-    flex: 1,
-    position: 'relative',
-  },
-  animalsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    maxWidth: '50%',
-  },
-  celebrationContainer: {
-    flex: 1,
-    backgroundColor: '#F9F8FD',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  celebrationAnimation: {
-    width: 300,
-    height: 300,
-    position: 'absolute',
-  },
-  congratsText: {
-    fontSize: 32,
-    color: '#FF6F61',
-    textAlign: 'center',
-    marginTop: 20,
-    fontFamily: 'Ocean',
-  },
-  subText: {
-    fontSize: 20,
-    color: '#555',
-    textAlign: 'center',
-    marginTop: 10,
-    fontFamily: 'Ocean',
-  },
-  gameArea: {
-    flex: 1,
-    width: '100%',
-    justifyContent: 'space-evenly',
-    height: '100%',
-  },
-})
-
 export default Act1C

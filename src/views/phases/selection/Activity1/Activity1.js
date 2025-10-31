@@ -14,13 +14,15 @@ import * as Speech from 'expo-speech'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
 import * as Animatable from 'react-native-animatable'
+import styles from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const bear = require('../../../../assets/ActImg/bear.png')
 const sueter = require('../../../../assets/ActImg/sueter.png')
 const lapiz = require('../../../../assets/ActImg/lapiz.png')
 const bus = require('../../../../assets/ActImg/vehiculo4.png')
-const pelota = require('../../../../assets/ActImg/juguetes_obj2.png')
+const pelota = require('../../../../assets/ActImg/balonFootbal.png')
 const cow = require('../../../../assets/ActImg/vaca.png')
 const manguera = require('../../../../assets/ActImg/hose.png')
 const telefono = require('../../../../assets/ActImg/phone.png')
@@ -33,7 +35,7 @@ const auto = require('../../../../assets/ActImg/vehiculo3.png')
 const dog = require('../../../../assets/ActImg//doghungry.png')
 const girlcold = require('../../../../assets/ActImg//girlcold.png')
 const kid = require('../../../../assets/ActImg//kid.png')
-const familia = require('../../../../assets/ActImg//familia.png')
+const familia = require('../../../../assets/ActImg//familia2.png')
 const fondo = require('../../../../assets/Actfondos/wallpaper3.png')
 
 const InteractiveImage = ({ level, textData }) => {
@@ -54,6 +56,12 @@ const InteractiveImage = ({ level, textData }) => {
     </View>
   )
 }
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 
 const Act1S = ({ navigation }) => {
   const [level, setLevel] = useState(1)
@@ -63,6 +71,17 @@ const Act1S = ({ navigation }) => {
   const [showCelebration, setShowCelebration] = useState(false)
   const fadeAnim = useRef(new Animated.Value(0)).current
   const translateYAnim = useRef(new Animated.Value(100)).current
+  const [completedLevels, setCompletedLevels] = useState({
+    1: false,
+    2: false,
+    3: false,
+    4: false,
+  })
+  const [yellowStampScore, setYellowStampScore] = useState(0)
+  const [blueStampScore, setBlueStampScore] = useState(0)
+  const [purpleStampScore, setPurpleStampScore] = useState(0)
+
+  const totalScore = yellowStampScore + blueStampScore + purpleStampScore
 
   useEffect(() => {
     if (showCelebration) {
@@ -156,6 +175,21 @@ const Act1S = ({ navigation }) => {
     if (isCorrect) {
       setCorrectSelection(index)
       setIncorrectSelection(null)
+
+      if (!completedLevels[level]) {
+        // Marcar el nivel como completado
+        setCompletedLevels(prev => ({ ...prev, [level]: true }))
+
+        // Otorgar estampilla según el nivel
+        if (level === 2) {
+          setYellowStampScore(prev => prev + 1)
+        } else if (level === 3) {
+          setBlueStampScore(prev => prev + 1)
+        } else if (level === 4) {
+          setPurpleStampScore(prev => prev + 1)
+        }
+      }
+
       if (level < 4) {
         setTimeout(() => {
           setCorrectSelection(null)
@@ -198,13 +232,7 @@ const Act1S = ({ navigation }) => {
     }
   }
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
-
+  //region PANTALLA
   return (
     <ImageBackground source={fondo} style={styles.container}>
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
@@ -215,12 +243,6 @@ const Act1S = ({ navigation }) => {
           <Text style={styles.header}>
             Decide y escoge el objeto que consideres correcto.
           </Text>
-          <View style={styles.levelContainer}>
-            <Text style={styles.levelText}>Nivel: {level}</Text>
-          </View>
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>Intentos: {errors}</Text>
-          </View>
           <InteractiveImage level={level} textData={textData} />
           <View style={styles.optionsContainer}>
             {levelsData[level].map((option, index) => (
@@ -279,220 +301,73 @@ const Act1S = ({ navigation }) => {
             </TouchableOpacity>
           </View>
           <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>0</Text>
+            <Text style={{ fontSize: 40 }}>{totalScore}</Text>
           </View>
-          <View style={{ flexDirection: 'row', marginTop: 20 }}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(yellowStampScore > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: yellowStampScore > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{yellowStampScore}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(blueStampScore > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: blueStampScore > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{blueStampScore}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(purpleStampScore > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: purpleStampScore > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaMorada.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{purpleStampScore}</Text>
             </View>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              flex: 1,
+            }}
+          >
+            <ErrorIcon
+              style={styles.errorIcon}
+              textStyle={styles.errorText}
+              errorText={`${errors}/5`}
+            />
           </View>
         </BlurView>
       </View>
     </ImageBackground>
   )
 }
-
-const styles = StyleSheet.create({
-  floatingText: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: 'black',
-    textAlign: 'center',
-    position: 'absolute', // Asegura que el texto se posicione sobre la animación
-    top: '40%', // Ajusta según lo necesites
-    //left: '50%', // Centra horizontalmente
-    //transform: [{ translateX: -100 }], // Ajusta para centrar el texto con un valor de desplazamiento
-    zIndex: 10, // Asegura que el texto esté por encima de la animación
-    width: '100%',
-  },
-  textWithIconContainer: {
-    flexDirection: 'row', // Alinea el texto y el ícono horizontalmente
-    alignItems: 'center', // Alinea el texto y el ícono verticalmente en el centro
-    marginTop: 0, // Añade un poco de espacio arriba
-  },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  innerContainer: {
-    flex: 0.95,
-    width: '92%',
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    marginBottom: 10,
-  },
-  activityContainer: {
-    //flexDirection: 'row',
-    flex: 0.95,
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 30,
-  },
-  textData: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginRight: 10, // Añade espacio entre el texto y el ícono
-  },
-  header: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 5,
-  },
-  soundButton: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: -5,
-  },
-  soundIcon: {
-    fontSize: 20, // Asegúrate de que el ícono sea más grande
-  },
-  errorContainer: {
-    position: 'absolute',
-    top: 40,
-    left: 10,
-  },
-  levelContainer: {
-    position: 'absolute',
-    top: 15,
-    left: 10,
-    marginTop: 20,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: 'red',
-    marginTop: 20,
-  },
-  levelText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'green',
-  },
-  imageContainer: {
-    alignItems: 'center',
-    marginVertical: 0,
-  },
-  lottie: { width: 700, height: 700, alignSelf: 'center', marginTop: '10%' },
-
-  image: {
-    width: 180,
-    height: 180,
-  },
-  optionsContainer: {
-    //flex: 1,
-    flexDirection: 'row',
-    //justifyContent: 'space-between',
-    //alignContent: 'space-between',
-    marginTop: 10,
-  },
-  option: {
-    //padding: 5,
-    //marginVertical: 10,
-    //alignItems: 'center',
-    //justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 10,
-    //backgroundColor: '#FFF',
-    marginLeft: 20,
-  },
-  optionImage: {
-    width: 80,
-    height: 80,
-    resizeMode: 'contain',
-  },
-  incorrectOption: {
-    shadowColor: 'red',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 5,
-    borderColor: 'red',
-    borderWidth: 2,
-  },
-  correctOption: {
-    shadowColor: 'green',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 5,
-    borderColor: 'green',
-    borderWidth: 2,
-  },
-  blurPuntaje: {
-    //flex: 0.5,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 25,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  instructions1: {
-    fontSize: 28,
-    fontFamily: 'Akaju',
-    color: '#00bfff',
-    textAlign: 'left',
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 10,
-  },
-})
 
 export default Act1S
