@@ -1,0 +1,370 @@
+import { useRef, useState, useEffect, useMemo } from 'react'
+import {
+  View,
+  PanResponder,
+  Animated,
+  Text,
+  StatusBar,
+  Image,
+  SafeAreaView,
+  ImageBackground,
+  TouchableOpacity,
+} from 'react-native'
+import { BlurView } from 'expo-blur'
+import * as Animatable from 'react-native-animatable'
+import styles from './components/appStyle'
+import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+
+const Act5cL1 = ({ navigation }) => {
+  const [attempts, setAttempts] = useState(0)
+  const [correctPlacements, setCorrectPlacements] = useState(0)
+  const [yellowStamps, setYellowStamps] = useState(0)
+  const [scenarios, setScenarios] = useState({
+    hospital: { id: 'hospital', coords: null },
+    classroom: { id: 'classroom', coords: null },
+  })
+  const itemRefs = useRef({
+    enfermera: new Animated.ValueXY(),
+    profesora: new Animated.ValueXY(),
+    jeringa: new Animated.ValueXY(),
+    lapiz: new Animated.ValueXY(),
+  }).current
+  const [items, setItems] = useState([
+    {
+      id: 'profesora',
+      type: 'person',
+      target: 'classroom',
+      initialPan: { x: 0, y: 0 },
+      image: require('../../../../assets/act5Img/profesora.png'),
+    },
+    {
+      id: 'enfermera',
+      type: 'person',
+      target: 'hospital',
+      initialPan: { x: 0, y: 0 },
+      image: require('../../../../assets/act5Img/enfermeras.png'),
+    },
+    {
+      id: 'lapiz',
+      type: 'object',
+      target: 'classroom',
+      initialPan: { x: 0, y: 0 },
+      image: require('../../../../assets/act5Img/lapiz.png'),
+    },
+    {
+      id: 'jeringa',
+      type: 'object',
+      target: 'hospital',
+      initialPan: { x: 0, y: 0 },
+      image: require('../../../../assets/act5Img/jeringa.png'),
+    },
+  ])
+  const blueStamps = 0
+  const purpleStamps = 0
+
+  const hospitalRef = useRef(null)
+  const classroomRef = useRef(null)
+
+  useEffect(() => {
+    if (correctPlacements === items.length) {
+      const newYellowStamps = yellowStamps + 1
+      setYellowStamps(newYellowStamps)
+      setTimeout(() => {
+        navigation.navigate(RP.classification.five.two, {
+          yellowStamps: newYellowStamps,
+          blueStamps: 0,
+          purpleStamps: 0,
+        })
+      }, 500)
+      resetItemsPosition()
+      shuffleItems()
+      setAttempts(0)
+      setCorrectPlacements(0)
+    } else if (attempts >= 6) {
+      console.log('❌ limite intentos, reseteando.')
+      resetItemsPosition()
+      shuffleItems()
+      setAttempts(0)
+      setCorrectPlacements(0)
+    }
+  }, [correctPlacements, attempts, items.length, yellowStamps])
+
+  useEffect(() => {
+    const measureTime = setTimeout(measureScenarios, 1000)
+    return () => clearTimeout(measureTime)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      Object.values(itemRefs).forEach(ref => {
+        ref.stopAnimation()
+        ref.setValue({ x: 0, y: 0 })
+      })
+    }
+  }, [])
+
+  const resetItemsPosition = () => {
+    items.forEach(item => {
+      itemRefs[item.id].setValue({ x: 0, y: 0 })
+    })
+  }
+
+  const isCorrectPlace = (x, y, targetId) => {
+    const targetScenario = scenarios[targetId]
+    if (targetScenario?.coords) {
+      const { x: sx, y: sy, width, height } = targetScenario.coords
+      const isCorrect = x >= sx && x <= sx + width && y >= sy && y <= sy + height
+
+      if (isCorrect) {
+        setCorrectPlacements(prev => prev + 1)
+        return true
+      }
+    }
+    let droppedInWrongScenario = false
+    Object.keys(scenarios).forEach(scenarioKey => {
+      if (scenarioKey !== targetId && scenarios[scenarioKey]?.coords) {
+        const { x: sx, y: sy, width, height } = scenarios[scenarioKey].coords
+        const isInThisScenario =
+          x >= sx && x <= sx + width && y >= sy && y <= sy + height
+
+        if (isInThisScenario) {
+          droppedInWrongScenario = true
+        }
+      }
+    })
+    if (droppedInWrongScenario) {
+      setAttempts(prev => prev + 1)
+    }
+    return false
+  }
+
+  const shuffleItems = () => {
+    setItems(prevObjects => {
+      const shuffled = [...prevObjects].sort(() => Math.random() - 0.5)
+      return shuffled
+    })
+  }
+  const measureScenarios = () => {
+    const refs = [
+      { ref: hospitalRef, id: 'hospital' },
+      { ref: classroomRef, id: 'classroom' },
+    ]
+
+    refs.forEach(({ ref, id }) => {
+      if (ref.current) {
+        ref.current.measure((x, y, width, height, pageX, pageY) => {
+          setScenarios(prev => ({
+            ...prev,
+            [id]: { id, coords: { x: pageX, y: pageY, width, height } },
+          }))
+        })
+      }
+    })
+  }
+
+  const panResponders = useMemo(() => {
+    const responders = {}
+    items.forEach(item => {
+      responders[item.id] = PanResponder.create({
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {},
+        onPanResponderMove: Animated.event(
+          [null, { dx: itemRefs[item.id].x, dy: itemRefs[item.id].y }],
+          { useNativeDriver: false }
+        ),
+        onPanResponderRelease: (e, gesture) => {
+          const isCorrect = isCorrectPlace(gesture.moveX, gesture.moveY, item.target)
+          if (!isCorrect) {
+            Animated.spring(itemRefs[item.id], {
+              toValue: { x: 0, y: 0 },
+              useNativeDriver: false,
+            }).start()
+          }
+        },
+      })
+    })
+    return responders
+  }, [items.length, scenarios])
+
+  //region PANTALLA
+  return (
+    <View style={{ flex: 1 }}>
+      <StatusBar hidden={true} />
+      <SafeAreaView>
+        <ImageBackground
+          source={require('../../../../assets/Actfondos/wallpaper1.png')}
+          style={styles.container}
+        >
+          <View
+            id='contenedor titulo+intento'
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              position: 'absolute',
+              width: '100%',
+              paddingHorizontal: 20,
+            }}
+          >
+            <View style={{ flexDirection: 'column', marginLeft: 20 }}>
+              <Text style={styles.text}>Actividad 5:Visitando lugares </Text>
+            </View>
+          </View>
+          <View style={styles.innerContainer}>
+            <View style={styles.activityContainer}>
+              <View style={{ flex: 1, marginBottom: 40 }}>
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'space-evenly',
+                    flexDirection: 'row',
+                    zIndex: 3,
+                    position: 'relative',
+                  }}
+                >
+                  {items.map(item => (
+                    <Animated.View
+                      key={item.id}
+                      style={[
+                        styles.draggableItem,
+                        {
+                          transform: [
+                            { translateX: itemRefs[item.id].x },
+                            { translateY: itemRefs[item.id].y },
+                          ],
+                        },
+                      ]}
+                      {...panResponders[item.id].panHandlers}
+                    >
+                      <Image source={item.image} style={styles.image} />
+                    </Animated.View>
+                  ))}
+                </View>
+                <View
+                  style={{
+                    flex: 1,
+                    position: 'relative',
+                    zIndex: 2,
+                    marginTop: 50,
+                  }}
+                >
+                  <Image
+                    style={styles.carretera}
+                    source={require('../../../../assets/act5Img/Carretera.png')}
+                  />
+                </View>
+              </View>
+              <View style={styles.contenedorLugares}>
+                <View ref={hospitalRef} style={{ width: 120, height: 120 }}>
+                  <Image
+                    source={require('../../../../assets/act5Img/hospital.png')}
+                    style={{ height: 100, width: 100 }}
+                  />
+                </View>
+                <View ref={classroomRef} style={{ width: 120, height: 120 }}>
+                  <Image
+                    source={require('../../../../assets/act5Img/school.png')}
+                    style={{ height: 80, width: 100 }}
+                  />
+                </View>
+              </View>
+            </View>
+            <BlurView intensity={200} style={styles.blurPuntaje}>
+              <View>
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate(RP.classification.five.two)
+                  }}
+                >
+                  <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.viewScore}>
+                <Text style={{ fontSize: 40 }}>{yellowStamps}</Text>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <View>
+                  <Animatable.Image
+                    {...(yellowStamps > 0 ? animaciones : {})}
+                    style={[
+                      styles.estampillas,
+                      { opacity: yellowStamps > 0 ? 1 : 0.3 },
+                    ]}
+                    source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+                  />
+                </View>
+                <View
+                  style={{
+                    alignSelf: 'flex-end',
+                    flexDirection: 'row',
+                  }}
+                >
+                  <Text style={styles.txtPuntajeInterno}> x </Text>
+                  <Text style={styles.txtPuntajeInterno}>{yellowStamps}</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <View>
+                  <Animatable.Image
+                    {...(blueStamps > 0 ? animaciones : {})}
+                    style={[
+                      styles.estampillas,
+                      { opacity: blueStamps > 0 ? 1 : 0.3 },
+                    ]}
+                    source={require('../../../../assets/estampillas/estampillaAzul.png')}
+                  />
+                </View>
+                <View
+                  style={{
+                    alignSelf: 'flex-end',
+                    flexDirection: 'row',
+                  }}
+                >
+                  <Text style={styles.txtPuntajeInterno}> x </Text>
+                  <Text style={styles.txtPuntajeInterno}>{blueStamps}</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <View>
+                  <Animatable.Image
+                    {...(purpleStamps > 0 ? animaciones : {})}
+                    style={[
+                      styles.estampillas,
+                      { opacity: purpleStamps > 0 ? 1 : 0.3 },
+                    ]}
+                    source={require('../../../../assets/estampillas/estampillaMorada.png')}
+                  />
+                </View>
+                <View
+                  style={{
+                    alignSelf: 'flex-end',
+                    flexDirection: 'row',
+                  }}
+                >
+                  <Text style={styles.txtPuntajeInterno}> x </Text>
+                  <Text style={styles.txtPuntajeInterno}>{purpleStamps}</Text>
+                </View>
+              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${attempts}/6`}
+              />
+            </BlurView>
+          </View>
+        </ImageBackground>
+      </SafeAreaView>
+    </View>
+  )
+}
+
+export default Act5cL1

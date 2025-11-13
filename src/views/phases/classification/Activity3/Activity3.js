@@ -19,6 +19,7 @@ import {
 } from './components/dragAndDrope.js'
 import styles from './components/styles.js'
 import { RP } from '../../../../utils/constants/routes.constants.js'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon.js'
 
 // Frutas
 const frutasInitialList = [
@@ -30,20 +31,40 @@ const frutasInitialList = [
   { id: 'uva', nombre: 'uva', imagen: imagenes.uva },
 ]
 
-// region COMPONENTE
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
+
+// region ACT3C
 const Act3C = ({ navigation }) => {
   const [nivel, setNivel] = useState(1)
   const frutasPorBolsa = useRef(3)
-  const [puntaje, setPuntaje] = useState(0)
   const [errores, setErrores] = useState(0)
   const [bolsasDeFrutas, setBolsasDeFrutas] = useState(frutasInitialList)
   const [frutas, setFrutas] = useState(frutasInitialList)
   const [showCelebration, setShowCelebration] = useState(false)
   const [textMessage, setTextMessage] = useState('')
-  const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
-  const [estampillasAzules, setEstampillasAzules] = useState(0)
-  const [estampillasMoradas, setEstampillasMoradas] = useState(0)
+  const [estampillaAmarilla, setEstampillaAmarilla] = useState(false)
+  const [estampillaAzul, setEstampillaAzul] = useState(false)
+  const [estampillaMorada, setEstampillaMorada] = useState(false)
+
   const bolsasLlenas = useRef(0)
+
+  const puntaje =
+    (estampillaAmarilla ? 1 : 0) +
+    (estampillaAzul ? 1 : 0) +
+    (estampillaMorada ? 1 : 0)
 
   useEffect(() => {
     mostrarMensaje('Arrastra la fruta a su costal correspondiente.', 5000)
@@ -70,7 +91,6 @@ const Act3C = ({ navigation }) => {
       // Acción cuando el nivel sea 4
       setFrutas([])
       setShowCelebration(true)
-      // setNivel(1); // quitar para que no reinicie desde el nivel 1 de nuevo
     } else {
       iniciarJuego()
     }
@@ -78,20 +98,16 @@ const Act3C = ({ navigation }) => {
 
   //region INICIAR
 
-  // Funciones de lógica del juego
   const iniciarJuego = () => {
     setErrores(0)
-    setEstampillasAmarillas(0)
-    setEstampillasAzules(0)
-    setEstampillasMoradas(0)
     bolsasLlenas.current = 0
     const arrayListbolsas = obtenerBolsasDeFrutas(frutasInitialList, nivel * 2)
     const arrayListFrutas = obtenerFrutas(
       arrayListbolsas,
       frutasPorBolsa.current,
-      10,
-      40,
-      10,
+      2,
+      75,
+      5,
       40
     )
     setBolsasDeFrutas(arrayListbolsas)
@@ -99,7 +115,7 @@ const Act3C = ({ navigation }) => {
   }
 
   const obtenerBolsasDeFrutas = (frutas, cantidad) => {
-    if (frutas.legnth < cantidad) cantidad = frutas
+    if (frutas.length < cantidad) cantidad = frutas.length
     const indicesAleatorios = new Set()
     while (indicesAleatorios.size < cantidad) {
       indicesAleatorios.add(Math.floor(Math.random() * frutas.length))
@@ -118,8 +134,9 @@ const Act3C = ({ navigation }) => {
         const x = Math.floor(Math.random() * (maxX - minX + 1)) + minX || 0
         const y = Math.floor(Math.random() * (maxY - minY + 1)) + minY || 0
         return {
-          ...fruta,
-          id: idCounter++,
+          nombre: fruta.nombre,
+          imagen: fruta.imagen,
+          id: `${fruta.id}-${idCounter++}`,
           x: x,
           y: y,
         }
@@ -129,61 +146,50 @@ const Act3C = ({ navigation }) => {
 
   // region LOGICA JUEGO
   const handleDrop = (item, droppableId) => {
-    //caso errores
-    if (item.nombre != droppableId) {
-      setErrores(errores + 1)
-      // numero maximo de errores
-      if (errores >= 14) {
-        // reiniciar el nivel
-        setNivel(nivel)
-        iniciarJuego()
-        mostrarMensaje('Arrastra la fruta a su costal correspondiente.', 5000)
+    if (item.nombre !== droppableId) {
+      const newError = errores + 1
+      setErrores(newError)
+      if (newError >= 10) {
+        console.log('Vuelve a intentarlo.')
+        setTimeout(() => {
+          iniciarJuego()
+        }, 500)
+        return
       }
       return
     }
     //caso exito
     const newFrutas = frutas.filter(fruta => fruta.id !== item.id)
+    let bolsasLlenasNow = bolsasLlenas.current
     const newBolsasDeFrutas = bolsasDeFrutas.map(bolsa => {
       if (bolsa.id === droppableId) {
-        if (bolsa.frutasCount < frutasPorBolsa.current - 1) {
-          return { ...bolsa, frutasCount: bolsa.frutasCount + 1 }
+        const frutasActuales = bolsa.frutasCount + 1
+        if (frutasActuales >= frutasPorBolsa.current) {
+          bolsasLlenasNow++
         }
-        // Asignar estampillas dependiendo del número de bolsas llenadas
-        bolsasLlenas.current++
-        if (bolsasLlenas.current <= 2)
-          setEstampillasAmarillas(estampillasAmarillas + 1)
-        else if (bolsasLlenas.current <= 4)
-          setEstampillasAzules(estampillasAzules + 1)
-        else if (bolsasLlenas.current <= 6)
-          setEstampillasMoradas(estampillasMoradas + 1)
+        return { ...bolsa, frutasCount: frutasActuales }
       }
       return bolsa
     })
+
+    bolsasLlenas.current = bolsasLlenasNow
+
     // si todas las bolsas estan llenas
     if (bolsasLlenas.current === bolsasDeFrutas.length) {
+      if (nivel === 1 && !estampillaAmarilla) {
+        setEstampillaAmarilla(true)
+      } else if (nivel === 2 && !estampillaAzul) {
+        setEstampillaAzul(true)
+      } else if (nivel === 3 && !estampillaMorada) {
+        setEstampillaMorada(true)
+      }
+      // Avanzar al siguiente nivel
       setNivel(nivel + 1)
-      mostrarMensaje('Felicidades, lo lograste', 2000)
     } else {
+      // Si aún faltan bolsas por llenar
       setFrutas(newFrutas)
       setBolsasDeFrutas(newBolsasDeFrutas)
-      setPuntaje(puntaje + 1)
     }
-  }
-
-  // Animaciones
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
   }
 
   // region PANTALLA
@@ -229,7 +235,10 @@ const Act3C = ({ navigation }) => {
                 <Text style={styles.bocinaText}>{textMessage}</Text>
               </View>
             )}
-            <DragDropContextProvider key={nivel} style={styles.contenedorActividad}>
+            <DragDropContextProvider
+              key={`nivel-${nivel}-${errores}`}
+              style={styles.contenedorActividad}
+            >
               {/* Contenedor de frutas */}
 
               <ImageBackground
@@ -239,7 +248,7 @@ const Act3C = ({ navigation }) => {
               >
                 {frutas.map((fruta, index) => (
                   <Draggable
-                    key={index}
+                    key={fruta.id}
                     id={index}
                     item={fruta}
                     style={[
@@ -258,7 +267,7 @@ const Act3C = ({ navigation }) => {
               <View style={styles.contenedorBolsas}>
                 {bolsasDeFrutas.map((fruta, index) => (
                   <Droppable
-                    key={index}
+                    key={fruta.id}
                     id={index}
                     droppableId={fruta.id}
                     style={styles.bolsasDropZone}
@@ -299,18 +308,15 @@ const Act3C = ({ navigation }) => {
 
               {/* Estampillas */}
               {[
-                {
-                  color: 'Amarilla',
-                  estampillas: estampillasAmarillas,
-                },
-                { color: 'Azul', estampillas: estampillasAzules },
-                { color: 'Morada', estampillas: estampillasMoradas },
-              ].map(({ color, estampillas }) => (
+                { color: 'Amarilla', ganada: estampillaAmarilla, nivel: 1 },
+                { color: 'Azul', ganada: estampillaAzul, nivel: 2 },
+                { color: 'Morada', ganada: estampillaMorada, nivel: 3 },
+              ].map(({ color, ganada }) => (
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(ganada ? animaciones.rotar : {})}
+                      style={[styles.estampillas, { opacity: ganada ? 1 : 0.3 }]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>
@@ -321,43 +327,21 @@ const Act3C = ({ navigation }) => {
                     }}
                   >
                     <Text style={styles.txtPuntajeInterno}> x </Text>
-                    <Text style={styles.txtPuntajeInterno}>{estampillas}</Text>
+                    <Text style={styles.txtPuntajeInterno}>
+                      {ganada ? '1' : '0'}
+                    </Text>
                   </View>
                 </View>
               ))}
-              <View style={{ flexDirection: 'row' }}>
-                <Text
-                  style={[styles.txtpuntaje, { fontSize: 18 }, { color: 'red' }]}
-                >
-                  Errores{' '}
-                </Text>
-                <Text
-                  style={[
-                    styles.txtPuntajeInterno,
-                    { fontSize: 20 },
-                    { color: 'red' },
-                  ]}
-                >
-                  x {errores}
-                </Text>
-              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${errores}/10`}
+              />
             </BlurView>
           </View>
         </>
       )}
-
-      {/* Botón de navegación */}
-      {/* <View style={{ alignSelf: 'flex-end' }}>
-                <TouchableOpacity
-                    style={styles.cajaBoton}
-                    onPress={() => {
-                        setNivel(1)
-                        navigation.navigate('Actividad4C')
-                    }}
-                >
-                    <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity>
-            </View> */}
     </ImageBackground>
   )
 }

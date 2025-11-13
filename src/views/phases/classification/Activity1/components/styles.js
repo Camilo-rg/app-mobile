@@ -8,13 +8,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
   },
   instructions1: {
-    fontSize: 25,
+    fontSize: 34,
     fontFamily: 'Akaju',
-    color: '#da70d6',
+    color: '#cc324bff',
     textAlign: 'left',
+    textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   innerContainer: {
-    //backgroundColor: 'gray',
     flex: 0.96,
     justifyContent: 'space-between',
     flexDirection: 'row',
@@ -26,18 +28,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 30,
     alignContent: 'space-between',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
   },
   blurPuntaje: {
     flex: 0.2,
     overflow: 'hidden',
     borderRadius: 30,
     alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
   },
   viewScore: {
     alignItems: 'center',
@@ -53,13 +49,15 @@ const styles = StyleSheet.create({
   txtPuntajeInterno: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#06AED5',
+    color: '#cc324bff',
   },
   txtpuntaje: {
     fontSize: 24,
     fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
+    color: '#cc324bff',
+    textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   cajaBoton: {
     backgroundColor: '#00bfff',
@@ -86,11 +84,6 @@ const styles = StyleSheet.create({
   header: {
     marginLeft: 40,
     alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    width: '90%',
-    marginBottom: 5,
   },
   soundImage: {
     height: 40,

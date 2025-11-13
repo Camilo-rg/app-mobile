@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import {
   View,
   StyleSheet,
@@ -13,8 +13,10 @@ import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { Audio } from 'expo-av'
+import { useFocusEffect } from '@react-navigation/native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -77,6 +79,9 @@ const BuildBagCatchingGame = ({
   MaxElementsOnScreen = 4,
   FallingSpeed = 10,
   onWin,
+  onLose,
+  externalErrorCount = 0,
+  onErrorCountChange,
 }) => {
   const [category, setCategory] = useState('')
   const [showingImages, setShowingImages] = useState([])
@@ -96,26 +101,33 @@ const BuildBagCatchingGame = ({
 
   const [isDisabled, setIsDisabled] = useState(true)
   const [isGameBucleRunning, setIsGameBucleRunning] = useState(false)
+  const hasTriggeredLoseRef = useRef(false)
 
   useEffect(() => {
     return () => {
+      console.log('🧹 Limpiando BuildBagCatchingGame...')
       isMountedRef.current = false
 
       // Cancelar animation frame
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current)
+        animationFrameRef.current = null
       }
 
       // Cancelar timers
       if (sequenceTimeoutRef.current) {
         clearTimeout(sequenceTimeoutRef.current)
+        sequenceTimeoutRef.current = null
       }
       if (initTimeoutRef.current) {
         clearTimeout(initTimeoutRef.current)
+        initTimeoutRef.current = null
       }
 
       // Detener speech
       Speech.stop()
+      setIsDisabled(true)
+      setIsGameBucleRunning(false)
     }
   }, [])
 
@@ -130,6 +142,10 @@ const BuildBagCatchingGame = ({
   useEffect(() => {
     correctCategorieRef.current = category
   }, [category])
+
+  useEffect(() => {
+    hasTriggeredLoseRef.current = false
+  }, [CorrectCategory])
 
   const chooseImagesToUse = () => {
     if (!isMountedRef.current) return
@@ -182,8 +198,22 @@ const BuildBagCatchingGame = ({
           const referedObject = config.objects.find(p => p.id == pos.sourceId)
           const isCorrect = referedObject.categorie == correctCategorieRef.current
 
+          console.log('🎯 Colisión detectada:', {
+            categoria: referedObject.categorie,
+            correcta: correctCategorieRef.current,
+            esCorrecta: isCorrect,
+          })
+
           if (isCorrect) {
             setCorrectCatched(prev => prev + 1)
+            console.log('✅ Objeto correcto atrapado')
+          } else {
+            if (onErrorCountChange) {
+              onErrorCountChange(prev => {
+                console.log('❌ Error! Contador:', prev + 1)
+                return prev + 1
+              })
+            }
           }
           updates.push(() => OnSelect(isCorrect, pos.sourceId))
         }
@@ -213,7 +243,7 @@ const BuildBagCatchingGame = ({
       })
     },
   })
-
+  //region fallingObjects
   const updateFallingObjects = () => {
     if (!isMountedRef.current) return
 
@@ -248,12 +278,29 @@ const BuildBagCatchingGame = ({
   }, [gameArea])
 
   useEffect(() => {
-    if (correctCatched == MaxCorrects) {
+    if (correctCatched == MaxCorrects && isMountedRef.current) {
       setIsDisabled(true)
       setIsGameBucleRunning(false) //detener objetos
       onWin()
     }
   }, [correctCatched, MaxCorrects, onWin])
+
+  useEffect(() => {
+    if (
+      externalErrorCount >= 3 &&
+      isMountedRef.current &&
+      !hasTriggeredLoseRef.current
+    ) {
+      hasTriggeredLoseRef.current = true
+      setIsDisabled(true)
+      setIsGameBucleRunning(false)
+      setTimeout(() => {
+        if (isMountedRef.current) {
+          onLose()
+        }
+      }, 100)
+    }
+  }, [externalErrorCount, onLose])
 
   useEffect(() => {
     if (sequenceTimeoutRef.current) {
@@ -294,6 +341,11 @@ const BuildBagCatchingGame = ({
   const setObjectsSequence = async () => {
     if (!isMountedRef.current) return
 
+    if (!gameAreaRef.current.width || !gameAreaRef.current.height) {
+      await wait(100)
+      return
+    }
+
     const getRandomObject = () => {
       const randomIndex = Math.floor(Math.random() * showingImages.length)
       return showingImages[randomIndex]
@@ -305,12 +357,16 @@ const BuildBagCatchingGame = ({
     ) {
       setIsGameBucleRunning(true)
       const currentObject = getRandomObject()
+
+      const maxX = gameAreaRef.current.width - 100
+      const randomX = Math.random() * maxX
+
       const newElement = {
         image: currentObject.image,
         category: currentObject.categorie,
         sourceId: currentObject.id,
         id: `${currentObject.id}-${Math.random()}`,
-        x: Math.max(getRandom(gameArea.width - 100), 100),
+        x: Math.max(randomX, 0),
         y: 0,
       }
       if (isMountedRef.current) {
@@ -318,7 +374,13 @@ const BuildBagCatchingGame = ({
       }
       const randomWaitTime = Math.max(getRandom(2000), 1900)
       await wait(randomWaitTime)
+
+      if (!isMountedRef.current) {
+        console.log('Deteniendo SecuenciaOBJ')
+        break
+      }
     }
+
     if (isMountedRef.current) {
       setIsGameBucleRunning(false)
     }
@@ -381,184 +443,18 @@ const Act1C = ({ navigation }) => {
   const [shakeKey, setShakeKey] = useState(0)
   const handleShakeRef = useRef(null)
   const [insigniesScore, setInsigniesScore] = useState([0, 0, 0])
-  const [score, setScore] = useState(0)
-  const [corrects, setCorrects] = useState(0)
-  const [incorrects, setIncorrects] = useState(0)
+  const [earnedStamps, setEarnedStamps] = useState([false, false, false])
   const [errorCount, setErrorCount] = useState(0)
-  const [totalError, setTotalErrors] = useState(0)
   const [isUpdating, setIsUpdating] = useState(false)
 
   const isMountedRef = useRef(true)
   const speechTimeoutRef = useRef(null)
   const errorTimeoutRef = useRef(null)
+  const indexRef = useRef(index)
+  const isProcessingLoseRef = useRef(false)
 
-  useEffect(() => {
-    return () => {
-      isMountedRef.current = false
-      Speech.stop()
+  const score = insigniesScore.reduce((sum, count) => sum + count, 0)
 
-      if (speechTimeoutRef.current) {
-        clearTimeout(speechTimeoutRef.current)
-      }
-      if (errorTimeoutRef.current) {
-        clearTimeout(errorTimeoutRef.current)
-      }
-    }
-  }, [])
-
-  const handlePushKey = () => {
-    if (isMountedRef.current) {
-      setShakeKey(prev => prev + 1)
-    }
-  }
-
-  const giveIncorrectMessage = async () => {
-    if (!isMountedRef.current) return
-
-    const incorrectAssociations = [
-      '¡Oh no! Ese objeto no pertenece a esta categoría, prueba otra vez.',
-      '¡Uy! Ese no es el objeto que estamos buscando.',
-      'Parece que no encaja en la categoría, ¡intenta con otro!',
-      '¡Casi! Pero ese no va en la bolsa correcta.',
-      'Ese objeto no corresponde a esta categoría, ¡sigue intentándolo!',
-      '¡No te preocupes! Puedes intentarlo de nuevo.',
-      '¡Eso no es lo que buscábamos! Mira bien e inténtalo otra vez.',
-      '¡Casi lo consigues! Pero ese no pertenece aquí.',
-    ]
-    const randomChoosedMessage =
-      incorrectAssociations[getRandom(incorrectAssociations.length)]
-
-    try {
-      await speak(randomChoosedMessage)
-    } catch (error) {
-      console.error('Error en voz:', error)
-    }
-  }
-
-  const giveCorrectMessage = async () => {
-    if (!isMountedRef.current) return
-
-    const congratulationMessages = [
-      '¡Genial! Atrapaste el objeto correcto.',
-      '¡Muy bien! Ese objeto pertenece a la categoría.',
-      '¡Perfecto! Lo hiciste estupendamente.',
-      '¡Eso es! Este objeto sí va en la bolsa correcta.',
-      '¡Fantástico! Estás acertando de lleno.',
-      '¡Impresionante! Atrapaste el objeto ideal.',
-      '¡Felicidades! Clasificaste correctamente.',
-      '¡Bravo! Este objeto pertenece a la categoría.',
-      '¡Excelente trabajo! Sigue recogiendo objetos correctos.',
-      '¡Buen ojo! Ese es justo el objeto que buscábamos.',
-    ]
-    const randomChoosedMessage =
-      congratulationMessages[getRandom(congratulationMessages.length)]
-
-    try {
-      await speak(randomChoosedMessage)
-    } catch (error) {
-      console.error('Error en voz:', error)
-    }
-  }
-
-  const giveScore = () => {
-    if (!isMountedRef.current) return
-
-    if (corrects <= 2) {
-      setInsigniesScore(prev => {
-        const newScore = [...prev]
-        newScore[0] += 1
-        setScore(prev => prev + 1)
-        return newScore
-      })
-    } else if (corrects >= 3 && corrects <= 4) {
-      setInsigniesScore(prev => {
-        const newScore = [...prev]
-        newScore[1] += 1
-        setScore(prev => prev + 1)
-        return newScore
-      })
-    } else if (corrects >= 5) {
-      setInsigniesScore(prev => {
-        const newScore = [...prev]
-        newScore[2] += 1
-        setScore(prev => prev + 1)
-        return newScore
-      })
-    }
-    setIncorrects(0)
-  }
-
-  const handleShake = (ref, duration = 800) => {
-    if (ref && typeof ref.shake === 'function') {
-      try {
-        ref.shake(duration)
-      } catch (error) {
-        console.error('Error al ejecutar la animación de shake:', error)
-      }
-    }
-  }
-
-  const incorrect = () => {
-    if (!isMountedRef.current) return
-
-    setTotalErrors(totalError + 1)
-    setIncorrects(incorrects + 1)
-    giveIncorrectMessage()
-
-    setErrorCount(prev => {
-      const newCount = prev + 1
-      if (newCount >= 3) {
-        if (index > 0 && isMountedRef.current) {
-          setIndex(index - 1)
-        }
-        handlePushKey()
-        giveScore()
-
-        errorTimeoutRef.current = setTimeout(() => {
-          if (handleShakeRef.current && isMountedRef.current) {
-            handleShake(handleShakeRef.current)
-          }
-        }, 100)
-        return 0
-      }
-      return newCount
-    })
-  }
-
-  const win = () => {
-    if (!isMountedRef.current) return
-
-    setIsUpdating(true)
-    setIndex(prev => prev + 1)
-    handlePushKey()
-    setErrorCount(0)
-    setCorrects(0)
-
-    if (index < levels.length - 1) {
-      giveScore()
-    }
-    setIsUpdating(false)
-  }
-
-  const correct = () => {
-    if (!isMountedRef.current) return
-
-    giveCorrectMessage()
-    setCorrects(corrects + 1)
-  }
-
-  const handleResponse = async (isAscerted, id) => {
-    if (!isMountedRef.current) return
-
-    Speech.stop()
-    if (!isAscerted) {
-      incorrect()
-      return
-    }
-    correct()
-  }
-
-  //region Imagenes
   const config = {
     categories: ['Partes Cuerpo', 'Emociones', 'Transportee'],
     objects: [
@@ -646,40 +542,326 @@ const Act1C = ({ navigation }) => {
     morado: require('../../../../assets/estampillas/estampillaMorada.png'),
   }
 
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false
+      Speech.stop()
+
+      if (speechTimeoutRef.current) {
+        clearTimeout(speechTimeoutRef.current)
+      }
+      if (errorTimeoutRef.current) {
+        clearTimeout(errorTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    indexRef.current = index
+  }, [index])
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log('🟢 Actividad ganó foco')
+      isMountedRef.current = true
+
+      // Cleanup cuando la pantalla pierde foco
+      return () => {
+        console.log('🔴 Actividad perdió foco - Limpiando...')
+        isMountedRef.current = false
+
+        // Detener speech
+        Speech.stop()
+
+        // Limpiar todos los timers
+        if (speechTimeoutRef.current) {
+          clearTimeout(speechTimeoutRef.current)
+          speechTimeoutRef.current = null
+        }
+        if (errorTimeoutRef.current) {
+          clearTimeout(errorTimeoutRef.current)
+          errorTimeoutRef.current = null
+        }
+        isProcessingLoseRef.current = false
+      }
+    }, [])
+  )
+
+  useEffect(() => {
+    console.log('👀 ErrorCount cambió a:', errorCount, '| Index:', index)
+    if (
+      errorCount >= 3 &&
+      isMountedRef.current &&
+      !isProcessingLoseRef.current &&
+      index < 3
+    ) {
+      console.log(
+        '⚠️ 3 errores detectados! Retrocediendo de nivel',
+        index,
+        'a',
+        index - 1
+      )
+      isProcessingLoseRef.current = true
+
+      setTimeout(() => {
+        if (isMountedRef.current) {
+          handleGameLoseAfterErrors()
+          // Reset después de procesar
+          setTimeout(() => {
+            isProcessingLoseRef.current = false
+          }, 500)
+        }
+      }, 100)
+    }
+  }, [errorCount, index])
+
+  const handlePushKey = () => {
+    if (isMountedRef.current) {
+      setShakeKey(prev => prev + 1)
+    }
+  }
+
+  const giveIncorrectMessage = async () => {
+    if (!isMountedRef.current) return
+
+    const incorrectAssociations = [
+      '¡Oh no! Ese objeto no pertenece a esta categoría, prueba otra vez.',
+      '¡Uy! Ese no es el objeto que estamos buscando.',
+      'Parece que no encaja en la categoría, ¡intenta con otro!',
+      '¡Casi! Pero ese no va en la bolsa correcta.',
+      'Ese objeto no corresponde a esta categoría, ¡sigue intentándolo!',
+      '¡No te preocupes! Puedes intentarlo de nuevo.',
+      '¡Eso no es lo que buscábamos! Mira bien e inténtalo otra vez.',
+      '¡Casi lo consigues! Pero ese no pertenece aquí.',
+    ]
+    const randomChoosedMessage =
+      incorrectAssociations[getRandom(incorrectAssociations.length)]
+
+    try {
+      await speak(randomChoosedMessage)
+    } catch (error) {
+      console.error('Error en voz:', error)
+    }
+  }
+
+  const giveCorrectMessage = async () => {
+    if (!isMountedRef.current) return
+
+    const congratulationMessages = [
+      '¡Genial! Atrapaste el objeto correcto.',
+      '¡Muy bien! Ese objeto pertenece a la categoría.',
+      '¡Perfecto! Lo hiciste estupendamente.',
+      '¡Eso es! Este objeto sí va en la bolsa correcta.',
+      '¡Fantástico! Estás acertando de lleno.',
+      '¡Impresionante! Atrapaste el objeto ideal.',
+      '¡Felicidades! Clasificaste correctamente.',
+      '¡Bravo! Este objeto pertenece a la categoría.',
+      '¡Excelente trabajo! Sigue recogiendo objetos correctos.',
+      '¡Buen ojo! Ese es justo el objeto que buscábamos.',
+    ]
+    const randomChoosedMessage =
+      congratulationMessages[getRandom(congratulationMessages.length)]
+
+    try {
+      await speak(randomChoosedMessage)
+    } catch (error) {
+      console.error('Error en voz:', error)
+    }
+  }
+
+  const giveScore = levelIndex => {
+    if (!isMountedRef.current) return
+
+    console.log('🎖️ Dando estampilla para nivel:', levelIndex)
+
+    // Solo dar estampilla si no se ha ganado antes en esta sesión
+    if (!earnedStamps[levelIndex]) {
+      setEarnedStamps(prev => {
+        const newStamps = [...prev]
+        newStamps[levelIndex] = true
+        console.log('✅ Estampilla ganada:', newStamps)
+        return newStamps
+      })
+
+      setInsigniesScore(prev => {
+        const newScore = [...prev]
+        newScore[levelIndex] += 1
+        console.log(
+          '📊 Nuevo score:',
+          newScore,
+          '| Total:',
+          newScore.reduce((a, b) => a + b, 0)
+        )
+        return newScore
+      })
+      // ✅ Ya no necesitamos setScore, se calcula automáticamente
+    } else {
+      console.log('⚠️ Ya se había ganado esta estampilla antes')
+    }
+  }
+
+  const cleanupAndNavigate = route => {
+    console.log('🧹 Limpiando antes de navegar...')
+
+    // Detener todo inmediatamente
+    isMountedRef.current = false
+
+    // Detener speech
+    Speech.stop()
+    // Limpiar timers
+    if (speechTimeoutRef.current) {
+      clearTimeout(speechTimeoutRef.current)
+      speechTimeoutRef.current = null
+    }
+    if (errorTimeoutRef.current) {
+      clearTimeout(errorTimeoutRef.current)
+      errorTimeoutRef.current = null
+    }
+    // Pequeño delay para asegurar que se detuvo todo
+    setTimeout(() => {
+      console.log('✅ Navegando a:', route)
+      navigation.replace(route)
+    }, 50)
+  }
+
+  const handleShake = (ref, duration = 800) => {
+    if (ref && typeof ref.shake === 'function') {
+      try {
+        ref.shake(duration)
+      } catch (error) {
+        console.error('Error al ejecutar la animación de shake:', error)
+      }
+    }
+  }
+
+  const handleGameLose = () => {
+    if (!isMountedRef.current || isProcessingLoseRef.current) return
+    isProcessingLoseRef.current = true
+    handleGameLoseAfterErrors()
+    setTimeout(() => {
+      isProcessingLoseRef.current = false
+    }, 500)
+  }
+
+  const win = () => {
+    if (!isMountedRef.current) return
+
+    setIsUpdating(true)
+
+    const currentLevel = indexRef.current
+    console.log('🏆 Ganó nivel:', currentLevel)
+
+    // Dar estampilla del nivel ACTUAL que acaba de completar
+    if (currentLevel < 3) {
+      giveScore(currentLevel) // ✅ Pasar el índice del nivel
+    }
+
+    // Avanzar al siguiente nivel
+    setIndex(prev => prev + 1)
+    handlePushKey()
+
+    // Reset de contadores
+    setErrorCount(0)
+    setIsUpdating(false)
+  }
+
+  const handleGameLoseAfterErrors = () => {
+    if (!isMountedRef.current) return
+
+    const currentIndex = indexRef.current
+    console.log('❌ Perdió nivel:', currentIndex, '- Retrocediendo...')
+    // PERDER la estampilla del nivel actual
+    setEarnedStamps(prev => {
+      const newStamps = [...prev]
+      newStamps[currentIndex] = false
+      console.log('💔 Estampilla perdida del nivel', currentIndex)
+      return newStamps
+    })
+
+    setInsigniesScore(prev => {
+      const newScore = [...prev]
+      if (newScore[currentIndex] > 0) {
+        newScore[currentIndex] -= 1
+      }
+      console.log(
+        '📉 Nuevo score:',
+        newScore,
+        '| Total:',
+        newScore.reduce((a, b) => a + b, 0)
+      )
+      return newScore
+    })
+    // Retroceder al nivel anterior si no estamos en el primer nivel
+    if (currentIndex > 0) {
+      setIndex(currentIndex - 1)
+      console.log('⬅️ Retrocediendo a nivel:', currentIndex - 1)
+    } else {
+      // nivel 0, solo reiniciar el mismo nivel
+      console.log('🔄 Nivel 0: Reiniciando sin retroceder')
+    }
+    handlePushKey()
+    errorTimeoutRef.current = setTimeout(() => {
+      if (handleShakeRef.current && isMountedRef.current) {
+        handleShake(handleShakeRef.current)
+      }
+    }, 100)
+    setErrorCount(0)
+  }
+
+  const handleResponse = async (isAscerted, id) => {
+    if (!isMountedRef.current) return
+
+    Speech.stop()
+    if (!isAscerted) {
+      giveIncorrectMessage()
+    } else {
+      giveCorrectMessage()
+    }
+  }
+
   const levels = [
     <BuildBagCatchingGame
-      key={'level-0'}
+      key={`level-0-${shakeKey}`}
       OnSelect={handleResponse}
       config={config}
       CorrectCategory='Partes Cuerpo'
       onWin={win}
+      onLose={handleGameLose}
+      externalErrorCount={errorCount}
+      onErrorCountChange={setErrorCount}
       Max={10}
-      MaxCorrects={5}
+      MaxCorrects={2}
     />,
     <BuildBagCatchingGame
-      key={'level-1'}
+      key={`level-1-${shakeKey}`}
       OnSelect={handleResponse}
       config={config}
       CorrectCategory='Emociones'
       onWin={win}
+      onLose={handleGameLose}
+      externalErrorCount={errorCount}
+      onErrorCountChange={setErrorCount}
       Max={10}
-      MaxCorrects={5}
+      MaxCorrects={2}
     />,
     <BuildBagCatchingGame
-      key={'level-2'}
+      key={`level-2-${shakeKey}`}
       OnSelect={handleResponse}
       config={config}
       CorrectCategory='Transporte'
       onWin={win}
+      onLose={handleGameLose}
+      externalErrorCount={errorCount}
+      onErrorCountChange={setErrorCount}
       Max={10}
-      MaxCorrects={5}
+      MaxCorrects={2}
     />,
     <TouchableOpacity
       key={'celebration'}
       style={StyleSheet.absoluteFill}
       onPress={() => navigation.navigate(RP.classification.two)}
     >
-      <CelebrationPage />,
+      <CelebrationPage />
     </TouchableOpacity>,
   ]
 
@@ -690,14 +872,7 @@ const Act1C = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>Actividad 1: Rellena el costal</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Image
-            source={require('../../../../assets/ActImg/error-icon.png')}
-            style={styles.errorIcon}
-          />
-          <Text style={styles.errorText}>{errorCount}/3</Text>
-        </View>
+        <Text style={styles.instructions1}>Actividad 1: Rellena eel costal</Text>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -712,9 +887,7 @@ const Act1C = ({ navigation }) => {
         </Animatable.View>
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <TouchableOpacity
-            onPress={() => {
-              navigation.navigate(RP.classification.two)
-            }}
+            onPress={() => cleanupAndNavigate(RP.classification.two)}
           >
             <Text style={styles.txtpuntaje}>PUNTAJE</Text>
           </TouchableOpacity>
@@ -725,8 +898,11 @@ const Act1C = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...animaciones}
-                  style={styles.estampillas}
+                  {...(insigniesScore[i] ? animaciones : {})}
+                  style={[
+                    styles.estampillas,
+                    { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },
+                  ]}
                   source={estampillasImages[color]}
                 />
               </View>
@@ -741,6 +917,11 @@ const Act1C = ({ navigation }) => {
               </View>
             </View>
           ))}
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/3`}
+          />
         </BlurView>
       </View>
     </ImageBackground>

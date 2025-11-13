@@ -20,6 +20,7 @@ import * as Speech from 'expo-speech'
 import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 // Libros
 const librosInitialList = [
@@ -50,6 +51,21 @@ const librosInitialList = [
   },
 ]
 
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
+
 // region COMPONENTE
 const Act4C = ({ navigation }) => {
   const [nivelSuperado, setNivelSuperado] = useState(false)
@@ -70,15 +86,6 @@ const Act4C = ({ navigation }) => {
   const [estampillasAzules, setEstampillasAzules] = useState(0)
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const categoriasCompletas = useRef(0)
-
-  // Siguiente pantalla después de un delay
-  /*useEffect(() => {
-        const timer = setTimeout(() => {
-          navigation.navigate('Actividad1A');
-        }, 3000);
-    
-        return () => clearTimeout(timer); // Limpieza al salir de la pantalla
-      }, [navigation]);*/
 
   useEffect(() => {
     mostrarMensaje('Coloca las revistas en el revistero que corresponda.', 5000)
@@ -109,29 +116,15 @@ const Act4C = ({ navigation }) => {
   }, [nivelSuperado])
 
   //region INICIAR
-
-  // Funciones de lógica del juego
-  const iniciarJuego = () => {
-    setErrores(0)
-    setEstampillasAmarillas(0)
-    setEstampillasAzules(0)
-    setEstampillasMoradas(0)
-    categoriasCompletas.current = 0
-    const arrayListPila1 = obtenerLibros(1)
-    const arrayListPila2 = obtenerLibros(2)
-    setPila1(arrayListPila1.slice(0, 10))
-    setPila2(arrayListPila2.slice(0, 10))
-  }
-
   const obtenerLibros = listaId => {
     let idCounter = 0
     let variacionEjeY = -20
 
-    const newArray = [...librosInitialList, ...librosInitialList]
+    const newArray = [...librosInitialList]
     newArray.sort(() => Math.random() - 0.5)
 
-    return newArray.flatMap(libro => {
-      const libros = {
+    return newArray.map(libro => {
+      const libroConfig = {
         ...libro,
         id: idCounter++,
         y: variacionEjeY,
@@ -141,9 +134,28 @@ const Act4C = ({ navigation }) => {
       }
 
       variacionEjeY += 11
-
-      return libros
+      return libroConfig
     })
+  }
+
+  const iniciarJuego = () => {
+    setErrores(0)
+    setPuntaje(0)
+    setEstampillasAmarillas(0)
+    setEstampillasAzules(0)
+    setEstampillasMoradas(0)
+    categoriasCompletas.current = 0
+    categorias.current = [
+      { id: 0, nombre: 'animales', count: 0 },
+      { id: 1, nombre: 'deportes', count: 0 },
+      { id: 2, nombre: 'musica', count: 0 },
+      { id: 3, nombre: 'moda', count: 0 },
+      { id: 4, nombre: 'cine', count: 0 },
+    ]
+    const arrayListPila1 = obtenerLibros(1)
+    const arrayListPila2 = obtenerLibros(2)
+    setPila1(arrayListPila1.slice(0, 5))
+    setPila2(arrayListPila2.slice(0, 5))
   }
 
   // region LOGICA JUEGO
@@ -152,24 +164,38 @@ const Act4C = ({ navigation }) => {
     let newPila = []
     if (item.listaId === 1) newPila = pila1.filter(libro => libro.id !== item.id)
     if (item.listaId === 2) newPila = pila2.filter(libro => libro.id !== item.id)
+    let categoriaCompletada = false
     const newCategorias = categorias.current.map(categoria => {
       if (categoria.nombre === item.target) {
-        if (categoria.count < 3) {
-          return { ...categoria, count: categoria.count + 1 }
+        if (categoria.count < 2) {
+          const nuevoCount = categoria.count + 1
+          if (nuevoCount === 2) {
+            categoriaCompletada = true
+          }
+          return { ...categoria, count: nuevoCount }
         }
-        // Asignar estampillas dependiendo del número de categorias completadas
-        categoriasCompletas.current++
-        if (categoriasCompletas.current <= 2)
-          setEstampillasAmarillas(estampillasAmarillas + 1)
-        else if (categoriasCompletas.current <= 4)
-          setEstampillasAzules(estampillasAzules + 1)
-        else if (categoriasCompletas.current <= 6)
-          setEstampillasMoradas(estampillasMoradas + 1)
       }
       return categoria
     })
+    if (categoriaCompletada) {
+      categoriasCompletas.current++
+      // Asignar estampillas dependiendo del número de categorias completadas
+      if (categoriasCompletas.current === 2) {
+        console.log('Asignando estampilla amarilla')
+        setEstampillasAmarillas(1)
+        setPuntaje(prev => prev + 1)
+      } else if (categoriasCompletas.current === 4) {
+        console.log('Asignando estampilla azul')
+        setEstampillasAzules(1)
+        setPuntaje(prev => prev + 1)
+      } else if (categoriasCompletas.current === 5) {
+        console.log('Asignando estampilla morada')
+        setEstampillasMoradas(1)
+        setPuntaje(prev => prev + 1)
+      }
+    }
     // si todas las categorias estan completas
-    if (categoriasCompletas.current === categorias.length) {
+    if (categoriasCompletas.current === categorias.current.length) {
       setNivelSuperado(true)
       mostrarMensaje('Excelente, muy bien hecho!', 2000)
     } else {
@@ -179,40 +205,20 @@ const Act4C = ({ navigation }) => {
       if (item.listaId === 2) {
         setPila2(newPila)
       }
-
       categorias.current = newCategorias
-      setPuntaje(puntaje + 1)
     }
   }
 
   // En caso de fallo
   const handleDropFail = (item, droppableId, id) => {
-    // numero maximo de errores 30
-    if (errores >= 29) {
-      // reiniciar el juego
+    if (errores >= 9) {
+      setErrores(prev => prev + 1)
       iniciarJuego()
       mostrarMensaje('Coloca las revistas en el revistero que corresponda.', 5000)
-      setErrores(0)
       return
     }
-    setErrores(errores + 1)
+    setErrores(prev => prev + 1)
     return
-  }
-
-  // Animaciones
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
   }
 
   // region PANTALLA
@@ -222,7 +228,7 @@ const Act4C = ({ navigation }) => {
         <BlurView intensity={180} style={StyleSheet.absoluteFill}>
           <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate(RP.classification.five)}
+            onPress={() => navigation.navigate(RP.classification.five.one)}
           >
             <Animatable.View
               animation='zoomIn'
@@ -510,8 +516,11 @@ const Act4C = ({ navigation }) => {
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(estampillas > 0 ? animaciones.rotar : {})}
+                      style={[
+                        styles.estampillas,
+                        { opacity: estampillas > 0 ? 1 : 0.3 },
+                      ]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>
@@ -521,36 +530,15 @@ const Act4C = ({ navigation }) => {
                   </View>
                 </View>
               ))}
-              <View style={{ flexDirection: 'row' }}>
-                <Text
-                  style={[styles.txtpuntaje, { fontSize: 18 }, { color: 'red' }]}
-                >
-                  Errores{' '}
-                </Text>
-                <Text
-                  style={[
-                    styles.txtPuntajeInterno,
-                    { fontSize: 20 },
-                    { color: 'red' },
-                  ]}
-                >
-                  x {errores}
-                </Text>
-              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${errores}/10`}
+              />
             </BlurView>
           </View>
         </>
       )}
-
-      {/* Botón de navegación */}
-      {/* <View style={{ alignSelf: "flex-end" }}>
-          <TouchableOpacity
-            style={styles.cajaBoton}
-            onPress={() => navigation.navigate("Actividad3")}
-          >
-            <Text style={styles.TextoBoton}>--►</Text>
-          </TouchableOpacity>
-        </View> */}
     </ImageBackground>
   )
 }

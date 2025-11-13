@@ -14,6 +14,8 @@ import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -30,9 +32,9 @@ const speak = message => {
     })
   })
 }
-
+//region Circularlayout
 const CircularLayout = ({ children }) => {
-  const radius = 100
+  const radius = 115
   const center = { x: radius, y: radius }
   const totalItems = Math.min(children.length, 10)
 
@@ -55,7 +57,7 @@ const CircularLayout = ({ children }) => {
     <View
       style={[
         styles.container,
-        { position: 'relative', width: 2 * radius, height: 2 * radius },
+        { position: 'relative', width: 3 * radius, height: 2.6 * radius },
       ]}
     >
       {children.map((child, index) => {
@@ -93,7 +95,7 @@ const Blender = ({ source, images, style, onLayout }) => {
     </View>
   )
 }
-
+//region BuildGame
 const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => {
   const [optionImages, setOptionImages] = useState([])
   const [correctColor, setCorrectColor] = useState('')
@@ -234,16 +236,17 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
     checkCorrectColorCantity(optionImages)
   }, [correctColor])
 
+  //region CalculateInitialPosition
   const calculateInitialPosition = index => {
-    const radius = 100
+    const radius = 60
     const center = { x: radius, y: radius }
     const itemWidth = 50
     const itemHeight = 50
     const totalItems = Math.min(optionImages.length, 10)
     const angle = (2 * Math.PI * index) / totalItems
 
-    const left = center.x + radius * Math.cos(angle) - itemWidth / 2 - 100
-    const top = center.y + radius * Math.sin(angle) - itemHeight / 2 - 200
+    const left = center.x + radius * Math.cos(angle) - itemWidth / 2 - 40
+    const top = center.y + radius * Math.sin(angle) - itemHeight / 2 - 90
 
     return {
       left,
@@ -363,8 +366,6 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
               onPanResponderMove: (evt, gestureState) => {
                 handlePanResponderMove(current.id, gestureState)
               },
-
-              //region RELEASE
               onPanResponderRelease: (evt, gestureState) => {
                 const { moveX, moveY, dx, dy } = gestureState
                 const { animatedValue, initialPosition } = animatedValues[current.id]
@@ -392,8 +393,8 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
                 style={[
                   {
                     position: 'absolute',
-                    width: 50,
-                    height: 50,
+                    width: 80,
+                    height: 80,
                     transform: [
                       {
                         translateX:
@@ -408,7 +409,10 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
                 ]}
                 {...panResponder.panHandlers}
               >
-                <Image source={current.image} style={{ width: 50, height: 50 }} />
+                <Image
+                  source={current.image}
+                  style={{ width: 70, height: 70, resizeMode: 'contain' }}
+                />
               </Animated.View>
             )
           })}
@@ -439,26 +443,26 @@ const CelebrationPage = ({ navigation }) => {
   )
 }
 
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+//region ACT2
 const Act2C = ({ navigation }) => {
   const [index, setIndex] = useState(0)
   const [shakeKey, setShakeKey] = useState(0)
   const handleShakeRef = useRef(null)
   const [insigniesScore, setInsigniesScore] = useState([0, 0, 0])
-  const [score, setScore] = useState(0)
   const [corrects, setCorrects] = useState(0)
   const [incorrects, setIncorrects] = useState(0)
   const [errorCount, setErrorCount] = useState(0)
   const [totalError, setTotalErrors] = useState(0)
+  const score = insigniesScore.reduce((sum, val) => sum + val, 0)
 
   const handlePushKey = () => {
     setShakeKey(shakeKey + 1)
-  }
-
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
   }
 
   const giveIncorrectMessage = async () => {
@@ -496,29 +500,32 @@ const Act2C = ({ navigation }) => {
   }
 
   const giveScore = () => {
-    if (totalError < 40) {
+    // Estampilla amarilla: al completar nivel 2 (índice 1)
+    if (index === 1) {
       setInsigniesScore(prev => {
         const newScore = [...prev]
-        newScore[0] += 1
+        newScore[0] = 1 // ⬅️ Marca estampilla amarilla como obtenida
         return newScore
       })
     }
-    if (totalError < 20) {
+
+    // Estampilla azul: al completar nivel 4 (índice 3)
+    if (index === 3) {
       setInsigniesScore(prev => {
         const newScore = [...prev]
-        newScore[1] += 1
+        newScore[1] = 1 // ⬅️ Marca estampilla azul como obtenida
         return newScore
       })
     }
-    if (totalError < 10) {
+
+    // Estampilla morada: al completar nivel 6 (índice 5)
+    if (index === 5) {
       setInsigniesScore(prev => {
         const newScore = [...prev]
-        newScore[2] += 1
+        newScore[2] = 1 // ⬅️ Marca estampilla morada como obtenida
         return newScore
       })
     }
-    setCorrects(0)
-    setIncorrects(0)
   }
 
   const handleShake = (ref, duration = 800) => {
@@ -540,15 +547,11 @@ const Act2C = ({ navigation }) => {
     setErrorCount(prev => {
       const newCount = prev + 1
       if (newCount >= 10) {
-        setIndex(index - 1)
+        if (index > 0) {
+          setIndex(index - 1)
+        }
         handlePushKey()
-        giveScore()
-        setTimeout(() => {
-          if (handleShakeRef.current) {
-            handleShake(handleShakeRef.current)
-          }
-        }, 100)
-        return 0
+        return 0 // Resetear contador de errores
       }
       return newCount
     })
@@ -556,12 +559,11 @@ const Act2C = ({ navigation }) => {
 
   const correct = () => {
     setCorrects(corrects + 1)
-    setScore(score + 10)
     setErrorCount(0)
     giveCorrectMessage()
+    giveScore()
     setIndex(index + 1)
     handlePushKey()
-    if (index == levelsProps.length - 1) giveScore()
   }
 
   const handleResponse = async (isAscerted, id, isCompleted) => {
@@ -727,18 +729,11 @@ const Act2C = ({ navigation }) => {
   //region PANTALLA
   return (
     <ImageBackground
-      source={require('../../../../assets/Actfondos/wallpaper1.png')}
+      source={require('../../../../assets/Actfondos/wallpaper7.png')}
       style={styles.container}
     >
       <View style={styles.header}>
         <Text style={styles.instructions1}>Actividad 2: ¡Licuadora Arcoíris!</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Image
-            source={require('../../../../assets/ActImg/error-icon.png')}
-            style={styles.errorIcon}
-          />
-          <Text style={styles.errorText}>{errorCount}/10</Text>
-        </View>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -774,8 +769,11 @@ const Act2C = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...animaciones}
-                  style={styles.estampillas}
+                  {...(insigniesScore[i] > 0 ? animaciones : {})}
+                  style={[
+                    styles.estampillas,
+                    { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },
+                  ]}
                   source={estampillasImages[color]}
                 />
               </View>
@@ -790,173 +788,15 @@ const Act2C = ({ navigation }) => {
               </View>
             </View>
           ))}
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/10`}
+          />
         </BlurView>
       </View>
-      <View style={{ alignSelf: 'flex-end' }}>
-        {/* <TouchableOpacity
-                    style={styles.cajaBoton}
-                    onPress={() => {
-                        navigation.navigate('Actividad3C')
-                    }}
-                >
-                    <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity> */}
-      </View>
+      <View style={{ alignSelf: 'flex-end' }}></View>
     </ImageBackground>
   )
 }
-
-//region STYLES
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#da70d6',
-    textAlign: 'left',
-  },
-  innerContainer: {
-    //backgroundColor: 'gray',
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flexDirection: 'row',
-    flex: 0.78,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-    alignContent: 'space-between',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  cajaBoton: {
-    backgroundColor: '#00bfff',
-    borderRadius: 30,
-    paddingVertical: 1,
-    width: 50,
-  },
-  TextoBoton: {
-    textAlign: 'center',
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  gameContainer: {
-    width: '100%',
-    height: '100%',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  imageOption: {
-    width: 60,
-    height: 60,
-    margin: 10,
-    borderWidth: 3,
-    borderColor: 'transparent',
-  },
-  circularContainer: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    position: 'relative',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f0f0f0',
-    overflow: 'hidden',
-  },
-  item: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-  },
-  celebrationContainer: {
-    flex: 1,
-    backgroundColor: '#F9F8FD',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  celebrationAnimation: {
-    width: 300,
-    height: 300,
-    position: 'absolute',
-  },
-  congratsText: {
-    fontSize: 32,
-    color: '#FF6F61',
-    textAlign: 'center',
-    marginTop: 20,
-    fontFamily: 'Ocean',
-  },
-  subText: {
-    fontSize: 20,
-    color: '#555',
-    textAlign: 'center',
-    marginTop: 10,
-    fontFamily: 'Ocean',
-  },
-  errorIcon: {
-    width: 42,
-    height: 40,
-    marginRight: 10,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#d32f2f',
-  },
-  header: {
-    //marginLeft: 20,
-    //alignSelf: 'flex-start',
-    flexDirection: 'row',
-    //alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '90%',
-    marginBottom: 5,
-  },
-  fruitOnBlender: {
-    width: 50,
-    height: 50,
-    resizeMode: 'contain',
-  },
-})
-
 export default Act2C
