@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import {
   View,
   StyleSheet,
@@ -14,10 +14,11 @@ import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import { celebracion } from './components/assets'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
-
+import { styles } from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
-
-const MAX_ERRORES = 3
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
   animation: 'rotate',
@@ -41,6 +42,15 @@ const Act2A = ({ navigation }) => {
     azul: 0,
     morada: 0,
   })
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.association, 2)
+
+  const { loading, submitProgress, data } = useProgress()
 
   const levelImages = {
     1: {
@@ -238,7 +248,7 @@ const Act2A = ({ navigation }) => {
     if (droppedInWrongZone) {
       setErrores(prev => {
         const newErrores = prev + 1
-        console.log(`Error ${newErrores}/${MAX_ERRORES}`)
+        console.log(`Error ${newErrores}/${numberOfAttempts}`)
         return newErrores
       })
     }
@@ -247,9 +257,16 @@ const Act2A = ({ navigation }) => {
   const handleMaxErrors = () => {
     if (currentLevel > 1) {
       // Retroceder al nivel anterior
+      submitProgress({
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score,
+      })
       const previousLevel = currentLevel - 1
       setCurrentLevel(previousLevel)
-
       setEarnedStamps(prev => {
         const newStamps = { ...prev }
 
@@ -273,7 +290,6 @@ const Act2A = ({ navigation }) => {
       // si lvl 1, reini lvl
       setDroppedItems({})
       setCompletedPairs(0)
-
       // lvl 1, si falla pierde todas las estampillas
       setEarnedStamps({
         amarilla: 0,
@@ -281,11 +297,19 @@ const Act2A = ({ navigation }) => {
         morada: 0,
       })
       setScore(0)
+      setStartedAt(new Date().toISOString())
+      submitProgress({
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score,
+      })
       console.log(
         'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas'
       )
     }
-
     // Reiniciar contador de errores
     setErrores(0)
     dropZonesRef.current = []
@@ -295,7 +319,7 @@ const Act2A = ({ navigation }) => {
   useEffect(() => {
     const requiredPairs = levelConfig[currentLevel].pairs
 
-    if (errores >= MAX_ERRORES) {
+    if (errores >= numberOfAttempts) {
       handleMaxErrors()
       return
     }
@@ -326,6 +350,21 @@ const Act2A = ({ navigation }) => {
           setCurrentLevel(prev => prev + 1)
           dropZonesRef.current = [] // Limpiar referencias
         } else {
+          const finalScore = calculateScore({
+            amarilla: 1,
+            azul: 1,
+            morada: 1,
+          })
+          const body = {
+            _idActivity,
+            approved: true,
+            numberOfErrors: errores,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score: finalScore,
+          }
+          console.log('Juego completado. Enviando progreso:', body)
+          submitProgress(body)
           setGameCompleted(true)
         }
       }, 1500)
@@ -358,6 +397,7 @@ const Act2A = ({ navigation }) => {
       azul: 0,
       morada: 0,
     })
+    setStartedAt(new Date().toISOString())
     dropZonesRef.current = [] // Limpiar referencias
     setResetKey(prev => prev + 1) // Limpiar referencias
   }
@@ -467,7 +507,7 @@ const Act2A = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 2: La gran conexion</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -654,220 +694,11 @@ const Act2A = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errores}/10`}
+            errorText={`${errores}/5`}
           />
         </BlurView>
       </View>
     </ImageBackground>
   )
 }
-
-//region STYLES
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#32cd32',
-    textAlign: 'left',
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 10,
-  },
-  innerContainer: {
-    //backgroundColor: 'gray',
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flex: 0.78,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 30,
-    alignContent: 'space-between',
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#32cd32',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#32cd32',
-  },
-  viewInstru2: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 10,
-  },
-  instruction2: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  viewJuego: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'stretch',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
-  imageBocina: {
-    width: 40,
-    height: 40,
-    resizeMode: 'contain',
-    marginLeft: 10,
-  },
-  imagActivi: {
-    width: 60,
-    height: 60,
-    resizeMode: 'contain',
-  },
-  ViewimgBW: {
-    flex: 1,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: 20,
-    paddingHorizontal: 15,
-    marginRight: 5,
-    // Usar flexWrap solo cuando sea necesario
-    flexWrap: 'wrap',
-    flexDirection: 'row',
-  },
-  ViewimgColor: {
-    flex: 1,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: 20,
-    paddingHorizontal: 15,
-    marginLeft: 5,
-    // Distribución más orgánica
-    flexWrap: 'wrap',
-    flexDirection: 'row',
-    borderLeftWidth: 1,
-    borderColor: 'gray',
-  },
-  dropZoneContainer: {
-    padding: 8,
-    pointerEvents: 'box-none',
-    position: 'relative',
-    margin: 6,
-  },
-  image: {
-    width: 70,
-    height: 70,
-    borderRadius: 8,
-    resizeMode: 'contain',
-    borderColor: '#b8860b',
-  },
-  successContainer: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    width: 80,
-    height: 80,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1,
-  },
-  flashEffect: {
-    position: 'absolute',
-    top: -8,
-    left: -5,
-    width: 80,
-    height: 80,
-    backgroundColor: 'rgba(255, 217, 0, 0.55)', // Dorado más vistoso
-    borderRadius: 40,
-    zIndex: 1,
-  },
-  celebrationParticle1: {
-    position: 'absolute',
-    top: -8,
-    left: -5,
-    zIndex: 3,
-  },
-  celebrationParticle2: {
-    position: 'absolute',
-    top: -10,
-    right: 2,
-    zIndex: 3,
-  },
-  celebrationParticle3: {
-    position: 'absolute',
-    bottom: -5,
-    left: 25,
-    zIndex: 3,
-  },
-  overlayImage: {
-    position: 'absolute',
-    top: -8,
-    left: -8,
-    zIndex: 3,
-    // Sombra más dramática
-    shadowColor: '#32cd32',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 1.0,
-    shadowRadius: 8,
-    elevation: 15,
-  },
-  lottie: {
-    width: 700,
-    height: 700,
-    alignSelf: 'center',
-    marginTop: '10%',
-    zIndex: 4,
-  },
-  floatingText: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: 'black',
-    textAlign: 'center',
-    position: 'absolute',
-    top: '40%',
-    zIndex: 1,
-    width: '100%',
-  },
-  overlayGameCompleted: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 10, // Muy alto para estar encima de todo
-  },
-  errorIcon: {
-    width: 42,
-    height: 40,
-    marginRight: 10,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#d32f2f',
-  },
-})
-
 export default Act2A

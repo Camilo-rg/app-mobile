@@ -17,6 +17,9 @@ import congratulationAnimation from '../../../../../src/components/Celebration.j
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
   animation: 'rotate',
@@ -35,9 +38,18 @@ const Act4S = ({ navigation }) => {
   const [estampillaAzul, setEstampillaAzul] = useState(0)
   const [estampillaMorada, setEstampillaMorada] = useState(0)
   const [score, setScore] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.selection, 4)
+  const { loading, submitProgress, data } = useProgress()
 
   useEffect(() => {
-    Speech.speak('Te pre', {
+    Speech.speak('Te presento a la familia de juanita', {
       language: 'es-ES',
       voice: 'es-es-x-ana#female_2-local',
       rate: 1.5,
@@ -211,13 +223,37 @@ const Act4S = ({ navigation }) => {
       }
       if (totalCorrect === 4 && estampillaMorada === 0) {
         setEstampillaMorada(1)
-        setScore(prev => prev + 1)
+        setScore(prev => {
+          const newScore = prev + 1
+          const body = {
+            _idActivity,
+            approved: true,
+            numberOfErrors: errorCount,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score: newScore,
+          }
+          console.warn('🎉 Juego completado. Enviando progreso:', body)
+          submitProgress(body)
+
+          return newScore
+        })
         setShowCongratulations(true)
       }
     } else {
       setErrorCount(prev => {
         const newErrorCount = prev + 1
-        if (newErrorCount >= 10) {
+        if (newErrorCount >= numberOfAttempts) {
+          const body = {
+            _idActivity,
+            approved: false,
+            numberOfErrors: newErrorCount,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score,
+          }
+          console.warn('❌ Fallaste. Enviando datos:', body)
+          submitProgress(body)
           Alert.alert('Nivel Reiniciado', 'Has alcanzado el límite de errores.')
           setCorrectSelections({})
           setSelectedEnunciado(null)
@@ -226,7 +262,8 @@ const Act4S = ({ navigation }) => {
           setEstampillaAzul(0)
           setEstampillaMorada(0)
           setScore(0)
-          return 0 // Resetea a 0 después de alcanzar el límite
+          setStartedAt(new Date().toISOString())
+          return 0
         }
         return newErrorCount
       })
@@ -241,7 +278,7 @@ const Act4S = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.title}>Actividad 4: La familia de Juanita</Text>
+        <Text style={styles.title}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.activityContainer}>
@@ -383,7 +420,7 @@ const Act4S = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/10`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

@@ -166,7 +166,6 @@ const Juego = props => {
 
   const handleDrop = (item, droppableId) => {
     setAnimacion(droppableId)
-
     const newItems = objetosLista.filter(i => i.nombre !== item.nombre)
 
     if (newItems.length === 0) {
@@ -176,10 +175,13 @@ const Juego = props => {
       else if (props.nivelActual === 1) props.aumentarEstampillasAzules()
       else if (props.nivelActual === 2) props.aumentarEstampillasMoradas()
       setTimeout(() => {
+        if (props.nivelActual === 2) {
+          console.warn('🎉 Último nivel completado!')
+          props.onGameCompleted()
+        }
         props.setNivelActual(props.nivelActual + 1)
       }, 1500)
     }
-
     setObjetosLista(newItems)
   }
 

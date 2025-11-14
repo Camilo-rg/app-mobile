@@ -17,6 +17,9 @@ import * as Animatable from 'react-native-animatable'
 import styles from './components/styles'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useProgress } from '../../../../hooks/useProgress'
+import { useActivity } from '../../../../hooks/useActivity'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const bear = require('../../../../assets/ActImg/bear.png')
 const sueter = require('../../../../assets/ActImg/sueter.png')
@@ -80,6 +83,15 @@ const Act1S = ({ navigation }) => {
   const [yellowStampScore, setYellowStampScore] = useState(0)
   const [blueStampScore, setBlueStampScore] = useState(0)
   const [purpleStampScore, setPurpleStampScore] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.selection, 1)
+  const { loading, submitProgress, data } = useProgress()
 
   const totalScore = yellowStampScore + blueStampScore + purpleStampScore
 
@@ -207,13 +219,34 @@ const Act1S = ({ navigation }) => {
           }
         }, 300)
       } else {
+        const finalScore = yellowStampScore + blueStampScore + (purpleStampScore + 1)
+        const body = {
+          _idActivity,
+          approved: true,
+          numberOfErrors: errors,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: finalScore,
+        }
+        console.warn('🎉 Juego completado. Enviando progreso:', body)
         setShowCelebration(true) // Muestra la celebración al pasar el último nivel
       }
     } else {
-      setErrors(errors + 1)
+      const newErrors = errors + 1
+      setErrors(newErrors)
       setIncorrectSelection(index)
       setCorrectSelection(null)
-      if (errors >= 4) {
+      if (newErrors >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: newErrors,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: totalScore,
+        }
+        console.warn(`❌ Fallaste en nivel ${level}. Enviando datos:`, body)
+        submitProgress(body)
         setErrors(0)
         setLevel(level > 1 ? level - 1 : 1)
         setIncorrectSelection(null)
@@ -236,7 +269,7 @@ const Act1S = ({ navigation }) => {
   return (
     <ImageBackground source={fondo} style={styles.container}>
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 1 : Decisiones divertidas</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.activityContainer}>
@@ -361,7 +394,7 @@ const Act1S = ({ navigation }) => {
             <ErrorIcon
               style={styles.errorIcon}
               textStyle={styles.errorText}
-              errorText={`${errors}/5`}
+              errorText={`${errors}/${numberOfAttempts}`}
             />
           </View>
         </BlurView>

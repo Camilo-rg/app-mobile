@@ -21,6 +21,9 @@ import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 // kits
 const kitsList = [
@@ -44,9 +47,6 @@ const animaciones = {
     iterationCount: 'infinite',
   },
 }
-
-const MAX_ERRORES = 3
-
 // region COMPONENTE
 const Act5S = ({ navigation }) => {
   const [nivelSuperado, setNivelSuperado] = useState(false)
@@ -59,6 +59,15 @@ const Act5S = ({ navigation }) => {
   const [estampillasAzules, setEstampillasAzules] = useState(0)
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const [containerLayout, setContainerLayout] = useState(null)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.selection, 5)
+  const { loading, submitProgress, data } = useProgress()
 
   const handleLayout = event => {
     const { x, y, width, height } = event.nativeEvent.layout
@@ -80,13 +89,6 @@ const Act5S = ({ navigation }) => {
     startGame()
   }, [])
 
-  useEffect(() => {
-    if (nivelSuperado) {
-      setKits([])
-      setShowCelebration(true)
-    }
-  }, [nivelSuperado])
-
   //region INICIAR
   const startGame = () => {
     setErrores(0)
@@ -106,7 +108,17 @@ const Act5S = ({ navigation }) => {
     // En caso de error
     if (item.target !== droppableId) {
       const nuevoErrores = errores + 1
-      if (nuevoErrores >= MAX_ERRORES) {
+      if (nuevoErrores >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: nuevoErrores,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score, // Score actual (estampillas ganadas antes de fallar)
+        }
+        console.warn('❌ Fallaste. Enviando datos:', body)
+        submitProgress(body)
         startGame()
         mostrarMensaje(
           'Selecciona kits de limpieza y arrástralos al lugar correspondiente.',
@@ -116,6 +128,7 @@ const Act5S = ({ navigation }) => {
         setEstampillasAmarillas(0)
         setEstampillasAzules(0)
         setEstampillasMoradas(0)
+        setStartedAt(new Date().toISOString())
         return
       }
       if (nuevoErrores % 3 === 0) {
@@ -143,8 +156,21 @@ const Act5S = ({ navigation }) => {
     }
     // Si se usó el último kit se completa el nivel
     if (nuevoPuntaje === 4) {
+      const finalScore = 3
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: finalScore,
+      }
+      console.warn('🎉 Juego completado. Enviando progreso:', body)
+      submitProgress(body)
       setTimeout(() => {
+        setKits([])
         setNivelSuperado(true)
+        setShowCelebration(true)
         mostrarMensaje('¡Gracias por limpiar el baño!', 2000)
       }, 2000)
     }
@@ -184,7 +210,7 @@ const Act5S = ({ navigation }) => {
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.instructions1}>Actividad 5: Aseando el baño</Text>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {/* Contenedor del juego  */}
@@ -349,7 +375,7 @@ const Act5S = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/3`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

@@ -15,6 +15,9 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => {
   const [sound, setSound] = useState(null)
@@ -291,7 +294,6 @@ const animaciones = {
   easing: 'linear',
   iterationCount: 'infinite',
 }
-const MAX_ERRORES = 2
 
 const Act2S = ({ navigation }) => {
   const [score, setScore] = useState(0)
@@ -301,6 +303,15 @@ const Act2S = ({ navigation }) => {
   const [isBegin, setIsBegin] = useState(true)
   const handleShakeRef = useRef(null)
   const [shakeKey, setShakeKey] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.selection, 2)
+  const { loading, submitProgress, data } = useProgress()
 
   const giveIncorrectMessage = () => {
     return new Promise((resolve, reject) => {
@@ -351,18 +362,34 @@ const Act2S = ({ navigation }) => {
     setErrorCount(prevErrorCount => {
       const newErrorCount = prevErrorCount + 1
 
-      if (newErrorCount >= MAX_ERRORES) {
+      if (newErrorCount >= numberOfAttempts) {
+        const currentScore = insigniesScore.reduce((sum, count) => sum + count, 0)
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: newErrorCount,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: currentScore,
+        }
+        console.warn(`❌ Fallaste en nivel ${index + 1}. Enviando datos:`, body)
+        submitProgress(body)
         setIndex(prevIndex => {
           const newIndex = prevIndex > 0 ? prevIndex - 1 : 0
+          if (newIndex === 0 && prevIndex > 0) {
+            setStartedAt(new Date().toISOString())
+            console.warn('🔄 Reiniciando timestamp - vuelta al nivel 1')
+          }
+
           console.log(
-            `${MAX_ERRORES} errores alcanzados, retrocede de nivel ${
+            `${numberOfAttempts} errores alcanzados, retrocede de nivel ${
               prevIndex + 1
             } al nivel ${newIndex + 1}`
           )
 
           setInsigniesScore(() => {
             const newScores = [0, 0, 0]
-            if (newIndex >= 0) newScores[0] = 1
+            if (newIndex > 0) newScores[0] = 1
             if (newIndex >= 2) newScores[1] = 1
             if (newIndex >= 4) newScores[2] = 1
             return newScores
@@ -466,6 +493,18 @@ const Act2S = ({ navigation }) => {
   }
 
   const congratulations = () => {
+    const finalScore = 3
+
+    const body = {
+      _idActivity,
+      approved: true,
+      numberOfErrors: errorCount,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score: finalScore,
+    }
+    console.warn('🎉 Juego completado. Enviando progreso:', body)
+    submitProgress(body)
     return new Promise((resolve, reject) => {
       const message = 'Felicidades, has completado la Etapa con éxito!'
       Speech.speak(message, {
@@ -490,9 +529,7 @@ const Act2S = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>
-          Actividad 2: Descubrimiento del oído
-        </Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -503,7 +540,7 @@ const Act2S = ({ navigation }) => {
             duration={500}
           >
             {/* {index < levels.length ? */}
-            {index < 1 ? (
+            {index <= 4 ? (
               <BuildSelectionGame
                 key={index}
                 config={config}
@@ -565,7 +602,7 @@ const Act2S = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/${MAX_ERRORES}`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

@@ -20,8 +20,11 @@ const styles = StyleSheet.create({
   instructions1: {
     fontSize: 30,
     fontFamily: 'Akaju',
-    color: '#da70d6',
+    color: '#63a14bff',
     textAlign: 'left',
+    textShadowColor: 'rgba(0,0,0,0.75)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   innerContainer: {
     flex: 0.96,
@@ -72,12 +75,15 @@ const styles = StyleSheet.create({
   txtPuntajeInterno: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#06AED5',
+    color: '#63a14bff',
   },
   txtpuntaje: {
     fontSize: 24,
     fontFamily: 'Ocean',
-    color: '#06AED5',
+    color: '#63a14bff',
+    textShadowColor: 'rgba(0,0,0,0.75)', // Sombra sutil negra
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
   },
   cajaBoton: {
     backgroundColor: '#00bfff',

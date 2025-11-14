@@ -18,17 +18,10 @@ import { RP } from '../../../../utils/constants/routes.constants'
 import { useActivity } from '../../../../hooks/useActivity'
 import { PHASES } from '../../../../utils/constants/phases.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
-
-const MAX_ERRORES = 3
-//Descripcion es texto que se reproduce al iniciar.
+import { useProgress } from '../../../../hooks/useProgress'
 
 // region COMPONENTE
 const Act3A = ({ navigation }) => {
-  const { getActivity } = useActivity()
-  const { title, description, numberOfAttempts, _id } = getActivity(
-    PHASES.association,
-    3
-  )
   console.log('inicio componente')
   const [nivelSuperado, setNivelSuperado] = useState(false)
   const [puntaje, setPuntaje] = useState(0)
@@ -38,11 +31,28 @@ const Act3A = ({ navigation }) => {
   const [estampillasAzules, setEstampillasAzules] = useState(0)
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const [nivelActual, setNivelActual] = useState(0)
-
-  //const TITULO = association.association[0].title
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.association, 3)
+  const { loading, submitProgress, data } = useProgress()
 
   const resetGame = () => {
     if (nivelActual > 0) {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntaje,
+      }
+      console.warn(`❌ Fallaste en nivel ${nivelActual}. Enviando datos:`, body)
+      submitProgress(body)
       const nivelAnterior = nivelActual - 1
       setNivelActual(nivelAnterior)
       if (nivelActual === 1) {
@@ -56,10 +66,21 @@ const Act3A = ({ navigation }) => {
         setPuntaje(puntaje - 1)
       }
     } else {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntaje,
+      }
+      console.warn('❌ Fallaste en nivel 1. Enviando datos:', body)
+      submitProgress(body)
       setPuntaje(0)
       setEstampillasAmarillas(0)
       setEstampillasAzules(0)
       setEstampillasMoradas(0)
+      setStartedAt(new Date().toISOString())
     }
     setErrores(0)
   }
@@ -69,7 +90,7 @@ const Act3A = ({ navigation }) => {
     if (errores > 0 && errores % 4 === 0) {
       mostrarMensaje('¡Intentemos de nuevo!', 2000)
     }
-    if (errores >= MAX_ERRORES) {
+    if (errores >= numberOfAttempts) {
       resetGame()
     }
   }, [errores])
@@ -125,7 +146,7 @@ const Act3A = ({ navigation }) => {
 
             {/* JUEGO */}
             <View style={styles.contenedorActividad}>
-              {errores < MAX_ERRORES && (
+              {errores < numberOfAttempts && (
                 <Juego
                   nivelActual={nivelActual}
                   setNivelActual={setNivelActual}
@@ -142,6 +163,19 @@ const Act3A = ({ navigation }) => {
                   }
                   setNivelSuperado={() => setNivelSuperado(true)}
                   mostrarMensaje={mostrarMensaje}
+                  onGameCompleted={() => {
+                    const finalScore = puntaje + 1
+                    const body = {
+                      _idActivity,
+                      approved: true,
+                      numberOfErrors: errores,
+                      startedAt,
+                      endedAt: new Date().toISOString(),
+                      score: finalScore,
+                    }
+                    console.warn('🎉 Juego completado. Enviando progreso:', body)
+                    submitProgress(body)
+                  }}
                 />
               )}
             </View>
@@ -195,7 +229,7 @@ const Act3A = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/3`}
+                errorText={`${errores}/5`}
               />
             </BlurView>
           </View>

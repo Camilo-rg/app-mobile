@@ -84,6 +84,14 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
   const handleMaxErrors = () => {
     if (currentLevel > 1) {
       // Retroceder al nivel anterior
+      submitProgress({
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score,
+      })
       const previousLevel = currentLevel - 1
       setCurrentLevel(previousLevel)
 
@@ -101,17 +109,12 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
         setScore(calculateScore(newStamps))
         return newStamps
       })
-      // Reset lvl anterior
       setCompletedPairs(0)
-      // Limpiar items dropeados del nivel actual
       setDroppedItems({})
       console.log(`Retrocediendo al nivel ${previousLevel}`)
     } else {
-      // si lvl 1, reini lvl
       setDroppedItems({})
       setCompletedPairs(0)
-
-      // lvl 1, si falla pierde todas las estampillas
       setEarnedStamps({
         amarilla: 0,
         azul: 0,

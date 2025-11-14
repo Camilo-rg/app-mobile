@@ -9,6 +9,9 @@ import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const objetosAprendizaje = [
   {
@@ -51,7 +54,7 @@ const animaciones = {
     iterationCount: 'infinite',
   },
 }
-const MAX_ERROR = 5
+
 const NIVELES_ESTAMPILLAS = {
   0: 'amarilla',
   1: 'azul',
@@ -71,6 +74,15 @@ const Act3S = ({ navigation }) => {
     3: false,
   })
   const [score, setScore] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.selection, 3)
+  const { loading, submitProgress, data } = useProgress()
 
   const estampillasAmarillas = nivelesCompletados[0] ? 1 : 0
   const estampillasAzules = nivelesCompletados[1] ? 1 : 0
@@ -168,6 +180,18 @@ const Act3S = ({ navigation }) => {
       } else {
         // Juego terminado
         ganarEstampilla(currentLevel)
+        const finalScore = score + 1
+
+        const body = {
+          _idActivity,
+          approved: true,
+          numberOfErrors: errores,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: finalScore,
+        }
+        console.warn('🎉 Juego completado. Enviando progreso:', body)
+        submitProgress(body)
         setShowCelebration(true)
         mostrarMensaje('¡Excelente, muy bien hecho!', 2000)
       }
@@ -176,7 +200,17 @@ const Act3S = ({ navigation }) => {
       setErrores(prev => {
         const nuevosErrores = prev + 1
 
-        if (nuevosErrores >= MAX_ERROR) {
+        if (nuevosErrores >= numberOfAttempts) {
+          const body = {
+            _idActivity,
+            approved: false,
+            numberOfErrors: nuevosErrores,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score: score,
+          }
+          console.warn(`❌ Fallaste en nivel ${currentLevel}. Enviando datos:`, body)
+          submitProgress(body)
           if (currentLevel > 0) {
             const nivelAnterior = currentLevel - 1
             perderEstampilla(currentLevel)
@@ -190,6 +224,7 @@ const Act3S = ({ navigation }) => {
             }, 3000)
             setTitleMessage(reiniciarNivel.pregunta)
           } else {
+            setStartedAt(new Date().toISOString())
             perderEstampilla(currentLevel)
             const reiniciarNivel = generarNivelAleatorio()
             setNivelActual(reiniciarNivel)
@@ -217,7 +252,7 @@ const Act3S = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 46, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 3: Selector inteligente</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         {textMessage && !showCelebration && (
@@ -315,7 +350,7 @@ const Act3S = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errores}/${MAX_ERROR}`}
+            errorText={`${errores}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

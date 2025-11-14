@@ -15,6 +15,9 @@ import LottieView from 'lottie-react-native'
 import explo from '../../../../components/Celebration.json'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const imageUrls = [
   require('../../../../assets/ActImg/CajaSala.png'), //0** estrella1
@@ -217,8 +220,6 @@ const animaciones = {
   easing: 'linear',
   iterationCount: 'infinite',
 }
-const MAX_ERRORES = 5
-
 const Act5A = ({ navigation }) => {
   const [shuffledImages, setShuffledImages] = useState([])
   const [foundFragments, setFoundFragments] = useState([])
@@ -233,6 +234,15 @@ const Act5A = ({ navigation }) => {
   const [purpleStampScore, setPurpleStampScore] = useState(0)
   const [errores, setErrores] = useState(0)
   const [totalScore, setTotalScore] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.association, 5)
+  const { loading, submitProgress, data } = useProgress()
 
   useEffect(() => {
     const shuffled = shuffleArray(imageUrls) // Asumiendo que tienes una lista de imageUrls
@@ -330,7 +340,7 @@ const Act5A = ({ navigation }) => {
       console.log('Fragmento incorrecto')
       const newErrores = errores + 1
       setErrores(newErrores)
-      if (newErrores >= MAX_ERRORES) {
+      if (newErrores >= numberOfAttempts) {
         console.log('Maximo error alcanzado reiniciando..')
         reiniciarNivel()
       }
@@ -339,6 +349,16 @@ const Act5A = ({ navigation }) => {
 
   const reiniciarNivel = () => {
     // Reiniciar solo el nivel actual
+    const body = {
+      _idActivity,
+      approved: false,
+      numberOfErrors: errores,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score: totalScore,
+    }
+    console.warn(`❌ Fallaste en nivel ${level}. Enviando datos:`, body)
+    submitProgress(body)
     setErrores(0)
     setSelectedImage(null)
     setAdditionalImages([])
@@ -438,10 +458,20 @@ const Act5A = ({ navigation }) => {
   }, [foundFragments])
 
   useEffect(() => {
-    if (foundFragments.length === 6) {
+    if (foundFragments.length === 6 && !showCelebration) {
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: totalScore,
+      }
+      console.warn('🎉 Juego completado. Enviando progreso:', body)
+      submitProgress(body)
       setShowCelebration(true)
     }
-  }, [foundFragments])
+  }, [foundFragments, showCelebration])
 
   //region PANTALLA
   return (
@@ -450,7 +480,7 @@ const Act5A = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 5: La estrella de Navidad</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View id='Contenedor actividad' style={styles.contenedorActividad}>
@@ -613,7 +643,7 @@ const Act5A = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errores}/${MAX_ERRORES}`}
+            errorText={`${errores}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

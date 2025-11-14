@@ -17,6 +17,9 @@ import styles from './components/style'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import LottieView from 'lottie-react-native'
 import celebracion from '../../../../components/Celebration.json'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const DragAndDropImage = ({ image, onDrop, isActive, resetKey, fixedPosition }) => {
   const position = useRef(new Animated.ValueXY()).current
@@ -148,6 +151,12 @@ const DragAndDropImage = ({ image, onDrop, isActive, resetKey, fixedPosition }) 
     </Animated.View>
   )
 }
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 
 const Act4A = ({ navigation }) => {
   // Arreglo que contiene las mezclas de colores disponibles en la actividad
@@ -250,6 +259,15 @@ const Act4A = ({ navigation }) => {
   })
   const [placedImages, setPlacedImages] = useState({})
   const [showCelebration, setShowCelebration] = useState(false)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.association, 4)
+
+  const { loading, submitProgress, data } = useProgress()
 
   useEffect(() => {
     const { completedImages, gameCompleted } = gameProgress
@@ -299,8 +317,19 @@ const Act4A = ({ navigation }) => {
     gameProgress.level,
     gameProgress.gameCompleted,
   ])
+
   useEffect(() => {
     if (gameProgress.gameCompleted && !showCelebration) {
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: gameProgress.errorCount,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: gameProgress.score,
+      }
+      console.warn('🎉 Juego completado. Enviando progreso:', body)
+      submitProgress(body)
       const celebrationTimer = setTimeout(() => {
         setShowCelebration(true)
       }, 1500)
@@ -445,13 +474,6 @@ const Act4A = ({ navigation }) => {
     return () => clearTimeout(timeoutId)
   }, [gameProgress.level, gameProgress.currentCombination])
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
-
   const isDropInCorrectZone = (dropZone, elementPosition) => {
     if (!dropZone) {
       return false // Retorna false si no se define la zona de drop
@@ -546,9 +568,22 @@ const Act4A = ({ navigation }) => {
         } else {
           resultObject.status = 'Incorrecto'
           const newErrorCount = prev.errorCount + 1
-          if (newErrorCount < 3) {
+          if (newErrorCount < numberOfAttempts) {
             return { ...prev, errorCount: newErrorCount }
           } else {
+            const body = {
+              _idActivity,
+              approved: false,
+              numberOfErrors: newErrorCount,
+              startedAt,
+              endedAt: new Date().toISOString(),
+              score: prev.score,
+            }
+            console.warn(
+              `❌ Fallaste en nivel ${prev.level}. Cambiando combinación. Enviando datos:`,
+              body
+            )
+            submitProgress(body)
             Alert.alert(
               'Cambio de combinación',
               'Has alcanzado el número máximo de intentos.'
@@ -656,7 +691,18 @@ const Act4A = ({ navigation }) => {
           setPlacedImages({})
 
           if (newErrorCount >= 3) {
+            const body = {
+              _idActivity,
+              approved: false,
+              numberOfErrors: 3,
+              startedAt,
+              endedAt: new Date().toISOString(),
+              score: prev.score,
+            }
+            console.warn('❌ Fallaste en nivel 5. Enviando datos:', body)
+            submitProgress(body)
             Alert.alert('Reinicio nivel', 'Intentos alcanzados reiniciando..')
+            setStartedAt(new Date().toISOString())
             return {
               ...prev,
               errorCount: 0,
@@ -708,7 +754,7 @@ const Act4A = ({ navigation }) => {
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.title}>Actividad 4: Experiencias Coloridas</Text>
+            <Text style={styles.title}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             <View style={styles.contenedorActividad}>
@@ -868,7 +914,7 @@ const Act4A = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${gameProgress.errorCount}/3`}
+                errorText={`${gameProgress.errorCount}/5`}
               />
             </BlurView>
           </View>
