@@ -4,15 +4,15 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  StyleSheet,
   Modal,
   ImageBackground,
-  StatusBar,
 } from 'react-native'
 import * as Speech from 'expo-speech'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const celebracion = require('../../../../components/Celebration.json')
 const arrayMainObject = [
@@ -48,41 +48,42 @@ const arrayMainObject = [
     image: require('../../../../assets/ActImg/oso.png'),
   },
 ]
-
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 const Act2D = ({ navigation }) => {
   // Constante de cantidad de errores permitidos
   const errors = 3
-
   const [pointCorrect, setPointCorrect] = useState(1)
   const [pointIncorrect, setPointIncorrect] = useState(0)
-
+  const [stampYellow, setStampYellow] = useState(0)
+  const [stampBlue, setStampBlue] = useState(0)
+  const [stampPurple, setStampPurple] = useState(0)
   const [objectActual, setObjectActual] = useState([])
   const [usedObjects, setUsedObjects] = useState([])
   const [optionsArray, setOptionsArray] = useState([])
-
   const [modalState, setModalState] = useState(false)
-
   const [modalVisible, setModalVisible] = useState(false)
   const [arrowModal, setArrowModal] = useState(false)
-
   const [coloredViews, setColoredViews] = useState([])
   const [correctSelections, setCorrectSelections] = useState([])
 
   useEffect(() => {
     setModalVisible(true)
-    setTimeout(() => {
+    const timeoutId = setTimeout(() => {
       speak(
         'Selecciona las cualidades y características pertenecientes al objeto para que este se termine de formar.'
       )
     }, 1500)
     chooseItems()
-  }, [])
-
-  useEffect(() => {
-    if (objectActual.length) {
-      chooseItems()
+    return () => {
+      clearTimeout(timeoutId)
+      Speech.stop()
     }
-  }, [usedObjects])
+  }, [])
 
   // Función para el comando de voz en español
   const speak = async text => {
@@ -96,7 +97,7 @@ const Act2D = ({ navigation }) => {
 
   // Funcion para retornar un numero random
   const randomIndex = arr => {
-    Math.floor(Math.random() * arr.length)
+    return Math.floor(Math.random() * arr.length)
   }
 
   // Función para retornar elemento random. Espera un array y la cantidad de elementos que quiere que retorne
@@ -145,16 +146,6 @@ const Act2D = ({ navigation }) => {
       (usedObjects.includes(object[0].name) &&
         usedObjects.length < arrayMainObject.length) // Evitar repetidos en usedObjects
     )
-
-    if (pointCorrect - 1 === arrayMainObject.length) {
-      setUsedObjects([])
-      setPointCorrect(1)
-
-      setModalState(true)
-      speak('Felicitaciones! Has completado todos los niveles')
-    }
-
-    // Seleccionar las 3 caracterisiticas correctasr
     const correctOptions = random(object[0].item, 3)
 
     // Seleccionar las 3 caracterisiticas incorrectas
@@ -203,6 +194,20 @@ const Act2D = ({ navigation }) => {
           setPointIncorrect(0)
           setUsedObjects([...usedObjects, objectActual[0].name])
           setCorrectSelections([])
+          if (point - 1 === arrayMainObject.length) {
+            setStampPurple(1)
+            setModalState(true)
+            speak('¡Felicitaciones! Has completado todos los niveles')
+            return
+          }
+          if (point === 2) {
+            setStampYellow(1)
+          } else if (point === 4) {
+            setStampBlue(1)
+          } else {
+            speak(randomLoad(['¡Correcto!', '¡Excelente!', '¡Muy Bien!']))
+          }
+          chooseItems()
         }, 800)
         speak(randomLoad(['Correcto!', 'Excelente!', 'Muy Bien!']))
         setColoredViews(newValue)
@@ -219,11 +224,29 @@ const Act2D = ({ navigation }) => {
       const point = pointCorrect <= 1 ? 1 : pointCorrect - 1
       setPointIncorrect(0)
       setPointCorrect(point)
+      if (point === 2) {
+        setStampYellow(0)
+      } else if (point === 4) {
+        setStampBlue(0)
+      } else if (point === 5) {
+        setStampPurple(0)
+      }
 
       const updatedUsedObjects = [...usedObjects]
       updatedUsedObjects.pop()
       setUsedObjects(updatedUsedObjects)
+      chooseItems()
     }
+  }
+
+  const handleEndActivity = () => {
+    setModalState(false)
+    setPointCorrect(1)
+    setStampYellow(0)
+    setStampBlue(0)
+    setStampPurple(0)
+    setUsedObjects([])
+    navigation.navigate(RP.denomination.three)
   }
 
   // Función para continuar con el juego
@@ -238,23 +261,112 @@ const Act2D = ({ navigation }) => {
   }
   //region PANTALLA
   return (
-    <View style={styles.container}>
-      <StatusBar hidden={true} />
-
-      <Image
-        source={require('../../../../assets/fondo2.png')}
-        style={styles.backgroundImage}
-      />
-      <View
-        style={{
-          marginLeft: 40,
-          alignSelf: 'flex-start',
-          marginBottom: -20,
-        }}
-      >
+    <ImageBackground
+      source={require('../../../../assets/fondo3.png')}
+      style={styles.container}
+    >
+      <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
         <Text style={styles.instructions1}>Actividad 2: Completando Trazos</Text>
       </View>
+      <View style={styles.innerContainer}>
+        <View style={styles.contenedorActividad}>
+          <View styles={styles.contenedorIzq}>
+            <View style={styles.gridMain}>
+              <ImageBackground
+                source={
+                  objectActual.length
+                    ? objectActual[0].image
+                    : require('../../../../assets/ActImg/roca.png')
+                }
+                style={styles.imageBackground}
+                resizeMode='contain'
+              >
+                <View style={styles.gridButtonsMain}>
+                  {[...Array(6)].map((_, index) => (
+                    <View
+                      key={index}
+                      style={[
+                        styles.buttonContainerMain,
+                        {
+                          backgroundColor: coloredViews.includes(index)
+                            ? 'white'
+                            : 'transparent',
+                        },
+                      ]}
+                    ></View>
+                  ))}
+                </View>
+              </ImageBackground>
+            </View>
+          </View>
+          <View style={styles.contenedorDer}>
+            <View style={styles.buttons}>
+              <View style={styles.gridButtons}>
+                {optionsArray.map((option, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={[
+                      styles.buttonContainer,
+                      correctSelections.includes(index) && { opacity: 0 },
+                    ]}
+                    disabled={correctSelections.includes(index)}
+                    onPress={() => handleButton(option, index)}
+                  >
+                    <Text style={styles.buttonText}>{option}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+        </View>
+        <View style={styles.viewPuntaje}>
+          <View>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate(RP.denomination.three)
+              }}
+            >
+              <Text style={styles.txtpuntaje}>PUNTAJE</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.viewScore}>
+            <Text style={{ fontSize: 40 }}>
+              {stampYellow + stampBlue + stampPurple}
+            </Text>
+          </View>
+          <View style={styles.childOverlay}>
+            <Animatable.Image
+              {...(stampYellow > 0 ? animaciones : {})}
+              style={[styles.imagePoint, { opacity: stampYellow > 0 ? 1 : 0.3 }]}
+              source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
+            />
+            <Text style={styles.pointStyle}>X {stampYellow}</Text>
+          </View>
 
+          <View style={styles.childOverlay}>
+            <Animatable.Image
+              {...(stampBlue > 0 ? animaciones : {})}
+              style={[styles.imagePoint, { opacity: stampBlue > 0 ? 1 : 0.3 }]}
+              source={require('../../../../assets/estampillas/estampillaAzul.png')}
+            />
+            <Text style={styles.pointStyle}>X {stampBlue}</Text>
+          </View>
+
+          <View style={styles.childOverlay}>
+            <Animatable.Image
+              {...(stampPurple > 0 ? animaciones : {})}
+              style={[styles.imagePoint, { opacity: stampPurple > 0 ? 1 : 0.3 }]}
+              source={require('../../../../assets/estampillas/estampillaMorada.png')}
+            />
+            <Text style={styles.pointStyle}>X {stampPurple}</Text>
+          </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${pointIncorrect}/${errors}`}
+          />
+        </View>
+      </View>
       <Modal
         animationType='slide'
         transparent={true}
@@ -331,106 +443,6 @@ const Act2D = ({ navigation }) => {
           </Animatable.View>
         </View>
       </Modal>
-      <View style={styles.overlay}>
-        <View>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate(RP.denomination.three)
-            }}
-          >
-            <Text style={styles.txtpuntaje}>PUNTAJE</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.viewScore}>
-          <Text style={{ fontSize: 40 }}>0</Text>
-        </View>
-        <View style={styles.childOverlay}>
-          <Animatable.Image
-            animation='rotate'
-            iterationCount='infinite'
-            duration={3000}
-            source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
-            style={styles.imagePoint}
-          />
-          <Text style={styles.pointStyle}>X {pointCorrect - 1 >= 1 ? 1 : 0}</Text>
-        </View>
-
-        <View style={styles.childOverlay}>
-          <Animatable.Image
-            animation='rotate'
-            iterationCount='infinite'
-            duration={3000}
-            source={require('../../../../assets/estampillas/estampillaAzul.png')}
-            style={styles.imagePoint}
-          />
-          <Text style={styles.pointStyle}>
-            X{' '}
-            {pointCorrect - 1 >= 2 && pointCorrect - 1 <= 3
-              ? pointCorrect - 1
-              : pointCorrect - 1 > 3
-              ? 3
-              : 0}
-          </Text>
-        </View>
-
-        <View style={styles.childOverlay}>
-          <Animatable.Image
-            animation='rotate'
-            iterationCount='infinite'
-            duration={3000}
-            source={require('../../../../assets/estampillas/estampillaMorada.png')}
-            style={styles.imagePoint}
-          />
-          <Text style={styles.pointStyle}>
-            X {pointCorrect - 1 >= 4 ? pointCorrect - 1 : 0}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.gridMain}>
-        <ImageBackground
-          source={
-            objectActual.length
-              ? objectActual[0].image
-              : require('../../../../assets/ActImg/roca.png')
-          }
-          style={styles.imageBackground}
-          resizeMode='contain'
-        >
-          <View style={styles.gridButtonsMain}>
-            {[...Array(6)].map((_, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.buttonContainerMain,
-                  {
-                    backgroundColor: coloredViews.includes(index)
-                      ? 'white'
-                      : 'transparent',
-                  },
-                ]}
-              ></View>
-            ))}
-          </View>
-        </ImageBackground>
-      </View>
-
-      <View style={styles.buttons}>
-        <View style={styles.gridButtons}>
-          {optionsArray.map((option, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[
-                styles.buttonContainer,
-                correctSelections.includes(index) && { opacity: 0 },
-              ]}
-              onPress={() => handleButton(option, index)}
-            >
-              <Text style={styles.buttonText}>{option}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
 
       <Modal
         animationType='slide'
@@ -450,257 +462,14 @@ const Act2D = ({ navigation }) => {
             <Text style={styles.modalMessage}>
               Has completado los niveles con éxito.
             </Text>
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => {
-                setModalState(false)
-                navigation.navigate(RP.denomination.three)
-              }}
-            >
+            <TouchableOpacity style={styles.closeButton} onPress={handleEndActivity}>
               <Text style={styles.closeButtonText}>Aceptar</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-    </View>
+    </ImageBackground>
   )
 }
-
-const styles = StyleSheet.create({
-  // Estilos modal de inicio
-  modalContentMain: {
-    width: '80%',
-    height: '70%',
-    padding: 20,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    alignItems: 'center',
-    elevation: 5,
-  },
-
-  background: {
-    flex: 1,
-  },
-
-  mainModalImg: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  arrowSize: {
-    width: 35,
-    height: 35,
-  },
-
-  // estilos para el Content main
-  container: {
-    flex: 1,
-  },
-  backgroundImage: {
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#228b22',
-    textAlign: 'left',
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 10,
-  },
-  // Estampillas
-  imagePoint: {
-    height: 50,
-    width: 50,
-  },
-  txtpuntaje: {
-    fontSize: 20,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    //margin: 20,
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  overlay: {
-    top: 60,
-    right: 40,
-    borderRadius: 10,
-    padding: 10,
-    position: 'absolute',
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    display: 'flex',
-    gap: 3,
-    alignItems: 'center',
-    //borderWidth: 1,
-  },
-
-  childOverlay: {
-    width: 'max-content',
-    // padding: 15,
-    //backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 100,
-    //borderWidth: 1,
-  },
-
-  pointStyle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#FF5733',
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 3,
-  },
-
-  // Estilos para el objeto en juego
-  gridMain: {
-    position: 'fixed',
-    top: 40,
-    left: 40,
-    width: 300,
-    height: 300,
-    backgroundColor: '#ECF1EC',
-  },
-
-  imageBackground: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  gridButtonsMain: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-
-  buttonContainerMain: {
-    width: '50%',
-    height: 100,
-    borderColor: 'gray',
-    borderWidth: 0.2,
-  },
-
-  // Estilos para los botones de opciones
-  buttons: {
-    position: 'absolute',
-    right: 180,
-    top: 60,
-  },
-
-  gridButtons: {
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    height: '85%',
-    padding: 20,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    width: 280,
-  },
-
-  buttonContainer: {
-    width: 110,
-    marginBottom: 50,
-    backgroundColor: '#F57349',
-    height: 40,
-    borderRadius: 5,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 5,
-  },
-
-  buttonText: {
-    color: 'white',
-    textAlign: 'center',
-    fontWeight: 'bold',
-  },
-
-  // Estilos para modal FINAL
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  modalContent: {
-    width: '50%',
-    padding: 20,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    alignItems: 'center',
-    elevation: 5,
-    position: 'relative',
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  modalMessage: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  closeButton: {
-    padding: 10,
-    backgroundColor: '#4CAF50',
-    borderRadius: 5,
-  },
-  closeButtonText: {
-    color: 'white',
-    fontSize: 16,
-  },
-
-  titleStyle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#F57349',
-    textAlign: 'center',
-    marginBottom: 10,
-    textShadowOffset: { width: 0.5, height: 0.8 },
-    textShadowRadius: 1,
-  },
-  borderStyle: {
-    width: '60%',
-    height: 2,
-    backgroundColor: '#F57349',
-    borderRadius: 2,
-    // marginBottom: 20,
-  },
-  messageStyle: {
-    fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginHorizontal: 10,
-    paddingVertical: 10,
-  },
-  lottieAnimation: {
-    width: 500,
-    height: 500,
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: [{ translateX: -250 }, { translateY: -250 }],
-    zIndex: 0,
-  },
-})
 
 export default Act2D

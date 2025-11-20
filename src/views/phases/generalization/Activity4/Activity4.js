@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   View,
   Image,
@@ -17,7 +17,7 @@ import Parte1 from './components/Parte1'
 import Parte2 from './components/Parte2'
 import Parte3 from './components/Parte3'
 import { RP } from '../../../../utils/constants/routes.constants'
-import * as NavigationBar from 'expo-navigation-bar'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const MAX_ERRORES = 10
 
@@ -32,8 +32,12 @@ const Act4G = ({ navigation }) => {
   const [nivel, setNivel] = useState(0)
 
   useEffect(() => {
-    NavigationBar.setVisibilityAsync('hidden')
-  }, [])
+    console.log('📊 [ACTIVITY4] puntaje changed:', puntaje)
+  }, [puntaje])
+
+  useEffect(() => {
+    console.log('🔊 [ACTIVITY4] textMessage changed:', textMessage)
+  }, [textMessage])
 
   const resetGame = () => {
     setPuntaje(0)
@@ -45,29 +49,47 @@ const Act4G = ({ navigation }) => {
   }
 
   useEffect(() => {
-    if (errores % 4 === 0) mostrarMensaje('¡Intentemos de nuevo!', 2000)
+    if (errores > 0 && errores % 4 === 0)
+      mostrarMensaje('¡Intentemos de nuevo!', 2000)
     if (errores >= MAX_ERRORES) {
       resetGame()
     }
-  }, [errores])
+  }, [errores, mostrarMensaje, resetGame])
 
   //region VOZ
-  const mostrarMensaje = (mensaje, time) => {
+  const mostrarMensaje = useCallback((mensaje, time) => {
+    console.log('📣 mostrarMensaje START:', mensaje, 'at', Date.now())
     setTextMessage(mensaje)
-    Speech.speak(mensaje, {
-      language: 'es-ES',
-      pitch: 1.0,
-      rate: 1.0,
-    })
+    Speech.stop()
     setTimeout(() => {
+      try {
+        Speech.speak(mensaje, {
+          language: 'es-ES',
+          pitch: 1.0,
+          rate: 1.0,
+          onDone: () => {
+            console.log('🔊 Speech.speak DONE')
+          },
+          onError: error => {
+            console.warn('Speech error:', error)
+          },
+        })
+      } catch (error) {
+        console.warn('Speech speak error:', error)
+      }
+    })
+
+    const timer = setTimeout(() => {
+      console.log('📣 mostrarMensaje END at', Date.now())
       setTextMessage('')
     }, time)
-  }
+    return () => clearTimeout(timer)
+  }, [])
 
   // region PANTALLA
   return (
     <ImageBackground source={imagenes.fondo} style={styles.pantalla}>
-      {nivel >= 3 ? (
+      {nivel >= 2 ? (
         <TouchableOpacity
           style={StyleSheet.absoluteFill}
           onPress={() => navigation.navigate(RP.generalization.five)}
@@ -180,22 +202,11 @@ const Act4G = ({ navigation }) => {
                   </View>
                 </View>
               ))}
-              <View style={{ flexDirection: 'row' }}>
-                <Text
-                  style={[styles.txtpuntaje, { fontSize: 18 }, { color: 'red' }]}
-                >
-                  Errores{' '}
-                </Text>
-                <Text
-                  style={[
-                    styles.txtPuntajeInterno,
-                    { fontSize: 20 },
-                    { color: 'red' },
-                  ]}
-                >
-                  x {errores}
-                </Text>
-              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${errores}/${MAX_ERRORES}`}
+              />
             </BlurView>
           </View>
         </>

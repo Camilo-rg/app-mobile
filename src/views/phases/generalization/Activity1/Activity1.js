@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useMemo } from 'react'
 import {
   View,
   StyleSheet,
@@ -12,6 +12,8 @@ import * as Animatable from 'react-native-animatable'
 import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const wait = async time => {
   await new Promise(resolve => setTimeout(resolve, time))
@@ -30,7 +32,6 @@ const speak = message => {
 }
 //region Celebration
 const CelebrationPage = ({ navigation }) => {
-  //const navigation = useNavigation();
   return (
     <TouchableOpacity
       style={StyleSheet.absoluteFill}
@@ -62,6 +63,7 @@ const BuildAsociativeDescriptionGame = ({
   const [isDisabled, setIsDisabled] = useState(false)
   const [object, setObject] = useState({ id: null, question: '', image: null })
   const [selectedImages, setSelectedImages] = useState([])
+  const hasInitializedRef = useRef(false)
 
   const giveWelcome = async () => {
     await speak(
@@ -88,23 +90,17 @@ const BuildAsociativeDescriptionGame = ({
 
   const handlePickImage = id => {
     console.log('Imagen tocada:', id)
-    console.log('Estado isDisabled :', isDisabled)
-    console.log('Validando selección:', id, 'vs', object.id)
     Speech.stop()
     if (isDisabled || selectedImages.includes(id)) {
-      console.log('Interacción bloqueada por isDisabled o imagen ya seleccionada.')
       return
     }
-    console.log('Procesando selección para ID:', id)
     setIsDisabled(true)
 
     if (id !== object.id) {
-      console.log('Respuesta incorrecta.')
       onSelect(false)
       setIsDisabled(false)
       return
     }
-    console.log('Respuesta correcta.')
     setSelectedImages([...selectedImages, id])
     onSelect(true, id)
     setTimeout(() => setIsDisabled(false), 1000)
@@ -117,10 +113,15 @@ const BuildAsociativeDescriptionGame = ({
   }
 
   useEffect(() => {
+    Speech.stop()
+    if (hasInitializedRef.current) return
+    hasInitializedRef.current = true
+
     console.log('Ejecutando build.....')
     build()
     return () => {
       setSelectedImages([])
+      hasInitializedRef.current = false
     }
   }, [config])
 
@@ -163,6 +164,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
   const [correctAsociation, setCorrectAsociation] = useState({})
   const [correctAsociationImage, setCorrectAsociationImage] = useState()
   const [selectedImages, setSelectedImages] = useState([])
+  const hasInitializedRef = useRef(false)
 
   const getImagesArrayAndSort = () => {
     const newImagesArray = config.asociations
@@ -199,6 +201,10 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
   }
 
   useEffect(() => {
+    Speech.stop()
+    if (hasInitializedRef.current) return
+    hasInitializedRef.current = true
+
     console.log('Ejecutando build..ASOCIATIVE')
     build()
     return () => {
@@ -207,15 +213,15 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
       setSelectedImages([])
       setCorrectAsociation({})
       setCorrectAsociationImage(null)
+      hasInitializedRef.current = false
     }
   }, [config])
-
+  /* 
   useEffect(() => {
     console.log('selectedImages:', selectedImages)
-  }, [selectedImages])
+  }, [selectedImages]) */
 
   const handlePickImage = (id, index) => {
-    console.log('Seleccionado:', id, 'Esperado:', correctAsociation.id)
     Speech.stop()
     if (Array.isArray(selectedImages) && selectedImages.includes(index)) return
     if (correctAsociation.id !== id) {
@@ -294,6 +300,13 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
     </View>
   )
 }
+
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
 //region ACTN
 const Act1G = ({ navigation }) => {
   const [index, setIndex] = useState(0)
@@ -348,7 +361,7 @@ const Act1G = ({ navigation }) => {
       console.log('Se alcanzó el límite de errores. No se suman estampillas.')
       setCorrects(0)
       setIncorrects(0)
-      return // Salimos de la función sin sumar estampillas
+      return
     }
     if (corrects == 0) {
       setInsigniesScore(prev => {
@@ -434,88 +447,88 @@ const Act1G = ({ navigation }) => {
     }
   }, [])
 
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
-  }
-
-  const config = [
-    {
-      levelTitle: 'Medio de transporte correcto',
-      objects: [
-        {
-          id: 1,
-          image: require('../../../../assets/ActImg/bus.png'),
-          question:
-            'Seleccione el medio de transporte que se usa comúnmente para viajar en una ciudad',
-        },
-        {
-          id: 2,
-          image: require('../../../../assets/ActImg/ambulance.png'),
-          question: 'Seleccione el medio de transporte con el que iría al hospital',
-        },
-        {
-          id: 3,
-          image: require('../../../../assets/ActImg/boat.png'),
-          question:
-            'Seleccione el medio de transporte que se utiliza para navegar en el agua',
-        },
-      ],
-    },
-    {
-      levelTitle: 'Seleccione a la persona con la profesion que se describe',
-      objects: [
-        {
-          id: 1,
-          image: require('../../../../assets/ActImg/doctor.png'),
-          question:
-            'Ayuda a las personas cuando están enfermas, duerme poco y es muy amable',
-        },
-        {
-          id: 2,
-          image: require('../../../../assets/ActImg/teacher.png'),
-          question:
-            'Ayuda a las personas a aprender, tiene paciencia y es muy sabio',
-        },
-        {
-          id: 3,
-          image: require('../../../../assets/ActImg/boat-captain.png'),
-          question: 'Dirige un barco, tiene mucha experiencia y es responsable',
-        },
-      ],
-    },
-  ]
-
-  const asociationsConfig = {
-    asociations: [
+  const config = useMemo(
+    () => [
       {
-        id: 1,
-        images: [
-          require('../../../../assets/ActImg/ambulance.png'),
-          require('../../../../assets/ActImg/doctor.png'),
+        levelTitle: 'Medio de transporte correcto',
+        objects: [
+          {
+            id: 1,
+            image: require('../../../../assets/ActImg/bus.png'),
+            question:
+              'Seleccione el medio de transporte que se usa comúnmente para viajar en una ciudad',
+          },
+          {
+            id: 2,
+            image: require('../../../../assets/ActImg/ambulance.png'),
+            question:
+              'Seleccione el medio de transporte con el que iría al hospital',
+          },
+          {
+            id: 3,
+            image: require('../../../../assets/ActImg/boat.png'),
+            question:
+              'Seleccione el medio de transporte que se utiliza para navegar en el agua',
+          },
         ],
-        placeImage: require('../../../../assets/ActImg/hospital.png'),
       },
       {
-        id: 2,
-        images: [
-          require('../../../../assets/ActImg/bus.png'),
-          require('../../../../assets/ActImg/teacher.png'),
+        levelTitle: 'Seleccione a la persona con la profesion que se describe',
+        objects: [
+          {
+            id: 1,
+            image: require('../../../../assets/ActImg/doctor.png'),
+            question:
+              'Ayuda a las personas cuando están enfermas, duerme poco y es muy amable',
+          },
+          {
+            id: 2,
+            image: require('../../../../assets/ActImg/teacher.png'),
+            question:
+              'Ayuda a las personas a aprender, tiene paciencia y es muy sabio',
+          },
+          {
+            id: 3,
+            image: require('../../../../assets/ActImg/boat-captain.png'),
+            question: 'Dirige un barco, tiene mucha experiencia y es responsable',
+          },
         ],
-        placeImage: require('../../../../assets/ActImg/school.png'),
-      },
-      {
-        id: 3,
-        images: [
-          require('../../../../assets/ActImg/boat.png'),
-          require('../../../../assets/ActImg/boat-captain.png'),
-        ],
-        placeImage: require('../../../../assets/ActImg/boat-place.png'),
       },
     ],
-  }
+    []
+  )
+
+  const asociationsConfig = useMemo(
+    () => ({
+      asociations: [
+        {
+          id: 1,
+          images: [
+            require('../../../../assets/ActImg/ambulance.png'),
+            require('../../../../assets/ActImg/doctor.png'),
+          ],
+          placeImage: require('../../../../assets/ActImg/hospital.png'),
+        },
+        {
+          id: 2,
+          images: [
+            require('../../../../assets/ActImg/bus.png'),
+            require('../../../../assets/ActImg/teacher.png'),
+          ],
+          placeImage: require('../../../../assets/ActImg/school.png'),
+        },
+        {
+          id: 3,
+          images: [
+            require('../../../../assets/ActImg/boat.png'),
+            require('../../../../assets/ActImg/boat-captain.png'),
+          ],
+          placeImage: require('../../../../assets/ActImg/boat-place.png'),
+        },
+      ],
+    }),
+    []
+  )
 
   const handleShake = (ref, duration = 800) => {
     if (ref && typeof ref.shake === 'function') {
@@ -531,18 +544,18 @@ const Act1G = ({ navigation }) => {
 
   const levels = [
     <BuildAsociativeDescriptionGame
-      key={`level-1`}
+      key={`level-1-${pushKey}`}
       config={config[0]}
       onSelect={handleResponse}
       enableWelcome={pushKey == 0}
     />,
     <BuildAsociativeDescriptionGame
-      key={`level-2`}
+      key={`level-2-${pushKey}`}
       config={config[1]}
       onSelect={handleResponse}
     />,
     <BuildAsociativeImagesGame
-      key={`level-3`}
+      key={`level-3-${pushKey}`}
       config={asociationsConfig}
       onSelect={giveCorrectMessage}
       onWin={handleResponse}
@@ -565,13 +578,6 @@ const Act1G = ({ navigation }) => {
     >
       <View style={styles.header}>
         <Text style={styles.instructions1}>Actividad 1: Eligiendo Sabiamente</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Image
-            source={require('../../../../assets/ActImg/error-icon.png')}
-            style={styles.errorIcon}
-          />
-          <Text style={styles.errorText}>{errorCount}/10</Text>
-        </View>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -616,173 +622,15 @@ const Act1G = ({ navigation }) => {
               </View>
             </View>
           ))}
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/10`}
+          />
         </BlurView>
       </View>
     </ImageBackground>
   )
 }
-
-//region STYLES
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#da70d6',
-    textAlign: 'left',
-  },
-  innerContainer: {
-    //backgroundColor: 'gray',
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flexDirection: 'row',
-    flex: 0.78,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-    alignContent: 'space-between',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  cajaBoton: {
-    backgroundColor: '#00bfff',
-    borderRadius: 30,
-    paddingVertical: 1,
-    width: 50,
-  },
-  TextoBoton: {
-    textAlign: 'center',
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  questionContainer: {
-    width: '100%',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
-  },
-  imageOption: {
-    width: 110,
-    height: 110,
-    margin: 10,
-    borderWidth: 3,
-    borderColor: 'transparent',
-  },
-  imageContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
-    flexWrap: 'wrap',
-    height: 'auto',
-  },
-  question: {
-    fontFamily: 'Ocean',
-    textAlign: 'center',
-  },
-  errorIcon: {
-    width: 42,
-    height: 40,
-    marginRight: 10,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#d32f2f',
-  },
-  header: {
-    marginLeft: 40,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    width: '90%',
-    marginBottom: 5,
-  },
-  smallImageOption: {
-    width: 65,
-    height: 65,
-    margin: 10,
-    borderWidth: 3,
-    borderColor: 'transparent',
-  },
-  smallImageContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '45%',
-    flexWrap: 'wrap',
-    height: 'auto',
-  },
-  disabledImage: {
-    opacity: 0.5,
-    borderWidth: 2,
-    borderColor: 'gray',
-  },
-  celebrationContainer: {
-    flex: 1,
-    backgroundColor: '#F9F8FD',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  celebrationAnimation: {
-    width: 300,
-    height: 300,
-    position: 'absolute',
-  },
-  congratsText: {
-    fontSize: 32,
-    color: '#FF6F61',
-    textAlign: 'center',
-    marginTop: 20,
-    fontFamily: 'Ocean',
-  },
-  subText: {
-    fontSize: 20,
-    color: '#555',
-    textAlign: 'center',
-    marginTop: 10,
-    fontFamily: 'Ocean',
-  },
-})
 
 export default Act1G

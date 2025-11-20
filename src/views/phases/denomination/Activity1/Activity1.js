@@ -4,7 +4,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  StyleSheet,
   Modal,
   ImageBackground,
   StatusBar,
@@ -15,6 +14,8 @@ import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const celebracion = require('../../../../components/Celebration.json')
 
@@ -114,6 +115,12 @@ const Act1D = ({ navigation }) => {
   const [modalState, setModalState] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
   const [arrowModal, setArrowModal] = useState(false)
+  const [stamps, setStamps] = useState({
+    yellow: false,
+    blue: false,
+    purple: false,
+  })
+  const [score, setScore] = useState(0)
 
   useEffect(() => {
     loadLevelAnimals()
@@ -121,7 +128,6 @@ const Act1D = ({ navigation }) => {
 
   useEffect(() => {
     setModalVisible(true)
-
     setTimeout(() => {
       speak(
         'Vamos a jugar a La granja y sus Animales!. Presiona los audios que se encuentran en la bolsa 1 por 1 y selecciona a qué animal pertenece la característica'
@@ -129,12 +135,21 @@ const Act1D = ({ navigation }) => {
     }, 1500)
   }, [])
 
+  useEffect(() => {
+    const yellowPoints = stamps.yellow ? 1 : 0
+    const bluePoints = stamps.blue ? 1 : 0
+    const purplePoints = stamps.purple ? 1 : 0
+
+    const totalScore = yellowPoints + bluePoints + purplePoints
+    setScore(totalScore)
+  }, [stamps])
+
   // Función para cargar algo randmon
   const random = arr => arr[Math.floor(Math.random() * arr.length)]
 
   // SECCIN DE LOGICA Y FUNCIONALIDAD PRINCIPAL
   const loadLevelAnimals = () => {
-    const numAnimals = level * 2
+    const numAnimals = level * 3
     const selectedAnimals = allAnimals
       .sort(() => 0.5 - Math.random())
       .slice(0, numAnimals)
@@ -218,29 +233,46 @@ const Act1D = ({ navigation }) => {
         nextLevel()
       }
     } else {
+      setIsAnimalSelectionAllowed(false)
       speak('Inténtalo de nuevo!')
-      setErrorCount(errorCount + 1)
-      if (errorCount >= 24) {
+      const newErrors = errorCount + 1
+      setErrorCount(newErrors)
+      if (newErrors >= 5) {
         if (level === 1) {
           loadLevelAnimals()
         } else {
+          if (level === 2) {
+            setStamps(prev => ({ ...prev, yellow: false }))
+          } else if (level === 3) {
+            setStamps(prev => ({ ...prev, blue: false }))
+          }
           setLevel(level - 1)
           setErrorCount(0)
         }
+      } else {
+        setTimeout(() => {
+          setIsAnimalSelectionAllowed(true)
+        }, 1000) // 1 segundo de delay
       }
     }
   }
 
   const nextLevel = () => {
-    setLevel(level + 1)
-    if (level >= 6) {
+    const newLevel = level + 1
+    if (level === 1) {
+      setStamps(prev => ({ ...prev, yellow: true }))
+    } else if (level === 2) {
+      setStamps(prev => ({ ...prev, blue: true }))
+    } else if (level === 3) {
+      setStamps(prev => ({ ...prev, purple: true }))
+    }
+    if (level >= 3) {
       setModalState(true)
       setLevel(1)
     } else {
-      setLevel(level + 1)
+      setLevel(newLevel)
+      setErrorCount(0)
     }
-    setErrorCount(0)
-    loadLevelAnimals() // Cargar nuevos animales para el siguiente nivel
   }
 
   // Agrupar animales en filas y columnas
@@ -262,9 +294,7 @@ const Act1D = ({ navigation }) => {
   const startGame = (value = null) => {
     if (arrowModal || value) {
       Speech.stop()
-
       speak('Excelente!... Vamos a jugar!')
-
       setModalVisible(false)
     }
   }
@@ -277,9 +307,8 @@ const Act1D = ({ navigation }) => {
     >
       <View
         style={{
-          marginLeft: 40,
+          marginLeft: 45,
           alignSelf: 'flex-start',
-          marginBottom: -20,
         }}
       >
         <Text style={styles.instructions1}>
@@ -403,24 +432,7 @@ const Act1D = ({ navigation }) => {
               </Animatable.View>
             </View>
           </Modal>
-          <View style={styles.overlay}>
-            {/* <View style={styles.childOverlay}>
-                            <Image
-                                source={
-                                    animalCorrect <= 4 || level <= 2
-                                        ? require('../../../../assets/estampillas/estampillaAmarilla.png')
-                                        : animalCorrect <= 8 || level <= 4
-                                        ? require('../../../../assets/estampillas/estampillaAzul.png')
-                                        : require('../../../../assets/estampillas/estampillaMorada.png')
-                                }
-                                style={{ width: 70, height: 70 }}
-                            />
-                            {/* <Text>anm: {animalCorrect}</Text> */}
-            {/* <Text>lev: {level}</Text> */}
-            {/* <Text>Errores: {errorCount}</Text> 
-                        </View> */}
-          </View>
-
+          <View style={styles.overlay}></View>
           <View style={styles.animalGrid}>
             {getGrid(currentAnimals, 4).map((row, rowIndex) => (
               <View key={rowIndex} style={styles.animalRow}>
@@ -460,7 +472,7 @@ const Act1D = ({ navigation }) => {
                   >
                     <Image
                       source={require('../../../../assets/bocina.png')}
-                      style={{ width: 15, height: 15 }}
+                      style={styles.bocinaImage}
                     />
                   </TouchableOpacity>
                 ))}
@@ -510,309 +522,62 @@ const Act1D = ({ navigation }) => {
             </View>
           </TouchableOpacity>
           <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>0</Text>
+            <Text style={{ fontSize: 40 }}>{score}</Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(stamps.yellow > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: stamps.yellow > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{stamps.yellow ? 1 : 0}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(stamps.blue > 0 ? animaciones : {})}
+                style={[styles.estampillas, { opacity: stamps.blue > 0 ? 1 : 0.3 }]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{stamps.blue ? 1 : 0}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(stamps.purple > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  { opacity: stamps.purple > 0 ? 1 : 0.3 },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaMorada.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{stamps.purple ? 1 : 0}</Text>
             </View>
           </View>
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/5`}
+          />
         </BlurView>
       </View>
     </ImageBackground>
   )
 }
-
-const styles = StyleSheet.create({
-  // Estilos modal de inicio
-  modalContentAnimal: {
-    width: '80%',
-    height: '90%',
-    padding: 20,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    alignItems: 'center',
-    elevation: 5,
-  },
-
-  background: {
-    flex: 1,
-    marginBottom: 20,
-  },
-
-  animalModalImg: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingHorizontal: 70,
-  },
-
-  soundImageModal: {
-    width: 25,
-    height: 25,
-  },
-
-  containerBocinaModal: {
-    padding: 10,
-    backgroundColor: 'white',
-    borderRadius: 100,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.5,
-    elevation: 5,
-  },
-
-  // estilos para el content
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  innerContainer: {
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flexDirection: 'row',
-    flex: 0.78,
-    //backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-    alignContent: 'space-between',
-    //borderWidth: 1,
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    margin: 15,
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 22,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  backgroundImage: {
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-    resizeMode: 'contain',
-    borderRadius: 30,
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#00bfff',
-    textAlign: 'left',
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 10,
-  },
-  // Estampillas
-  overlay: {
-    // width: 200,
-    // backgroundColor: 'red',
-    position: 'absolute',
-    top: 15,
-    right: 0,
-    padding: 10,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-end',
-  },
-  childOverlay: {
-    // width: ,
-    padding: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 100,
-  },
-
-  // Estilos de los animales
-  animalGrid: {
-    flex: 0.72,
-    marginTop: 70,
-    marginBottom: 20,
-    marginLeft: 10,
-    flexDirection: 'column',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    //borderWidth: 1,
-  },
-  animalRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-between',
-    marginVertical: 5,
-    //borderWidth: 1,
-  },
-  animalContainer: {
-    width: '19%',
-    alignItems: 'center',
-    marginHorizontal: '1%',
-    flexWrap: 'wrap',
-    //borderWidth: 1,
-  },
-  animalImage: {
-    width: 70,
-    height: 70,
-    resizeMode: 'contain',
-  },
-
-  // Estilos para bocinas
-  soundButtons: {
-    position: 'absolute',
-    flexDirection: 'column',
-    flexWrap: 'wrap',
-    right: 20,
-    gap: 5,
-    bottom: 30,
-  },
-  soundIcon: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#D3D3D3',
-    width: 38,
-    height: 38,
-    marginStart: 15,
-    padding: 8,
-    borderRadius: 100,
-  },
-
-  // Estilos para modal FINAL
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  modalContent: {
-    width: '50%',
-    padding: 20,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    alignItems: 'center',
-    elevation: 5,
-    position: 'relative',
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    zIndex: 1,
-  },
-  modalMessage: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 20,
-    zIndex: 1,
-  },
-  closeButton: {
-    padding: 10,
-    backgroundColor: '#4CAF50',
-    borderRadius: 5,
-    zIndex: 1,
-  },
-  closeButtonText: {
-    color: 'white',
-    fontSize: 16,
-  },
-
-  titleStyle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#4a90e2',
-    textAlign: 'center',
-    marginBottom: 10,
-    textShadowOffset: { width: 0.5, height: 0.8 },
-    textShadowRadius: 1,
-  },
-  borderStyle: {
-    width: '60%',
-    height: 2,
-    backgroundColor: '#4a90e2',
-    borderRadius: 2,
-    // marginBottom: 20,
-  },
-  messageStyle: {
-    fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginHorizontal: 10,
-    paddingVertical: 10,
-  },
-  lottieAnimation: {
-    width: 500,
-    height: 500,
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: [{ translateX: -250 }, { translateY: -250 }],
-    zIndex: 0,
-  },
-})
 
 export default Act1D

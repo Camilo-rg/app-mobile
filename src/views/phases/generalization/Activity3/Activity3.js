@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   View,
   StyleSheet,
@@ -13,6 +13,7 @@ import * as Speech from 'expo-speech'
 import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/style'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const animaciones = {
   rotar: {
@@ -45,6 +46,8 @@ const Act3G = ({ navigation }) => {
   const [totalScore, setTotalScore] = useState(0)
   const [showCelebration, setShowCelebration] = useState(false)
   const [showArrow, setShowArrow] = useState(true)
+  const lottieRef = useRef(null)
+  const isMounted = useRef(true)
 
   const mensaje = message => {
     return new Promise((resolve, reject) => {
@@ -59,7 +62,16 @@ const Act3G = ({ navigation }) => {
   }
 
   useEffect(() => {
-    mensaje('Toca la bocina y seleciona el tarro correspondiente', 500)
+    mensaje('Toca la bocina y seleciona el tarro correspondiente')
+    return () => {
+      Speech.stop()
+      isMounted.current = false
+      if (lottieRef.current) {
+        lottieRef.current.pause()
+      }
+
+      console.log('🧹 Activity3 limpiada correctamente')
+    }
   }, [])
 
   const handleLayout = event => {
@@ -68,17 +80,31 @@ const Act3G = ({ navigation }) => {
   }
 
   const CelebrationPage = ({ navigation }) => {
-    //const navigation = useNavigation();
+    const lottieRef = useRef(null) // ✅ NUEVO: referencia
+
+    useEffect(() => {
+      return () => {
+        // ✅ Pausar animación al desmontar
+        if (lottieRef.current) {
+          lottieRef.current.pause()
+        }
+      }
+    }, [])
+
     return (
       <TouchableOpacity
         style={StyleSheet.absoluteFill}
-        onPress={() => navigation.navigate(RP.generalization.four)}
+        onPress={() => {
+          Speech.stop()
+          navigation.navigate(RP.generalization.four)
+        }}
       >
         <View style={styles.celebrationContainer}>
           <LottieView
+            ref={lottieRef}
             source={require('../../../../components/Celebration.json')}
             autoPlay
-            loop
+            loop={false}
             style={styles.celebrationAnimation}
           />
 
@@ -246,15 +272,6 @@ const Act3G = ({ navigation }) => {
     >
       <View style={styles.header}>
         <Text style={styles.instructions1}>Actividad 3: Tarros Coloridos</Text>
-        <View
-          style={{ flexDirection: 'row', alignItems: 'center', marginRight: 30 }}
-        >
-          <Image
-            source={require('../../../../assets/ActImg/error-icon.png')}
-            style={styles.errorIcon}
-          />
-          <Text style={styles.errorText}>0/10</Text>
-        </View>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -420,6 +437,11 @@ const Act3G = ({ navigation }) => {
               </View>
             </View>
           ))}
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`0/10`}
+          />
         </View>
       </View>
       {currentInstruction && (

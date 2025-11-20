@@ -1,6 +1,8 @@
+import { URL_FRONT } from './environment.constants'
+
 export const RP = {
   login: 'login',
-  signup: 'http://192.168.0.105:5173/register',
+  signup: URL_FRONT,
   phases: 'phases',
   signUpPlayer: 'signUp-player',
   listPlayers: 'list-players',

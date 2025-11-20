@@ -1,97 +1,99 @@
-import React, { useEffect, useState } from "react";
-import { Image, ImageBackground, View } from "react-native";
-import * as Animatable from "react-native-animatable";
-import { DragDropContextProvider, Draggable, Droppable } from "./dragAndDrope";
-import { animaciones, imagenes } from "./assets";
-import styles from "./styles";
+import React, { useCallback, useEffect, useState } from 'react'
+import { Image, ImageBackground, View } from 'react-native'
+import * as Animatable from 'react-native-animatable'
+import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
+import { animaciones, imagenes } from './assets'
+import styles from './styles'
 
 // Lista de basura
 const basura = [
-    { nombre: "basura1", imagen: imagenes.basura1, cordX: 25, cordY: 45 },
-    { nombre: "basura2", imagen: imagenes.basura2, cordX: 60, cordY: 60 },
-    { nombre: "basura3", imagen: imagenes.basura3, cordX: 35, cordY: 55 },
-    { nombre: "basura4", imagen: imagenes.basura4, cordX: 55, cordY: 80 },
-    { nombre: "basura5", imagen: imagenes.basura5, cordX: 50, cordY: 45 },
-    { nombre: "basura6", imagen: imagenes.basura6, cordX: 35, cordY: 80 },
-];
+  { nombre: 'basura1', imagen: imagenes.basura1, cordX: 25, cordY: 45 },
+  { nombre: 'basura2', imagen: imagenes.basura2, cordX: 60, cordY: 60 },
+  { nombre: 'basura3', imagen: imagenes.basura3, cordX: 35, cordY: 55 },
+  { nombre: 'basura4', imagen: imagenes.basura4, cordX: 55, cordY: 80 },
+  { nombre: 'basura5', imagen: imagenes.basura5, cordX: 50, cordY: 45 },
+  { nombre: 'basura6', imagen: imagenes.basura6, cordX: 35, cordY: 80 },
+]
 
-const MENSAJE_INICIAL = "Ayuda a Paula y Jesús a limpiar la pista para poder patinar";
-const MENSAJE_INICIAL_2 = "Arrastra la basura hacia la caneca";
-const MENSAJE_COMPLETADO = "¡Bien hecho!";
+const MENSAJE_INICIAL = 'Ayuda a Paula y Jesús a limpiar la pista para poder patinar'
+const MENSAJE_INICIAL_2 = 'Arrastra la basura hacia la caneca'
+const MENSAJE_COMPLETADO = '¡Bien hecho!'
 
-const Parte3 = (props) => {
-  const [basuraItems, setBasuraItems] = useState(basura);
+const Parte3 = props => {
+  const [basuraItems, setBasuraItems] = useState(basura)
 
   useEffect(() => {
-    props.mostrarMensaje(MENSAJE_INICIAL, 4000);
+    props.mostrarMensaje(MENSAJE_INICIAL, 4000)
     setTimeout(() => {
-      props.mostrarMensaje(MENSAJE_INICIAL_2, 3500);
-    }, 4100);
-  }, []);
+      props.mostrarMensaje(MENSAJE_INICIAL_2, 3500)
+    }, 4100)
+  }, [])
 
   const handleDropFail = (item, droppableId) => {
-    props.aumentarErrores();
-  };
+    props.aumentarErrores()
+  }
 
-  const handleDrop = (item, droppableId) => {
-    props.aumentarPuntaje();
+  const handleDrop = useCallback(
+    (item, droppableId) => {
+      props.aumentarPuntaje()
+      setBasuraItems(prev => {
+        const nuevosItems = prev.filter(basura => basura.nombre !== item.nombre)
 
-    const nuevosItems = basuraItems.filter(
-      (basura) => basura.nombre !== item.nombre
-    );
-    setBasuraItems(nuevosItems);
+        if (nuevosItems.length === 0) {
+          props.mostrarMensaje(MENSAJE_COMPLETADO, 2000)
+          props.aumentarEstampillasMoradas()
+          const timer = setTimeout(() => props.setNivelSuperado(), 2000)
+          setTimeout(() => clearTimeout(timer), 2000)
+        }
 
-    if (nuevosItems.length === 0) {
-      props.mostrarMensaje(MENSAJE_COMPLETADO, 2000);
-      props.aumentarEstampillasMoradas();
-      setTimeout(() => {
-        props.setNivelSuperado();
-      }, 2000);
-    }
-  };
+        return nuevosItems
+      })
+    },
+    [props]
+  )
 
   return (
-    <DragDropContextProvider style={{ height: "100%", width: "100%" }}>
+    <DragDropContextProvider style={{ height: '100%', width: '100%' }}>
       <ImageBackground
         style={styles.juego3}
         source={imagenes.fondoPistaSucia}
-        resizeMode="cover"
+        resizeMode='cover'
       >
         {/* caneca de basura */}
         <Droppable
-          id="caneca"
-          droppableId={"caneca"}
+          id='caneca'
+          droppableId={'caneca'}
           style={{
-            width: "20%",
+            width: '20%',
             aspectRatio: 0.8,
-            position: "absolute",
-            right: "0%",
-            bottom: "0%",
+            position: 'absolute',
+            right: '0%',
+            bottom: '0%',
           }}
         >
           <Image
             source={imagenes.caneca}
             style={{
-              width: "100%",
-              height: "100%",
-              resizeMode: "stretch",
+              width: '100%',
+              height: '100%',
+              resizeMode: 'stretch',
             }}
           />
         </Droppable>
 
         {/* Items de la basura*/}
-        {basuraItems.map((item) => (
+        {basuraItems.map(item => (
           <Draggable
             key={item.nombre}
             item={{ nombre: item.nombre }}
-            targetId={"caneca"}
+            targetId={'caneca'}
             onDrop={handleDrop}
             onDropFail={handleDropFail}
             style={{
-              resizeMode: "contain",
+              resizeMode: 'contain',
               aspectRatio: 1.6,
-              width: "20%",
-              position: "absolute",
+              width: '20%',
+              position: 'absolute',
               left: `${item.cordX}%`,
               top: `${item.cordY}%`,
               borderRadius: 20,
@@ -100,7 +102,7 @@ const Parte3 = (props) => {
             <Animatable.Image
               {...animaciones.pulso}
               source={item.imagen}
-              style={{ width: "100%", height: "100%", resizeMode: "contain" }}
+              style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
             />
           </Draggable>
         ))}
@@ -110,10 +112,10 @@ const Parte3 = (props) => {
           <Image
             source={imagenes.paula_patinando2}
             style={{
-              height: "50%",
-              width: "auto",
+              height: '50%',
+              width: 'auto',
               aspectRatio: 0.5,
-              resizeMode: "contain",
+              resizeMode: 'contain',
             }}
           />
         </View>
@@ -123,16 +125,16 @@ const Parte3 = (props) => {
           <Image
             source={imagenes.jesus_patinando2}
             style={{
-              height: "50%",
-              width: "auto",
+              height: '50%',
+              width: 'auto',
               aspectRatio: 0.6,
-              resizeMode: "contain",
+              resizeMode: 'contain',
             }}
           />
         </View>
       </ImageBackground>
     </DragDropContextProvider>
-  );
-};
+  )
+}
 
-export default Parte3;
+export default Parte3

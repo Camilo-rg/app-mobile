@@ -1,115 +1,122 @@
-import React, { useEffect, useState } from "react";
-import { Image, ImageBackground, Text, View } from "react-native";
-import * as Animatable from "react-native-animatable";
-import { DragDropContextProvider, Draggable, Droppable } from "./dragAndDrope";
-import { animaciones, imagenes } from "./assets";
-import styles from "./styles";
-import AnimedImage from "./AnimedImage";
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Image, ImageBackground, Text, View } from 'react-native'
+import * as Animatable from 'react-native-animatable'
+import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
+import { animaciones, imagenes } from './assets'
+import styles from './styles'
+import AnimedImage from './AnimedImage'
 
 const paula = [
-  { nombre: "hamburguesa", imagen: imagenes.hamburguesa },
-  { nombre: "agua", imagen: imagenes.agua },
-];
+  { nombre: 'hamburguesa', imagen: imagenes.hamburguesa },
+  { nombre: 'agua', imagen: imagenes.agua },
+]
 
 const jesus = [
-  { nombre: "pizza", imagen: imagenes.pizza },
-  { nombre: "soda", imagen: imagenes.soda },
-];
+  { nombre: 'pizza', imagen: imagenes.pizza },
+  { nombre: 'soda', imagen: imagenes.soda },
+]
 
 const menu = [
   [
-    { nombre: "hamburguesa", imagen: imagenes.hamburguesa },
-    { nombre: "soda", imagen: imagenes.soda },
+    { nombre: 'hamburguesa', imagen: imagenes.hamburguesa },
+    { nombre: 'soda', imagen: imagenes.soda },
   ],
   [
-    { nombre: "pizza", imagen: imagenes.pizza },
-    { nombre: "batido", imagen: imagenes.batido },
+    { nombre: 'pizza', imagen: imagenes.pizza },
+    { nombre: 'batido', imagen: imagenes.batido },
   ],
   [
-    { nombre: "hotdog", imagen: imagenes.hotdog },
-    { nombre: "agua", imagen: imagenes.agua },
+    { nombre: 'hotdog', imagen: imagenes.hotdog },
+    { nombre: 'agua', imagen: imagenes.agua },
   ],
-];
+]
 
-const MENSAJE_INICIAL = "Ayuda a Paula y Jesús a tomar su pedido para la cena.";
-const MENSAJE_INICIAL_2 = "Arrastra el pedido del mesero hacia ellos. ";
-const MENSAJE_COMPLETADO = "¡Bien hecho!";
+const MENSAJE_INICIAL = 'Ayuda a Paula y Jesús a tomar su pedido para la cena.'
+const MENSAJE_INICIAL_2 = 'Arrastra el pedido del mesero hacia ellos. '
+const MENSAJE_COMPLETADO = '¡Bien hecho!'
 
-const Parte1 = (props) => {
-  const [menuItems, setMenuItems] = useState(menu);
-  const [paulaItems, setPaulaItems] = useState(paula);
-  const [jesusItems, setJesusItems] = useState(jesus);
-  const [triggerJesus, setTriggerJesus] = useState(false);
-  const [triggerPaula, setTriggerPaula] = useState(false);
+const Parte1 = props => {
+  const [menuItems, setMenuItems] = useState(menu)
+  const [paulaItems, setPaulaItems] = useState(paula)
+  const [jesusItems, setJesusItems] = useState(jesus)
+  const [triggerJesus, setTriggerJesus] = useState(false)
+  const [triggerPaula, setTriggerPaula] = useState(false)
+  const paulaItemsRef = useRef(paula)
+  const jesusItemsRef = useRef(jesus)
 
   useEffect(() => {
-    props.mostrarMensaje(MENSAJE_INICIAL, 4000);
-    setTimeout(() => {
-      props.mostrarMensaje(MENSAJE_INICIAL_2, 3500);
-    }, 4100);
-  }, []);
+    paulaItemsRef.current = paulaItems
+  }, [paulaItems])
 
-  const handleDropFail = (item, droppableId) => {
-    const [nombre] = droppableId;
-    if (nombre === "paula") setTriggerPaula(true);
-    if (nombre === "jesus") setTriggerJesus(true);
-    props.aumentarErrores();
-  };
+  useEffect(() => {
+    jesusItemsRef.current = jesusItems
+  }, [jesusItems])
 
-  const handleDrop = (item, droppableId) => {
-    props.aumentarPuntaje(1);
+  useEffect(() => {
+    props.mostrarMensaje(MENSAJE_INICIAL, 4000)
+    const timer = setTimeout(() => {
+      props.mostrarMensaje(MENSAJE_INICIAL_2, 3500)
+    }, 4100)
 
-    // Remueve el item del menú
-    const newItems = menuItems.map((combo) => {
-      return combo.filter((i) => {
-        return !(i?.nombre === item.nombre);
-      });
-    });
+    return () => clearTimeout(timer)
+  }, [])
 
-    setMenuItems(newItems);
+  const handleDropFail = useCallback(
+    (item, droppableId) => {
+      const [nombre] = droppableId
+      if (nombre === 'paula') setTriggerPaula(true)
+      if (nombre === 'jesus') setTriggerJesus(true)
+      props.aumentarErrores()
+    },
+    [props.aumentarErrores]
+  )
+  console.log('DROP INICIADO', Date.now())
+  const handleDrop = useCallback(
+    (item, droppableId) => {
+      console.log('⏱️ [1] handleDrop called', item.nombre)
+      props.aumentarPuntaje(1)
+      console.log('⏱️ [2] After aumentarPuntaje')
 
-    let newPaulaItems = [];
-    let newJesusItems = [];
+      const newPaula = paulaItemsRef.current.filter(i => i?.nombre !== item.nombre)
+      setPaulaItems(newPaula)
 
-    // Elimina el item de la lista de Paula
-    newPaulaItems = paulaItems.filter((i) => {
-      return !(i?.nombre === item.nombre);
-    });
-    setPaulaItems(newPaulaItems);
+      // Filtrar el item de jesus
+      const newJesus = jesusItemsRef.current.filter(i => i?.nombre !== item.nombre)
+      setJesusItems(newJesus)
 
-    // Elimina el item de la lista de Jesús
-    newJesusItems = jesusItems.filter((i) => {
-      return !(i?.nombre === item.nombre);
-    });
-    setJesusItems(newJesusItems);
+      // Filtrar del menú
+      setMenuItems(prevMenu =>
+        prevMenu.map(combo => combo.filter(i => i?.nombre !== item.nombre))
+      )
 
-    // Si ambos personajes no tienen items, se completa el nivel
-    if (newPaulaItems.length === 0 && newJesusItems.length === 0) {
-      props.mostrarMensaje(MENSAJE_COMPLETADO, 2000);
-      props.aumentarEstampillasAmarillas();
-      setTimeout(() => {
-        props.setNivelSuperado();
-      }, 2000);
-    }
-  };
+      console.log('⏱️ [3] setState calls fired')
+
+      // ✅ Verificar condición de completado DESPUÉS de actualizar
+      if (newPaula.length === 0 && newJesus.length === 0) {
+        console.log('⏱️ [4] Game completed!')
+        props.mostrarMensaje(MENSAJE_COMPLETADO, 2000)
+        props.aumentarEstampillasAmarillas()
+        setTimeout(() => {
+          props.setNivelSuperado()
+        }, 2000)
+      }
+    },
+    [props]
+  )
 
   return (
-    <DragDropContextProvider style={{ height: "100%", width: "100%" }}>
+    <DragDropContextProvider style={{ height: '100%', width: '100%' }}>
       <ImageBackground
         style={styles.juego1}
         source={imagenes.fondoRestaurante}
-        resizeMode="cover"
+        resizeMode='cover'
       >
         {/* Personaje Paula */}
         <View>
           <Droppable
-            key="paula-dialogo"
-            id={"paula-dialogo"}
-            droppableId={[
-              "paula",
-              paulaItems[0]?.nombre,
-              paulaItems[1]?.nombre,
-            ]}
+            key='paula-dialogo'
+            id={'paula-dialogo'}
+            droppableId={['paula', paulaItems[0]?.nombre, paulaItems[1]?.nombre]}
             style={styles.dialogoDropZone}
           >
             <Image
@@ -122,15 +129,12 @@ const Parte1 = (props) => {
 
             <View style={styles.parejaEnBurbuja}>
               {paulaItems[0] && paulaItems[1] && (
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Image
                     source={paulaItems[0].imagen}
                     style={[styles.iconoComida]}
                   />
-                  <Text style={{ ...styles.txtpuntaje, color: "#000" }}>
-                    {" "}
-                    +
-                  </Text>
+                  <Text style={{ ...styles.txtpuntaje, color: '#000' }}> +</Text>
                   <Image
                     source={paulaItems[1].imagen}
                     style={[styles.iconoBebida]}
@@ -138,31 +142,24 @@ const Parte1 = (props) => {
                 </View>
               )}
               {paulaItems[0] && !paulaItems[1] && (
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Image
                     source={paulaItems[0].imagen}
-                    style={[styles.iconoComida, { width: "80%" }]}
+                    style={[styles.iconoComida, { width: '80%' }]}
                   />
                 </View>
               )}
             </View>
           </Droppable>
           <Droppable
-            key="paula-personaje"
-            id={"paula-personaje"}
-            droppableId={[
-              "paula",
-              paulaItems[0]?.nombre,
-              paulaItems[1]?.nombre,
-            ]}
+            key='paula-personaje'
+            id={'paula-personaje'}
+            droppableId={['paula', paulaItems[0]?.nombre, paulaItems[1]?.nombre]}
             style={styles.personajeDropZone}
           >
             <AnimedImage
               initialImage={imagenes.paula}
-              animationFrames={[
-                imagenes.paula_negando1,
-                imagenes.paula_negando2,
-              ]}
+              animationFrames={[imagenes.paula_negando1, imagenes.paula_negando2]}
               style={styles.personajeImagen}
               frameDuration={500}
               loop={2}
@@ -175,13 +172,9 @@ const Parte1 = (props) => {
         {/* Personaje Jesús */}
         <View>
           <Droppable
-            key="jesus-dialogo"
-            id={"jesus-dialogo"}
-            droppableId={[
-              "jesus",
-              jesusItems[0]?.nombre,
-              jesusItems[1]?.nombre,
-            ]}
+            key='jesus-dialogo'
+            id={'jesus-dialogo'}
+            droppableId={['jesus', jesusItems[0]?.nombre, jesusItems[1]?.nombre]}
             style={styles.dialogoDropZone}
           >
             <Image
@@ -193,15 +186,12 @@ const Parte1 = (props) => {
             />
             <View style={styles.parejaEnBurbuja}>
               {jesusItems[0] && jesusItems[1] && (
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Image
                     source={jesusItems[0].imagen}
                     style={[styles.iconoComida]}
                   />
-                  <Text style={{ ...styles.txtpuntaje, color: "#000" }}>
-                    {" "}
-                    +
-                  </Text>
+                  <Text style={{ ...styles.txtpuntaje, color: '#000' }}> +</Text>
                   <Image
                     source={jesusItems[1].imagen}
                     style={[styles.iconoBebida]}
@@ -209,31 +199,24 @@ const Parte1 = (props) => {
                 </View>
               )}
               {jesusItems[0] && !jesusItems[1] && (
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Image
                     source={jesusItems[0].imagen}
-                    style={[styles.iconoComida, { width: "80%" }]}
+                    style={[styles.iconoComida, { width: '80%' }]}
                   />
                 </View>
               )}
             </View>
           </Droppable>
           <Droppable
-            key="jesus-personaje"
-            id={"jesus-personaje"}
-            droppableId={[
-              "jesus",
-              jesusItems[0]?.nombre,
-              jesusItems[1]?.nombre,
-            ]}
+            key='jesus-personaje'
+            id={'jesus-personaje'}
+            droppableId={['jesus', jesusItems[0]?.nombre, jesusItems[1]?.nombre]}
             style={styles.personajeDropZone}
           >
             <AnimedImage
               initialImage={imagenes.jesus}
-              animationFrames={[
-                imagenes.jesus_negando1,
-                imagenes.jesus_negando2,
-              ]}
+              animationFrames={[imagenes.jesus_negando1, imagenes.jesus_negando2]}
               style={styles.personajeImagen}
               frameDuration={500}
               loop={2}
@@ -249,19 +232,19 @@ const Parte1 = (props) => {
             <Image
               style={{
                 ...styles.dialogoImagen,
-                height: "140%",
+                height: '140%',
                 aspectRatio: 0.7,
               }}
               source={imagenes.dialogo}
             />
-            <View style={{ ...styles.parejaEnBurbuja, marginTop: "0%" }}>
+            <View style={{ ...styles.parejaEnBurbuja, marginTop: '0%' }}>
               {menuItems.map((combo, index) => (
                 <View
-                  key={index}
+                  key={`combo-${index}`}
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    minWidth: "100%",
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    minWidth: '100%',
                   }}
                 >
                   {combo[0] && combo[1] && (
@@ -271,36 +254,33 @@ const Parte1 = (props) => {
                         targetId={combo[0].nombre}
                         onDrop={handleDrop}
                         onDropFail={handleDropFail}
-                        style={{ ...styles.iconoComida, width: "35%" }}
+                        style={{ ...styles.iconoComida, width: '35%' }}
                       >
                         <Animatable.Image
                           {...animaciones.pulso}
                           source={combo[0].imagen}
                           style={{
-                            height: "100%",
-                            width: "100%",
-                            resizeMode: "contain",
+                            height: '100%',
+                            width: '100%',
+                            resizeMode: 'contain',
                           }}
                         />
                       </Draggable>
-                      <Text style={{ ...styles.txtpuntaje, color: "#000" }}>
-                        {" "}
-                        +
-                      </Text>
+                      <Text style={{ ...styles.txtpuntaje, color: '#000' }}> +</Text>
                       <Draggable
                         item={{ nombre: combo[1].nombre }}
                         targetId={combo[1].nombre}
                         onDrop={handleDrop}
                         onDropFail={handleDropFail}
-                        style={{ ...styles.iconoBebida, width: "35%" }}
+                        style={{ ...styles.iconoBebida, width: '35%' }}
                       >
                         <Animatable.Image
                           {...animaciones.pulso}
                           source={combo[1].imagen}
                           style={{
-                            height: "100%",
-                            width: "100%",
-                            resizeMode: "contain",
+                            height: '100%',
+                            width: '100%',
+                            resizeMode: 'contain',
                           }}
                         />
                       </Draggable>
@@ -312,15 +292,15 @@ const Parte1 = (props) => {
                       targetId={combo[0].nombre}
                       onDrop={handleDrop}
                       onDropFail={handleDropFail}
-                      style={{ ...styles.iconoComida, width: "50%" }}
+                      style={{ ...styles.iconoComida, width: '50%' }}
                     >
                       <Animatable.Image
                         {...animaciones.pulso}
                         source={combo[0].imagen}
                         style={{
-                          height: "100%",
-                          width: "100%",
-                          resizeMode: "contain",
+                          height: '100%',
+                          width: '100%',
+                          resizeMode: 'contain',
                         }}
                       />
                     </Draggable>
@@ -340,7 +320,7 @@ const Parte1 = (props) => {
         </View>
       </ImageBackground>
     </DragDropContextProvider>
-  );
-};
+  )
+}
 
-export default Parte1;
+export default Parte1

@@ -1,0 +1,266 @@
+import { StyleSheet } from 'react-native'
+
+const styles = StyleSheet.create({
+  // Estilos modal de inicio
+  modalContentMain: {
+    width: '80%',
+    height: '70%',
+    padding: 20,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+    elevation: 5,
+  },
+
+  background: {
+    flex: 1,
+  },
+
+  mainModalImg: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  arrowSize: {
+    width: 35,
+    height: 35,
+  },
+  // estilos para el Content main
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  innerContainer: {
+    flex: 0.96,
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '90%',
+  },
+  contenedorActividad: {
+    flex: 0.78,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 30,
+    alignContent: 'space-between',
+    flexDirection: 'row',
+    //justifyContent: 'space-between',
+  },
+  contenedorIzq: {
+    flex: 0.5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingRight: 10,
+    borderWidth: 2,
+  },
+  contenedorDer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingLeft: 10,
+  },
+  instructions1: {
+    fontSize: 30,
+    fontFamily: 'Akaju',
+    color: '#FF5733',
+    textAlign: 'left',
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: { width: 1, height: 2 },
+    textShadowRadius: 10,
+  },
+  // Estampillas
+  imagePoint: {
+    height: 50,
+    width: 50,
+  },
+  txtpuntaje: {
+    fontSize: 25,
+    fontFamily: 'Ocean',
+    color: '#FF5733',
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: { width: 1, height: 2 },
+    textShadowRadius: 10,
+  },
+  viewScore: {
+    alignItems: 'center',
+    borderWidth: 2,
+    width: '50%',
+    borderRadius: 20,
+  },
+  viewPuntaje: {
+    flex: 0.2,
+    overflow: 'hidden',
+    borderRadius: 30,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 1)',
+  },
+  childOverlay: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 100,
+    paddingHorizontal: 10,
+  },
+  pointStyle: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#FF5733',
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 3,
+    marginHorizontal: 5,
+  },
+  // Estilos para el objeto en juego
+  gridMain: {
+    marginTop: 30,
+    width: '100%',
+    aspectRatio: 1,
+    maxWidth: 300,
+    backgroundColor: '#ECF1EC',
+    borderRadius: 10,
+  },
+  imageBackground: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  gridButtonsMain: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  buttonContainerMain: {
+    width: '50%',
+    height: 100,
+    borderColor: 'gray',
+    borderWidth: 0.2,
+  },
+  // Estilos para los botones de opciones
+  buttons: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  gridButtons: {
+    borderRadius: 10,
+    height: '85%',
+    padding: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    width: 280,
+  },
+  buttonContainer: {
+    width: '48%',
+    minHeight: 50,
+    marginBottom: 50,
+    backgroundColor: '#F57349',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 5,
+  },
+  buttonText: {
+    color: 'white',
+    textAlign: 'center',
+    fontWeight: 'bold',
+    fontSize: 12,
+    width: '100%',
+  },
+  // Estilos para modal FINAL
+  modalContainer: {
+    //flex: 1,
+    //position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    width: '100%',
+    height: '100%',
+  },
+  modalContent: {
+    width: '50%',
+    padding: 20,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+    elevation: 5,
+    position: 'relative',
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  modalMessage: {
+    fontSize: 16,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  closeButton: {
+    padding: 10,
+    backgroundColor: '#4CAF50',
+    borderRadius: 5,
+  },
+  closeButtonText: {
+    color: 'white',
+    fontSize: 16,
+  },
+
+  titleStyle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#F57349',
+    textAlign: 'center',
+    marginBottom: 10,
+    textShadowOffset: { width: 0.5, height: 0.8 },
+    textShadowRadius: 1,
+  },
+  borderStyle: {
+    width: '60%',
+    height: 2,
+    backgroundColor: '#F57349',
+    borderRadius: 2,
+    // marginBottom: 20,
+  },
+  messageStyle: {
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+    lineHeight: 24,
+    marginHorizontal: 10,
+    paddingVertical: 10,
+  },
+  lottieAnimation: {
+    width: 500,
+    height: 500,
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -250 }, { translateY: -250 }],
+    zIndex: 0,
+  },
+  errorIcon: {
+    width: 42,
+    height: 40,
+    marginRight: 10,
+    marginTop: -25,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#d32f2f',
+    marginTop: -25,
+  },
+})
+
+export default styles

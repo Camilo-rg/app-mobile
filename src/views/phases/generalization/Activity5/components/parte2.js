@@ -61,10 +61,10 @@ const Parte2 = props => {
   }
 
   const instruccion = {
-    uno: 'Quiero tortica, Down',
-    dos: 'Quiero cafesito, Meloski',
-    tres: 'Quiero cereal, Nigga',
-    cuatro: 'Quiero Frutica, Papi',
+    uno: 'Quiero torta!',
+    dos: 'Quiero cafe',
+    tres: 'Quiero cereal',
+    cuatro: 'Quiero Fruta',
   }
 
   const instructionToComida = {

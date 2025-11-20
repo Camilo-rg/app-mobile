@@ -14,6 +14,8 @@ import LottieView from 'lottie-react-native'
 import { Audio } from 'expo-av'
 import { Path, Svg } from 'react-native-svg'
 import { RP } from '../../../../utils/constants/routes.constants'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -338,6 +340,13 @@ const BuildGeneralizationLineGame = ({
   )
 }
 
+const animaciones = {
+  animation: 'rotate',
+  duration: 3000,
+  easing: 'linear',
+  iterationCount: 'infinite',
+}
+
 const Act2G = ({ navigation }) => {
   const [index, setIndex] = useState(0)
   const [shakeKey, setShakeKey] = useState(0)
@@ -352,13 +361,6 @@ const Act2G = ({ navigation }) => {
 
   const handlePushKey = () => {
     setShakeKey(shakeKey + 1)
-  }
-
-  const animaciones = {
-    animation: 'rotate',
-    duration: 3000,
-    easing: 'linear',
-    iterationCount: 'infinite',
   }
 
   const giveIncorrectMessage = async () => {
@@ -575,20 +577,13 @@ const Act2G = ({ navigation }) => {
   //region PANTALLA
   return (
     <ImageBackground
-      source={require('../../../../assets/Actfondos/wallpaper1.png')}
+      source={require('../../../../assets/Actfondos/wallpaper5.png')}
       style={styles.container}
     >
       <View style={styles.header}>
         <Text style={styles.instructions1}>
           Actividad 2: Adivina, adivinador, ¿Que animal soy?
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Image
-            source={require('../../../../assets/ActImg/error-icon.png')}
-            style={styles.errorIcon}
-          />
-          <Text style={styles.errorText}>{errorCount}/10</Text>
-        </View>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -633,170 +628,15 @@ const Act2G = ({ navigation }) => {
               </View>
             </View>
           ))}
+          <ErrorIcon
+            style={styles.errorIcon}
+            textStyle={styles.errorText}
+            errorText={`${errorCount}/10`}
+          />
         </BlurView>
       </View>
-      {/* <View style={{ alignSelf: 'flex-end' }}>
-                <TouchableOpacity
-                    style={styles.cajaBoton}
-                    onPress={() => {
-                        navigation.navigate('phases')
-                    }}
-                >
-                    <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity>
-            </View> */}
     </ImageBackground>
   )
 }
-
-//region STYLES
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-  },
-  instructions1: {
-    fontSize: 25,
-    fontFamily: 'Akaju',
-    color: '#da70d6',
-    textAlign: 'left',
-  },
-  innerContainer: {
-    //backgroundColor: 'gray',
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-  },
-  contenedorActividad: {
-    flexDirection: 'row',
-    flex: 0.78,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 30,
-    alignContent: 'space-between',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    /* borderStyle: 'dashed',
-        borderWidth: 2,
-        borderColor: '#5f9ea0', */
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-    margin: 20,
-  },
-  cajaBoton: {
-    backgroundColor: '#00bfff',
-    borderRadius: 30,
-    paddingVertical: 1,
-    width: 50,
-  },
-  TextoBoton: {
-    textAlign: 'center',
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  errorIcon: {
-    width: 42,
-    height: 40,
-    marginRight: 10,
-  },
-  errorText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#d32f2f',
-  },
-  header: {
-    marginLeft: 40,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    width: '90%',
-    marginBottom: 5,
-  },
-  soundImage: {
-    height: 40,
-    width: 40,
-  },
-  animal: {
-    height: 80,
-    width: 80,
-  },
-  gameContainer: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'space-evenly',
-  },
-  gameContainerDraw: {
-    width: '100%',
-    height: '100%',
-    position: 'absolute',
-  },
-  animalsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    maxWidth: '50%',
-  },
-  celebrationContainer: {
-    flex: 1,
-    backgroundColor: '#F9F8FD',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  celebrationAnimation: {
-    width: 300,
-    height: 300,
-    position: 'absolute',
-  },
-  congratsText: {
-    fontSize: 32,
-    color: '#FF6F61',
-    textAlign: 'center',
-    marginTop: 20,
-    fontFamily: 'Ocean',
-  },
-  subText: {
-    fontSize: 20,
-    color: '#555',
-    textAlign: 'center',
-    marginTop: 10,
-    fontFamily: 'Ocean',
-  },
-  gameArea: {
-    flex: 1,
-    width: '100%',
-    justifyContent: 'space-evenly',
-    height: '100%',
-  },
-})
 
 export default Act2G

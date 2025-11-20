@@ -88,7 +88,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: 'Ocean',
     color: '#06AED5',
-    margin: 20,
     textShadowColor: 'rgba(0,0,0,0.5)', // Sombra sutil negra
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,

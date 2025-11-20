@@ -19,6 +19,8 @@ import Parte3 from './components/parte3'
 import Parte4 from './components/parte4'
 import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
+import styles from './components/styles'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const MAX_ERRORES = 10
 
@@ -146,8 +148,6 @@ const Act5G = ({ navigation }) => {
                 />
               )}
             </View>
-
-            {/* PUNTUACIÓN*/}
             <BlurView intensity={200} style={styles.blurPuntaje}>
               <TouchableOpacity
                 onPress={() => {
@@ -180,6 +180,11 @@ const Act5G = ({ navigation }) => {
                   </View>
                 </View>
               ))}
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${errores}/10`}
+              />
             </BlurView>
           </View>
         </>
@@ -188,209 +193,4 @@ const Act5G = ({ navigation }) => {
   )
 }
 
-const styles = StyleSheet.create({
-  pantalla: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFF',
-  },
-  instructions1: {
-    fontSize: 30,
-    fontFamily: 'Akaju',
-    color: '#da70d6',
-    textAlign: 'left',
-  },
-  innerContainer: {
-    flex: 0.96,
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '90%',
-    backgroundColor: 'transparent',
-  },
-  contenedorActividad: {
-    flex: 0.78,
-    borderRadius: 30,
-    borderStyle: 'dashed',
-
-    //borderWidth: 2,
-    //borderColor: '#5f9ea0',
-  },
-  blurPuntaje: {
-    flex: 0.2,
-    overflow: 'hidden',
-    borderRadius: 30,
-    alignItems: 'center',
-    borderStyle: 'dashed',
-    //borderWidth: 2,
-    //borderColor: '#5f9ea0',
-  },
-  viewScore: {
-    alignItems: 'center',
-    borderWidth: 2,
-    width: '50%',
-    borderRadius: 20,
-  },
-  estampillas: {
-    width: 55,
-    height: 55,
-    resizeMode: 'stretch',
-  },
-  txtPuntajeInterno: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#06AED5',
-  },
-  txtpuntaje: {
-    fontSize: 24,
-    fontFamily: 'Ocean',
-    color: '#06AED5',
-  },
-  cajaBoton: {
-    backgroundColor: '#00bfff',
-    borderRadius: 30,
-    paddingVertical: 1,
-    width: 50,
-  },
-  TextoBoton: {
-    textAlign: 'center',
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  contenedorBocina: {
-    zIndex: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 5,
-    marginLeft: 10,
-    position: 'absolute',
-  },
-  bocina: {
-    width: 30,
-    height: 30,
-  },
-  bocinaText: {
-    fontSize: 20,
-    borderWidth: 1,
-    borderColor: 'black',
-    backgroundColor: 'white',
-    paddingHorizontal: 10,
-    marginLeft: 10,
-    maxWidth: 350,
-  },
-
-  //region JUEGO
-  dialogoDropZone: {
-    height: '40%',
-    alignSelf: 'flex-end',
-    position: 'relative',
-  },
-  dialogoImagen: {
-    height: '100%',
-    resizeMode: 'stretch',
-    aspectRatio: 1,
-  },
-  personajeDropZone: {
-    height: '60%',
-    alignSelf: 'flex-end',
-  },
-  personajeImagen: {
-    height: '100%',
-    aspectRatio: 0.4,
-    resizeMode: 'contain',
-  },
-
-  //region PARTE 1
-  juego1: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: '10%',
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  parejaEnBurbuja: {
-    position: 'absolute',
-    flexDirection: 'col',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: '20%',
-    marginHorizontal: '10%',
-  },
-  iconoComida: {
-    width: '40%',
-    height: undefined,
-    resizeMode: 'contain',
-    aspectRatio: 1,
-  },
-  iconoBebida: {
-    width: '40%',
-    height: undefined,
-    resizeMode: 'contain',
-    aspectRatio: 0.7,
-  },
-
-  //region PARTE 2
-  juego2: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  patinesContainer: {
-    marginTop: '12%',
-    marginBottom: '10%',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    flex: 0.45,
-    flexDirection: 'row',
-  },
-  iconoPatin: {
-    position: 'absolute',
-    width: '70%',
-    height: 'auto',
-    marginTop: '10%',
-    marginHorizontal: '10%',
-    resizeMode: 'contain',
-    aspectRatio: 1,
-  },
-
-  //region PARTE 3
-  juego3: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    borderRadius: 25,
-    overflow: 'hidden',
-  },
-  celebrationContainer: {
-    flex: 1,
-    backgroundColor: '#F9F8FD',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  celebrationAnimation: {
-    width: 700,
-    height: 400,
-    position: 'absolute',
-  },
-  congratsText: {
-    fontSize: 32,
-    color: '#FF6F61',
-    textAlign: 'center',
-    marginTop: 20,
-    fontFamily: 'Ocean',
-  },
-  subText: {
-    fontSize: 20,
-    color: '#555',
-    textAlign: 'center',
-    marginTop: 10,
-    fontFamily: 'Ocean',
-  },
-})
 export default Act5G
