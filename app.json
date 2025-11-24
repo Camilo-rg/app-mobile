@@ -43,7 +43,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./src/assets/adaptive-icon.png",
+        "foregroundImage": "./src/assets/logo-login.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.cuackmilo.aprendiapp",

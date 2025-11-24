@@ -145,14 +145,12 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
   // detecta lvl completado
   useEffect(() => {
     const requiredPairs = levelConfig[currentLevel].pairs
-
+    let timeoutId = null
     if (errores >= numberOfAttempts) {
       handleMaxErrors()
-      return
     }
 
     if (completedPairs === requiredPairs && completedPairs > 0) {
-      // Nivel completado - otorgar estampilla correspondiente
       let finalScore = score
       setEarnedStamps(prev => {
         const newStamps = { ...prev }
@@ -173,7 +171,7 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
         return newStamps
       })
       // avanza al siguiente después de una pausa
-      setTimeout(() => {
+      timeoutId = setTimeout(() => {
         if (currentLevel < 3) {
           // Limpiar pantalla y avanzar nivel
           setDroppedItems({})
@@ -194,6 +192,11 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
           setGameCompleted(true) // Juego completado
         }
       }, 1500) // Pausa de 1.5seg
+    }
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId)
+      }
     }
   }, [completedPairs, currentLevel, errores])
 

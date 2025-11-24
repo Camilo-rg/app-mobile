@@ -211,7 +211,7 @@ const Act1A = ({ navigation }) => {
             <View style={StyleSheet.absoluteFill}>
               <TouchableOpacity
                 style={StyleSheet.absoluteFill}
-                onPress={() => navigation.navigate(RP.association.two)}
+                onPress={() => navigation.push(RP.association.two)}
               >
                 <View
                   style={[
@@ -227,6 +227,9 @@ const Act1A = ({ navigation }) => {
                     autoPlay
                     loop
                     style={styles.lottie}
+                    onAnimationFailure={error => {
+                      console.log('error lottie', error)
+                    }}
                   />
                   <Animatable.Text
                     animation={'rubberBand'}
@@ -245,7 +248,7 @@ const Act1A = ({ navigation }) => {
           <View>
             <TouchableOpacity
               onPress={() => {
-                navigation.navigate(RP.association.two)
+                navigation.push(RP.association.two)
               }}
             >
               <Text style={styles.txtpuntaje}>PUNTAJE</Text>

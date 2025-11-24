@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     fontFamily: 'Akaju',
     color: '#fc6e3d',
     textAlign: 'left',
-    textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
+    textShadowColor: 'rgba(0,0,0,0.18)',
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
   },

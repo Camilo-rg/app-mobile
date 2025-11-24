@@ -19,6 +19,7 @@ import * as Speech from 'expo-speech'
 import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
+import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 
 const listaDeFrutas = [
   {
@@ -280,17 +281,13 @@ const Act3D = ({ navigation }) => {
             <Text style={styles.instructions1}>Actividad 3: Fruteando ando</Text>
           </View>
           <View style={styles.innerContainer}>
-            {/* Contenedor del juego  */}
             {textMessage && (
               <View style={styles.contenedorBocina}>
                 <Image style={styles.bocina} source={imagenes.bocina} />
                 <Text style={styles.bocinaText}>{textMessage}</Text>
               </View>
             )}
-
             <DragDropContextProvider style={styles.contenedorActividad}>
-              {/* Contenedor de frutas */}
-
               <ImageBackground
                 style={styles.contenedorCaracteristicas}
                 source={imagenes.mesa}
@@ -413,36 +410,15 @@ const Act3D = ({ navigation }) => {
                   </View>
                 </View>
               ))}
-              <View style={{ flexDirection: 'row' }}>
-                <Text
-                  style={[styles.txtpuntaje, { fontSize: 18 }, { color: 'red' }]}
-                >
-                  Errores{' '}
-                </Text>
-                <Text
-                  style={[
-                    styles.txtPuntajeInterno,
-                    { fontSize: 20 },
-                    { color: 'red' },
-                  ]}
-                >
-                  x {errores}
-                </Text>
-              </View>
+              <ErrorIcon
+                style={styles.errorIcon}
+                textStyle={styles.errorText}
+                errorText={`${errores}/10`}
+              />
             </BlurView>
           </View>
         </>
       )}
-
-      {/* Botón de navegación */}
-      {/*  <View style={{ alignSelf: 'flex-end' }}>
-                <TouchableOpacity
-                    style={styles.cajaBoton}
-                    onPress={() => navigation.navigate('Actividad4D')}
-                >
-                    <Text style={styles.TextoBoton}>--►</Text>
-                </TouchableOpacity>
-            </View> */}
     </ImageBackground>
   )
 }
