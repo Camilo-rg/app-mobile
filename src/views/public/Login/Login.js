@@ -7,7 +7,6 @@ import {
   Text,
   StatusBar,
   Linking,
-  ActivityIndicator,
 } from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'
@@ -24,15 +23,10 @@ import {
 } from '../../../utils/notifications/notification.action'
 
 import { styles } from './styles'
-import { useQuery } from '../../../hooks/useQuery'
-import api from '../../../api'
-import { useEffect, useState } from 'react'
-import NetInfo from '@react-native-community/netinfo'
 
 const Login = () => {
   const dispatch = useDispatch()
   const { formatMessage } = useIntl()
-  const [ip, setIp] = useState()
 
   const handleClickNoAccount = async () => {
     try {
@@ -45,24 +39,6 @@ const Login = () => {
       errorNotification(error)
     }
   }
-
-  useEffect(() => {
-    const fetchIP = async () => {
-      const state = await NetInfo.fetch()
-      const ip2 = state.details?.ipAddress || 'No disponible'
-      setIp(ip2)
-    }
-    fetchIP()
-  }, [])
-
-  const { data, loading, error, refetch } = useQuery({
-    functionFetch: api.auth.test,
-  })
-
-  /*  const loading = false,
-    data = [],
-    refetch = null */
-  //console.log('Error: ', error)
   const handleFinish = values => dispatch(login({ ...values }))
 
   const { handleChange, values, errors, handleSubmit } = useFormik({
@@ -71,14 +47,9 @@ const Login = () => {
     onSubmit: values => handleFinish(values),
   })
 
-  return loading ? (
-    <ActivityIndicator />
-  ) : (
+  return (
     <ImgBackground title={formatMessage({ id: 'title.signIn' })} avatar={avatar}>
       <View style={styles.loginContainer}>
-        {/* {data && <Text>{JSON.stringify(data)}</Text>}
-        <Button title='Refetch' onPress={refetch} /> */}
-        <Text>Direcion IP: {ip}</Text>
         <StatusBar hidden={true} />
         <View style={styles.loginContent}>
           <View style={[styles.loginInput, errors.username && styles.errorInput]}>

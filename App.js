@@ -18,7 +18,7 @@ export default function App() {
   const [loaded] = useFonts({ Akaju, Ocean })
   useEffect(() => {
     NavigationBar.setVisibilityAsync('hidden').catch(console.warn)
-  })
+  }, [])
 
   if (!loaded) return null
 

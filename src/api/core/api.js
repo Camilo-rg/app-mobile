@@ -17,14 +17,6 @@ const Query = async ({ url, params }) => {
     })
     .catch(error => error)
 }
-const Query2 = async ({ url }) => {
-  return fetch(url, { method: 'GET', ...getHeader() })
-    .then(async res => {
-      const data = await res.json()
-      return data
-    })
-    .catch(error => error)
-}
 
 const Mutation = async ({ url, body, params, method }) => {
   const newUrl = getUrl({ url, params })
@@ -71,4 +63,4 @@ const Mutation = async ({ url, body, params, method }) => {
     })
 }
 
-export { Query, Mutation, Query2 }
+export { Query, Mutation }
