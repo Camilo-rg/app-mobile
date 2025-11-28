@@ -8,7 +8,6 @@ import {
   StatusBar,
   Linking,
   ActivityIndicator,
-  Button,
 } from 'react-native'
 
 import { ErrorMessages } from '../../../components/ErrorMessage'

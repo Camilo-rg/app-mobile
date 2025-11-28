@@ -24,7 +24,7 @@
       ],
       "expo-build-properties"
     ],
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "name": "Aprendiendo Inocente",
     "slug": "aprendiapp",
     "version": "1.0.0",
