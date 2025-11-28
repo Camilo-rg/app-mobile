@@ -12,13 +12,10 @@ import i18n from './src/i18n/config'
 import store from './src/store/Store'
 import { Akaju, Ocean } from './src/utils/constants/font.constants'
 import { AlertNotificationRoot } from 'react-native-alert-notification'
-import { useEffect } from 'react'
 
 export default function App() {
   const [loaded] = useFonts({ Akaju, Ocean })
-  useEffect(() => {
-    NavigationBar.setVisibilityAsync('hidden').catch(console.warn)
-  }, [])
+  NavigationBar.setVisibilityAsync('hidden')
 
   if (!loaded) return null
 
