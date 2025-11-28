@@ -1,47 +1,49 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { AUTH } from '../../utils/constants/redux.constants'
 import { defaultState, getInitialState } from '../../utils/services/state.util'
+import { ClearData } from '../../utils/storage'
 
 export const initialState = getInitialState()
 
 export const AuthSlice = createSlice({
-    name: AUTH,
-    initialState,
-    reducers: {
-        login: (state, { payload }) => {
-            return {
-                ...state,
-                error: false,
-                loading: true,
-                user: payload.username,
-                authentication: false,
-            }
-        },
-        loginFailed: (state, { payload }) => {
-            return {
-                ...state,
-                authentication: false,
-                error: payload.error,
-                success: false,
-                loading: false,
-                message: payload.message,
-                user: '',
-            }
-        },
-        loginSuccess: (state, { payload }) => ({
-            ...state,
-            authentication: true,
-            error: false,
-            loading: false,
-            success: payload.success,
-            token: payload.token,
-            message: payload.message,
-        }),
-        logout: state => {
-
-            return { ...state, ...defaultState }
-        },
+  name: AUTH,
+  initialState,
+  reducers: {
+    login: (state, { payload }) => {
+      return {
+        ...state,
+        error: false,
+        loading: true,
+        user: payload.username,
+        authentication: false,
+      }
     },
+    loginFailed: (state, { payload }) => {
+      return {
+        ...state,
+        authentication: false,
+        error: payload.error,
+        success: false,
+        loading: false,
+        message: payload.message,
+        user: '',
+      }
+    },
+    loginSuccess: (state, { payload }) => ({
+      ...state,
+      authentication: true,
+      error: false,
+      loading: false,
+      success: payload.success,
+      token: payload.token,
+      message: payload.message,
+    }),
+
+    logout: state => {
+      ClearData()
+      return { ...state, ...defaultState }
+    },
+  },
 })
 
 export const { login, loginFailed, loginSuccess, logout } = AuthSlice.actions

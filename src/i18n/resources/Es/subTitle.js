@@ -9,7 +9,7 @@ export const SubTitle = {
   progress: ' Progreso',
   municipality: 'Municipio',
   typeSchool: 'Tipo de escuela',
-  socioeconomicStratum: 'Estrati sicioeconómico',
+  socioeconomicStratum: 'Estrato socioeconómico',
   familyHistory: 'Historial Familiar',
   educationLevel: 'Nivel de educaión',
   comorbidity: 'Cormobilidad',

@@ -872,7 +872,7 @@ const Act1C = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>Actividad 1: Rellena eel costal</Text>
+        <Text style={styles.instructions1}>Actividad 1: Rellena el costal</Text>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
