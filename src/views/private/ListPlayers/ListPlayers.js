@@ -35,7 +35,9 @@ export const ListPlayers = ({ navigation }) => {
         {loading ? (
           <Loading loading={loading} />
         ) : (
-          <ScrollView style={styles.list}>{mapPlayers}</ScrollView>
+          <ScrollView style={styles.list}>
+            <>{mapPlayers}</>
+          </ScrollView>
         )}
       </View>
     </ImgBackground>
