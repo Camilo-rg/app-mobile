@@ -8,6 +8,7 @@ import {
   Animated,
   StyleSheet,
   TouchableOpacity,
+  Alert,
 } from 'react-native'
 import { BlurView } from 'expo-blur'
 import LottieView from 'lottie-react-native'
@@ -49,6 +50,7 @@ const Act1A = ({ navigation }) => {
     stampCounts,
     errores,
     resetkey,
+    startedAt,
     handleDrop,
     handleFailedDrop,
     onDropZoneLayout,
@@ -208,11 +210,44 @@ const Act1A = ({ navigation }) => {
             </View>
           </View>
           {gameCompleted && (
-            <View style={StyleSheet.absoluteFill}>
-              <TouchableOpacity
-                style={StyleSheet.absoluteFill}
-                onPress={() => navigation.push(RP.association.two)}
-              >
+            <TouchableOpacity
+              style={StyleSheet.absoluteFill}
+              onPress={() => {
+                console.log('=== INICIO NAVEGACIÓN ===')
+                const finalScore = score
+                console.log('Enviando progreso con score:', finalScore)
+                console.log('startedAt:', startedAt)
+                submitProgress({
+                  _idActivity: _idActivity,
+                  approved: true,
+                  numberOfErrors: errores,
+                  startedAt: startedAt,
+                  endedAt: new Date().toISOString(),
+                  score: finalScore,
+                })
+                console.log(
+                  'Buscando actividad con PHASES.association:',
+                  PHASES.association
+                )
+                const nextActivity = getActivity(PHASES.association, 2)
+                console.log('nextActivity obtenida:', nextActivity)
+                if (nextActivity && nextActivity._id) {
+                  console.log('Navegando a actividad 2 con _id:', nextActivity._id)
+                  navigation.push(RP.association.two, {
+                    activity: nextActivity,
+                  })
+                } else {
+                  console.error('❌ ERROR: nextActivity es null o no tiene _id')
+                  console.error('nextActivity:', nextActivity)
+                  console.error('PHASES.association:', PHASES.association)
+                  console.error('RP.association.two:', RP.association.two)
+                  Alert(
+                    'No se encontró la siguiente actividad. Por favor contacta soporte.'
+                  )
+                }
+              }}
+            >
+              <View style={StyleSheet.absoluteFill}>
                 <View
                   style={[
                     StyleSheet.absoluteFill,
@@ -240,15 +275,24 @@ const Act1A = ({ navigation }) => {
                     ¡Felicidades lo Lograste!
                   </Animatable.Text>
                 </View>
-              </TouchableOpacity>
-            </View>
+              </View>
+            </TouchableOpacity>
           )}
         </View>
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <View>
             <TouchableOpacity
               onPress={() => {
-                navigation.push(RP.association.two)
+                const nextActivity = getActivity(PHASES.association, 2)
+                console.log('Botón alternativo - nextActivity:', nextActivity)
+                if (nextActivity && nextActivity._id) {
+                  navigation.push(RP.association.two, {
+                    activity: nextActivity,
+                  })
+                } else {
+                  console.error('ERROR: No se encontró la actividad 2')
+                  Alert('No se encontró la siguiente actividad')
+                }
               }}
             >
               <Text style={styles.txtpuntaje}>PUNTAJE</Text>

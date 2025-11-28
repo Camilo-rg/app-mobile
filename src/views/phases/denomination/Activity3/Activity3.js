@@ -63,24 +63,37 @@ const listaDeFrutas = [
     id: 3,
   },
 ]
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
 
 // region COMPONENTE
 const Act3D = ({ navigation }) => {
   const [nivelSuperado, setNivelSuperado] = useState(false)
-  const [puntaje, setPuntaje] = useState(0)
   const [errores, setErrores] = useState(0)
   const [showCelebration, setShowCelebration] = useState(false)
   const [textMessage, setTextMessage] = useState('')
   const canastasCompletadas = useRef(0)
 
-  //
   const [canastas, SetCanastas] = useState([])
   const [caracteristicas, setCaracteristicas] = useState([])
   const nivel = useRef(1)
 
-  const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
-  const [estampillasAzules, setEstampillasAzules] = useState(0)
-  const [estampillasMoradas, setEstampillasMoradas] = useState(0)
+  const [estampillaAmarilla, setEstampillaAmarilla] = useState(0)
+  const [estampillaAzul, setEstampillaAzul] = useState(0)
+  const [estampillaMorada, setEstampillaMorada] = useState(0)
+  const puntaje = estampillaAmarilla + estampillaAzul + estampillaMorada
 
   useEffect(() => {
     mostrarMensaje(
@@ -183,25 +196,31 @@ const Act3D = ({ navigation }) => {
     })
     SetCanastas(nuevoCanastas)
     setCaracteristicas(nuevoCaracteristicas)
-    setPuntaje(puntaje + 1)
-
     if (canastaCompleta) {
-      mostrarMensaje('¡Sigue así!', 2000)
       canastasCompletadas.current++
-      if (estampillasAmarillas < 2) setEstampillasAmarillas(estampillasAmarillas + 1)
-      else if (estampillasAzules < 2) setEstampillasAzules(estampillasAzules + 1)
-      else if (estampillasMoradas < 2) setEstampillasMoradas(estampillasMoradas + 1)
-    }
-    // Si completo la ultima caracteristica se completa el nivel
-    if (canastasCompletadas.current == canastas.length) {
-      mostrarMensaje('¡Gracias por seleccionar todas las caracteristicas!', 2000)
-      if (nivel.current == 1) {
-        nivel.current++
-        iniciarJuego()
-      } else if (nivel.current == 2) {
-        setTimeout(() => {
-          setNivelSuperado(true)
-        }, 2000)
+
+      if (canastasCompletadas.current === 2 && estampillaAmarilla === 0) {
+        setEstampillaAmarilla(1)
+      } else if (canastasCompletadas.current === 3 && estampillaAzul === 0) {
+        setEstampillaAzul(1)
+      } else if (
+        canastasCompletadas.current === canastas.length &&
+        estampillaMorada === 0
+      ) {
+        setEstampillaMorada(1)
+      }
+
+      // Si completo la ultima caracteristica se completa el nivel
+      if (canastasCompletadas.current == canastas.length) {
+        mostrarMensaje('¡Gracias por seleccionar todas las caracteristicas!', 2000)
+        if (nivel.current == 1) {
+          nivel.current++
+          iniciarJuego()
+        } else if (nivel.current == 2) {
+          setTimeout(() => {
+            setNivelSuperado(true)
+          }, 2000)
+        }
       }
     }
   }
@@ -214,35 +233,24 @@ const Act3D = ({ navigation }) => {
         'Selecciona la caracteristica adecuada y arrástralos al lugar correspondiente.',
         5000
       )
-      setErrores(0)
-      setPuntaje(0)
-      setEstampillasAmarillas(0)
-      setEstampillasAzules(0)
-      setEstampillasMoradas(0)
-      nivel.current = 1
-      iniciarJuego()
+
+      if (nivel.current === 2) {
+        setErrores(0)
+        setEstampillaAmarilla(0)
+        setEstampillaAzul(0)
+        setEstampillaMorada(0)
+        nivel.current = 1
+        iniciarJuego()
+      } else if (nivel.current === 1) {
+        setErrores(0)
+        iniciarJuego()
+      }
       return
     }
     if (nuevoErrores % 3 === 0) {
       mostrarMensaje('Selecciona la caracteristica correcta para esa fruta', 4000)
     }
     setErrores(nuevoErrores)
-  }
-
-  // Animaciones
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
   }
 
   // region PANTALLA
@@ -386,16 +394,19 @@ const Act3D = ({ navigation }) => {
               {[
                 {
                   color: 'Amarilla',
-                  estampillas: estampillasAmarillas,
+                  estampillas: estampillaAmarilla,
                 },
-                { color: 'Azul', estampillas: estampillasAzules },
-                { color: 'Morada', estampillas: estampillasMoradas },
+                { color: 'Azul', estampillas: estampillaAzul },
+                { color: 'Morada', estampillas: estampillaMorada },
               ].map(({ color, estampillas }) => (
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(estampillas > 0 ? animaciones.rotar : {})}
+                      style={[
+                        styles.estampillas,
+                        { opacity: estampillas > 0 ? 1 : 0.3 },
+                      ]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>

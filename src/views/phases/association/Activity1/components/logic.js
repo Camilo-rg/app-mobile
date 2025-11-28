@@ -173,25 +173,15 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
       // avanza al siguiente después de una pausa
       timeoutId = setTimeout(() => {
         if (currentLevel < 3) {
-          // Limpiar pantalla y avanzar nivel
           setDroppedItems({})
           setCompletedPairs(0)
           setCurrentLevel(prev => prev + 1)
-          dropZonesRef.current = [] // Limpiar referencias
+          dropZonesRef.current = []
         } else {
-          const body = {
-            _idActivity,
-            approved: true,
-            numberOfErrors: errores,
-            startedAt,
-            endedAt: new Date().toISOString(),
-            score: finalScore,
-          }
-          console.log('Juego completado. Enviando progreso:', body)
-          submitProgress(body)
-          setGameCompleted(true) // Juego completado
+          console.log('Juego completado. Enviando progreso')
+          setGameCompleted(true)
         }
-      }, 1500) // Pausa de 1.5seg
+      }, 1500)
     }
     return () => {
       if (timeoutId) {
@@ -227,7 +217,7 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
       azul: 0,
       morada: 0,
     })
-    dropZonesRef.current = [] // Limpiar referencias
+    dropZonesRef.current = []
     setResetKey(prev => prev + 1) // Forzar re-render
   }
 
@@ -245,6 +235,7 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
     errores,
     resetkey,
     earnedStamps,
+    startedAt,
     // Referencias
     dropZonesRef,
     // Funciones

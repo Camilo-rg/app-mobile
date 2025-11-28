@@ -280,6 +280,7 @@ const Act4D = ({ navigation }) => {
 
         if (newErrores >= 10) {
           resetGame()
+          setPuntaje(0)
           return
         }
         if (newErrores % 3 === 0) {
@@ -657,8 +658,11 @@ const Act4D = ({ navigation }) => {
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(estampillas > 0 ? animaciones.rotar : {})}
+                      style={[
+                        styles.estampillas,
+                        { opacity: estampillas > 0 ? 1 : 0.3 },
+                      ]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>

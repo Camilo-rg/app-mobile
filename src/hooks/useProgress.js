@@ -1,3 +1,4 @@
+import { Alert } from 'react-native'
 import api from '../api'
 import { useMutation } from './useMutation'
 import { usePlayers } from './usePlayers'
@@ -11,9 +12,9 @@ export const useProgress = () => {
     { onCompleted, onError }
   )
   const { activePlayer } = usePlayers()
-  //console.log('Jugador activo:', activePlayer)
 
   //propiedades que recibe la funcion
+  //console.log('Jugador activo en useProgress:', activePlayer)
   const submitProgress = ({
     _idActivity,
     approved,
@@ -21,8 +22,13 @@ export const useProgress = () => {
     startedAt,
     endedAt,
     numberOfErrors,
-  }) =>
-    mutation({
+  }) => {
+    if (!activePlayer || !activePlayer._id) {
+      Alert('Por favor selecciona un jugador antes de jugar')
+      console.error('❌ ERROR CRÍTICO: No hay jugador activo')
+      return Promise.reject(new Error('No hay jugador activo'))
+    }
+    return mutation({
       //body que se envia a la API
       _idPlayer: activePlayer._id,
       _idActivity,
@@ -32,6 +38,7 @@ export const useProgress = () => {
       endedAt,
       numberOfErrors,
     })
+  }
   //retorna la funcion y el estado de la mutacion
   return { submitProgress, loading, data }
 }

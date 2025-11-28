@@ -7,13 +7,16 @@ import {
   Alert,
   ImageBackground,
   StatusBar,
+  StyleSheet,
 } from 'react-native'
 import * as Speech from 'expo-speech'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
+import congratulationAnimation from '../../../../../src/components/Celebration.json'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import styles from './components/styles'
+import LottieView from 'lottie-react-native'
 
 const frutilla = require('../../../../assets/ActImg/frutilla.png')
 const banana = require('../../../../assets/ActImg/banana.png')
@@ -27,7 +30,6 @@ const Opcion = ({
   titulo,
   opciones,
   onSeleccionar,
-  categoria,
   seleccionCorrecta,
   seleccion,
   nivel,
@@ -103,12 +105,10 @@ const animaciones = {
 
 // Componente principal de la actividad
 const Act5D = ({ navigation }) => {
-  useEffect(() => {
-    iniciarActividad()
-  }, [])
-
   const [nivel, setNivel] = useState(1)
   const [errores, setErrores] = useState(0)
+  const [showCongratulations, setShowCongratulations] = useState(false)
+
   const [objeto, setObjeto] = useState({
     imagen: frutilla,
     nombre: 'Dulce',
@@ -122,6 +122,17 @@ const Act5D = ({ navigation }) => {
     categoria: null,
     posicion: null,
   })
+  const [estampillas, setEstampillas] = useState({
+    amarilla: 0,
+    azul: 0,
+    morada: 0,
+  })
+
+  const puntajeTotal = estampillas.amarilla + estampillas.azul + estampillas.morada
+
+  useEffect(() => {
+    iniciarActividad()
+  }, [])
 
   useEffect(() => {
     setSelecciones({
@@ -133,12 +144,11 @@ const Act5D = ({ navigation }) => {
   }, [nivel])
 
   const iniciarActividad = () => {
-    Speech.speak('Bienvenido', {
+    Speech.speak('Bienvenido, preciona las bocinas y seleciona correctamente.', {
       language: 'es-ES',
       voice: 'es-es-x-ana#female_2-local',
-      rate: 1.5,
       pitch: 1,
-      volume: 5,
+      rate: 1.0,
     })
   }
 
@@ -155,10 +165,12 @@ const Act5D = ({ navigation }) => {
           key => nuevasSelecciones[key] === objeto[key]
         )
       ) {
+        console.log('Nivel actual: ', nivel)
         avanzarNivel()
       } else if (!esCorrecto) {
-        setErrores(prevErrores => prevErrores + 1)
-        if (errores >= 9) {
+        const newErr = prevErrores => prevErrores + 1
+        setErrores(newErr)
+        if (errores >= 10) {
           reiniciarNivel()
         }
       }
@@ -195,23 +207,24 @@ const Act5D = ({ navigation }) => {
   }
 
   const avanzarNivel = () => {
-    if (nivel === 5) {
-      Alert.alert('¡Felicidades!', '¡Has completado el juego!', [
-        {
-          text: 'OK',
-          onPress: () => {
-            setNivel(0)
-            setErrores(0)
-            cambiarObjeto()
-            navigation.navigate(RP.phases) // Navegación segura aquí
-          },
-        },
-      ])
-    } else {
-      setNivel(prev => prev + 1)
-      setErrores(0)
-      cambiarObjeto()
+    if (nivel === 1) {
+      setEstampillas(prev => ({ ...prev, amarilla: 1 }))
+    } else if (nivel === 3) {
+      setEstampillas(prev => ({ ...prev, azul: 1 }))
+    } else if (nivel === 5) {
+      // Nivel 5 completado = Actividad completa
+      setEstampillas(prev => ({ ...prev, morada: 1 }))
+      const puntajeTotal = 3
+      console.log('Estampillas ganadas:', estampillas)
+      console.log('Puntaje total:', puntajeTotal)
+
+      setShowCongratulations(true)
+      return
     }
+
+    setNivel(prev => prev + 1)
+    setErrores(0)
+    cambiarObjeto()
   }
 
   const cambiarObjeto = () => {
@@ -442,6 +455,34 @@ const Act5D = ({ navigation }) => {
               nivel={nivel}
             />
           </View>
+          {showCongratulations && (
+            <BlurView intensity={180} style={StyleSheet.absoluteFill}>
+              <TouchableOpacity
+                style={StyleSheet.absoluteFill}
+                onPress={() => navigation.navigate(RP.phases)}
+              >
+                <Animatable.View
+                  animation='zoomIn'
+                  duration={1500}
+                  style={styles.congratulationsContainer}
+                >
+                  <LottieView
+                    source={congratulationAnimation}
+                    autoPlay
+                    loop
+                    style={styles.lottieAnimation}
+                  />
+                  <Animatable.Text
+                    animation='pulse'
+                    iterationCount='infinite'
+                    style={styles.congratulationsText}
+                  >
+                    🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
+                  </Animatable.Text>
+                </Animatable.View>
+              </TouchableOpacity>
+            </BlurView>
+          )}
         </View>
         <BlurView intensity={160} style={styles.blurPuntaje}>
           <TouchableOpacity
@@ -454,45 +495,60 @@ const Act5D = ({ navigation }) => {
             </View>
           </TouchableOpacity>
           <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>0</Text>
+            <Text style={{ fontSize: 40 }}>{puntajeTotal}</Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(estampillas.amarilla > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  {
+                    opacity: estampillas.amarilla > 0 ? 1 : 0.3,
+                  },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAmarilla.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{estampillas.amarilla}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(estampillas.azul > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  {
+                    opacity: estampillas.azul > 0 ? 1 : 0.3,
+                  },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{estampillas.azul}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...animaciones}
-                style={styles.estampillas}
+                {...(estampillas.morada > 0 ? animaciones : {})}
+                style={[
+                  styles.estampillas,
+                  {
+                    opacity: estampillas.morada > 0 ? 1 : 0.3,
+                  },
+                ]}
                 source={require('../../../../assets/estampillas/estampillaMorada.png')}
               />
             </View>
             <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
               <Text style={styles.txtPuntajeInterno}> x </Text>
-              <Text style={styles.txtPuntajeInterno}>0</Text>
+              <Text style={styles.txtPuntajeInterno}>{estampillas.morada}</Text>
             </View>
           </View>
           <ErrorIcon
