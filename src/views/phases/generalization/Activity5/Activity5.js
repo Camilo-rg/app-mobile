@@ -11,7 +11,6 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
-//import styles from './componentes5g/styles'
 import { imagenes, celebracion, animaciones } from './components/assets'
 import Parte1 from './components/parte1'
 import Parte2 from './components/parte2'
@@ -34,6 +33,7 @@ const Act5G = ({ navigation }) => {
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const [nivel, setNivel] = useState(0)
   const [martinaImageSelected, setMartinaImageSelected] = useState(null)
+  const [resetKey, setResetKey] = useState(0)
 
   const resetGame = () => {
     setPuntaje(0)
@@ -51,7 +51,9 @@ const Act5G = ({ navigation }) => {
   useEffect(() => {
     if (errores % 4 === 0) mostrarMensaje('¡Intentemos de nuevo!', 2000)
     if (errores >= MAX_ERRORES) {
-      resetGame()
+      mostrarMensaje('Reiniciando nivel..', 2000)
+      setErrores(0)
+      setResetKey(prev => prev + 1)
     }
   }, [errores])
 
@@ -104,6 +106,7 @@ const Act5G = ({ navigation }) => {
             <View style={styles.contenedorActividad}>
               {nivel === 0 && errores < MAX_ERRORES && (
                 <Parte1
+                  key={`part1-${resetKey}`}
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
                   aumentarEstampillasAmarillas={() =>
@@ -116,6 +119,7 @@ const Act5G = ({ navigation }) => {
               )}
               {nivel === 1 && (
                 <Parte2
+                  key={`part2-${resetKey}`}
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
                   aumentarEstampillasAzules={() =>
@@ -128,6 +132,7 @@ const Act5G = ({ navigation }) => {
               )}
               {nivel === 2 && (
                 <Parte3
+                  key={`part3-${resetKey}`}
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
                   setNivelSuperado={() => setNivel(nivel + 1)}
@@ -137,6 +142,7 @@ const Act5G = ({ navigation }) => {
               )}
               {nivel === 3 && (
                 <Parte4
+                  key={`part4-${resetKey}`}
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
                   aumentarEstampillasMoradas={() =>
@@ -169,8 +175,11 @@ const Act5G = ({ navigation }) => {
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(estampillas > 0 ? animaciones.rotar : {})}
+                      style={[
+                        styles.estampillas,
+                        { opacity: estampillas > 0 ? 1 : 0.3 },
+                      ]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>
@@ -183,7 +192,7 @@ const Act5G = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/10`}
+                errorText={`${errores}/${MAX_ERRORES}`}
               />
             </BlurView>
           </View>

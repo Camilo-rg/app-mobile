@@ -46,8 +46,36 @@ const Act3G = ({ navigation }) => {
   const [totalScore, setTotalScore] = useState(0)
   const [showCelebration, setShowCelebration] = useState(false)
   const [showArrow, setShowArrow] = useState(true)
+  const [errorCount, setErrorCount] = useState(0)
+  const [shakeJar, setShakeJar] = useState(null)
   const lottieRef = useRef(null)
   const isMounted = useRef(true)
+
+  const MAX_ERRORS = 10
+
+  const resetGame = () => {
+    console.log('🔄 Reseteando juego...')
+
+    setErrorCount(0)
+    setCorrectSelections(0)
+    setUsedInstructions([])
+    setHiddenJars([])
+
+    setEarnedStamps({
+      amarillo: 0,
+      azul: 0,
+      morado: 0,
+    })
+    setTotalScore(0)
+
+    setCurrentInstruction(null)
+    setCorrectJar(null)
+    setIsWaitingForSelection(false)
+
+    setShowArrow(true)
+
+    console.log('✅ Juego reseteado completamente')
+  }
 
   const mensaje = message => {
     return new Promise((resolve, reject) => {
@@ -69,7 +97,6 @@ const Act3G = ({ navigation }) => {
       if (lottieRef.current) {
         lottieRef.current.pause()
       }
-
       console.log('🧹 Activity3 limpiada correctamente')
     }
   }, [])
@@ -148,6 +175,8 @@ const Act3G = ({ navigation }) => {
   const checkAndAwardStamps = newCorrectSelections => {
     let newStamps = { ...earnedStamps }
     let newTotalScore = totalScore
+    let shouldPlayAudio = false
+    let audioMessage = ''
 
     // Estampilla amarilla: 1-2 tarros
     if (
@@ -157,6 +186,7 @@ const Act3G = ({ navigation }) => {
     ) {
       newStamps.amarillo = 1
       newTotalScore += 1
+      shouldPlayAudio = true
       mensaje('¡Has ganado la estampilla amarilla!')
     }
 
@@ -168,6 +198,7 @@ const Act3G = ({ navigation }) => {
     ) {
       newStamps.azul = 1
       newTotalScore += 1
+      shouldPlayAudio = true
       mensaje('¡Has ganado la estampilla azul!')
     }
 
@@ -175,23 +206,29 @@ const Act3G = ({ navigation }) => {
     if (newCorrectSelections === 5 && earnedStamps.morado === 0) {
       newStamps.morado = 1
       newTotalScore += 1
-      mensaje(
+      shouldPlayAudio = true
+      audioMessage =
         '¡Has ganado la estampilla morada! ¡Encontraste todos los tarros, Felicidades!'
-      )
-
-      setTimeout(() => {
-        setShowCelebration(true)
-      }, 4000)
     }
-
     setEarnedStamps(newStamps)
     setTotalScore(newTotalScore)
+    if (shouldPlayAudio) {
+      setTimeout(() => {
+        mensaje(audioMessage)
+      }, 300)
+    }
+    if (newCorrectSelections === 5 && earnedStamps.morado === 0) {
+      setTimeout(() => {
+        setShowCelebration(true)
+      }, 4500) // ✅ 4.5 segundos (300ms inicial + 4200ms de audio)
+    }
   }
 
   //manejar el toque de la bocina
   const handleBocinaTap = async () => {
     if (isWaitingForSelection) return // Evitar múltiples toques mientras espera selección
 
+    Speech.stop()
     if (showArrow) {
       setShowArrow(false)
     }
@@ -246,16 +283,29 @@ const Act3G = ({ navigation }) => {
       const newCorrectSelections = correctSelections + 1
       setCorrectSelections(newCorrectSelections)
 
-      // Verificar y otorgar estampillas con un pequeño delay para que se escuche el "¡Muy bien!" primero
       setTimeout(() => {
         checkAndAwardStamps(newCorrectSelections)
       }, 1000)
-
-      // Aquí puedes agregar lógica para puntos, efectos, etc.
+      setCurrentInstruction(null)
+      setCorrectJar(null)
+      setIsWaitingForSelection(false)
     } else {
       // Respuesta incorrecta
       console.log('Incorrecto, intenta de nuevo')
-      mensaje('Intenta de nuevo')
+      const newErrorCount = errorCount + 1
+      setErrorCount(newErrorCount)
+      if (newErrorCount >= MAX_ERRORS) {
+        mensaje('Vamos a intentarlo otra vez')
+        setTimeout(() => {
+          Speech.stop()
+          resetGame()
+          setTimeout(() => {
+            mensaje('Toca la bocina y seleciona el tarro')
+          }, 500)
+        }, 2000)
+      } else {
+        mensaje('Intenta de nuevo')
+      }
     }
 
     // Resetear para la próxima ronda
@@ -287,10 +337,11 @@ const Act3G = ({ navigation }) => {
                   style={[
                     {
                       position: 'absolute',
-                      top: containerLayout.width * -0.001,
-                      right: containerLayout.height * -0.05,
-                      width: containerLayout.width * 0.2,
-                      height: containerLayout.height * 0.2,
+                      top: containerLayout.height * 0.02,
+                      right: containerLayout.width * 0.02,
+                      width: containerLayout.width * 0.15,
+                      height: containerLayout.height * 0.12,
+                      zIndex: 10,
                     },
                   ]}
                 >
@@ -306,9 +357,9 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        top: containerLayout.width * 0.1, // Debajo de la bocina
-                        right: containerLayout.height * -0.025, // Centrada con la bocina
-                        width: containerLayout.width * 0.2,
+                        top: containerLayout.height * 0.14, // Debajo de la bocina
+                        right: containerLayout.width * 0.02, // Centrada con la bocina
+                        width: containerLayout.width * 0.15,
                         height: containerLayout.height * 0.2,
                       },
                     ]}
@@ -322,10 +373,10 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        bottom: containerLayout.width * 0.15,
-                        right: containerLayout.height * 0.1,
-                        width: containerLayout.width * 0.2,
-                        height: containerLayout.height * 0.2,
+                        bottom: containerLayout.height * 0.3,
+                        right: containerLayout.width * 0.08,
+                        width: containerLayout.width * 0.18,
+                        height: containerLayout.height * 0.25,
                       },
                     ]}
                   >
@@ -339,10 +390,10 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        top: containerLayout.width * 0.2,
-                        left: containerLayout.height * 0.18,
-                        width: containerLayout.width * 0.2,
-                        height: containerLayout.height * 0.2,
+                        top: containerLayout.height * 0.32,
+                        left: containerLayout.width * 0.12,
+                        width: containerLayout.width * 0.18,
+                        height: containerLayout.height * 0.25,
                       },
                     ]}
                   >
@@ -356,10 +407,10 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        top: containerLayout.width * 0.42,
-                        left: containerLayout.height * 0.18,
-                        width: containerLayout.width * 0.2,
-                        height: containerLayout.height * 0.2,
+                        top: containerLayout.height * 0.7,
+                        left: containerLayout.width * 0.1,
+                        width: containerLayout.width * 0.18,
+                        height: containerLayout.height * 0.25,
                       },
                     ]}
                   >
@@ -373,10 +424,10 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        bottom: containerLayout.width * 0.16,
-                        right: containerLayout.height * 0.6,
-                        width: containerLayout.width * 0.2,
-                        height: containerLayout.height * 0.2,
+                        bottom: containerLayout.height * 0.3,
+                        right: containerLayout.width * 0.31,
+                        width: containerLayout.width * 0.18,
+                        height: containerLayout.height * 0.23,
                       },
                     ]}
                   >
@@ -390,10 +441,10 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        top: containerLayout.width * 0.17,
-                        left: containerLayout.height * 0.55,
-                        width: containerLayout.width * 0.2,
-                        height: containerLayout.height * 0.2,
+                        top: containerLayout.height * 0.3,
+                        left: containerLayout.width * 0.35,
+                        width: containerLayout.width * 0.18,
+                        height: containerLayout.height * 0.22,
                       },
                     ]}
                   >
@@ -421,8 +472,11 @@ const Act3G = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...animaciones.rotar}
-                  style={styles.estampillas}
+                  {...(earnedStamps[color] > 0 ? animaciones.rotar : {})}
+                  style={[
+                    styles.estampillas,
+                    { opacity: earnedStamps[color] > 0 ? 1 : 0.3 },
+                  ]}
                   source={estampillasImages[color]}
                 />
               </View>
@@ -440,7 +494,7 @@ const Act3G = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`0/10`}
+            errorText={`${errorCount}/${MAX_ERRORS}`}
           />
         </View>
       </View>

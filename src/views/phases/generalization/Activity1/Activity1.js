@@ -32,6 +32,16 @@ const speak = message => {
 }
 //region Celebration
 const CelebrationPage = ({ navigation }) => {
+  useEffect(() => {
+    const playCelebration = async () => {
+      await speak('¡Felicidades, lo lograste!')
+    }
+    playCelebration()
+
+    return () => {
+      Speech.stop() // Limpiar audio al desmontar
+    }
+  }, [])
   return (
     <TouchableOpacity
       style={StyleSheet.absoluteFill}
@@ -63,6 +73,8 @@ const BuildAsociativeDescriptionGame = ({
   const [isDisabled, setIsDisabled] = useState(false)
   const [object, setObject] = useState({ id: null, question: '', image: null })
   const [selectedImages, setSelectedImages] = useState([])
+  const [feedbackImage, setFeedbackImage] = useState(null)
+  const [isCorrectFeedback, setIsCorrectFeedback] = useState(false)
   const hasInitializedRef = useRef(false)
 
   const giveWelcome = async () => {
@@ -97,11 +109,22 @@ const BuildAsociativeDescriptionGame = ({
     setIsDisabled(true)
 
     if (id !== object.id) {
+      setFeedbackImage(id)
+      setIsCorrectFeedback(false)
+      setTimeout(() => {
+        setFeedbackImage(null)
+      }, 1000)
+
       onSelect(false)
       setIsDisabled(false)
       return
     }
+    setFeedbackImage(id)
+    setIsCorrectFeedback(true)
     setSelectedImages([...selectedImages, id])
+    setTimeout(() => {
+      setFeedbackImage(null)
+    }, 1000)
     onSelect(true, id)
     setTimeout(() => setIsDisabled(false), 1000)
   }
@@ -125,6 +148,21 @@ const BuildAsociativeDescriptionGame = ({
     }
   }, [config])
 
+  const getImageStyle = imageId => {
+    const baseStyle = styles.imageOption
+    if (feedbackImage === imageId) {
+      if (isCorrectFeedback) {
+        return [baseStyle, styles.borderCorrect] // Verde
+      } else {
+        return [baseStyle, styles.borderIncorrect] // Rojo
+      }
+    }
+    if (selectedImages.includes(imageId)) {
+      return [baseStyle, styles.disabledImage]
+    }
+    return baseStyle
+  }
+
   return (
     <View style={styles.questionContainer}>
       <View
@@ -144,13 +182,7 @@ const BuildAsociativeDescriptionGame = ({
               key={index}
               onPress={() => handlePickImage(current.id)}
             >
-              <Image
-                source={current.image}
-                style={[
-                  styles.imageOption,
-                  selectedImages.includes(current.id) && styles.disabledImage,
-                ]}
-              />
+              <Image source={current.image} style={getImageStyle(current.id)} />
             </TouchableOpacity>
           ))}
       </View>
@@ -164,6 +196,8 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
   const [correctAsociation, setCorrectAsociation] = useState({})
   const [correctAsociationImage, setCorrectAsociationImage] = useState()
   const [selectedImages, setSelectedImages] = useState([])
+  const [correctImages, setCorrectImages] = useState([])
+  const [incorrectImage, setIncorrectImage] = useState(null)
   const hasInitializedRef = useRef(false)
 
   const getImagesArrayAndSort = () => {
@@ -204,10 +238,10 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
     Speech.stop()
     if (hasInitializedRef.current) return
     hasInitializedRef.current = true
-
     console.log('Ejecutando build..ASOCIATIVE')
     build()
     return () => {
+      Speech.stop()
       setLeftImages([])
       setRightImages([])
       setSelectedImages([])
@@ -216,26 +250,51 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
       hasInitializedRef.current = false
     }
   }, [config])
-  /* 
-  useEffect(() => {
-    console.log('selectedImages:', selectedImages)
-  }, [selectedImages]) */
 
   const handlePickImage = (id, index) => {
     Speech.stop()
     if (Array.isArray(selectedImages) && selectedImages.includes(index)) return
     if (correctAsociation.id !== id) {
+      setIncorrectImage(index)
+      setTimeout(() => {
+        setIncorrectImage(null)
+      }, 800)
       onIncorrect()
       return
     }
-    setSelectedImages(prev => {
-      if (prev.length + 1 == correctAsociation.images.length) {
+    const isLastCorrect =
+      selectedImages.length + 1 === correctAsociation.images.length
+    setCorrectImages(prev => [...prev, index])
+    setSelectedImages(prev => [...prev, index])
+
+    if (isLastCorrect) {
+      setTimeout(() => {
         onWin(true, id)
-        return []
-      }
+      }, 0)
+    } else {
       onSelect()
-      return [...prev, index]
-    })
+    }
+  }
+
+  const getImageStyle = (imageIndex, isSmall = true) => {
+    const baseStyle = isSmall ? styles.smallImageOption : styles.imageOption
+
+    // Borde verde si es correcta
+    if (correctImages.includes(imageIndex)) {
+      return [baseStyle, styles.borderCorrect]
+    }
+
+    // Borde rojo si es incorrecta (temporal)
+    if (incorrectImage === imageIndex) {
+      return [baseStyle, styles.borderIncorrect]
+    }
+
+    // Opacidad si ya fue seleccionada
+    if (Array.isArray(selectedImages) && selectedImages.includes(imageIndex)) {
+      return [baseStyle, styles.disabledImage]
+    }
+
+    return baseStyle
   }
 
   return (
@@ -266,15 +325,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
               onPress={() => handlePickImage(current.id, `left-${index}`)}
               key={`left-${index}`}
             >
-              <Image
-                source={current.image}
-                style={[
-                  styles.smallImageOption,
-                  Array.isArray(selectedImages) &&
-                    selectedImages.includes(`left-${index}`) &&
-                    styles.disabledImage,
-                ]}
-              />
+              <Image source={current.image} style={getImageStyle(`left-${index}`)} />
             </TouchableOpacity>
           ))}
         </View>
@@ -286,12 +337,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
             >
               <Image
                 source={current.image}
-                style={[
-                  styles.smallImageOption,
-                  Array.isArray(selectedImages) &&
-                    selectedImages.includes(`right-${index}`) &&
-                    styles.disabledImage,
-                ]}
+                style={getImageStyle(`right-${index}`)}
               />
             </TouchableOpacity>
           ))}
@@ -314,7 +360,6 @@ const Act1G = ({ navigation }) => {
   const [errorCount, setErrorCount] = useState(0)
   const handleShakeRef = useRef(null)
   const [insigniesScore, setInsigniesScore] = useState([0, 0, 0])
-  const [score, setScore] = useState(0)
   const [corrects, setCorrects] = useState(0)
   const [incorrects, setIncorrects] = useState(0)
 
@@ -327,11 +372,6 @@ const Act1G = ({ navigation }) => {
       'Eso no es lo que buscas, intenta de nuevo.',
       '¡Ups! Parece que elegiste la opción equivocada.',
       'Esa no es la respuesta correcta, ¡inténtalo de nuevo!',
-      '¡Casi! Pero esa no es la asociación correcta.',
-      'Esa opción no corresponde, intenta otra vez.',
-      'Parece que esa no es la correcta, ¡sigue intentando!',
-      '¡Eso no es! Prueba con otra opción.',
-      '¡Casi lo logras! Pero esa no es la correcta.',
     ]
     const randomChoosedMessage =
       incorrectAssociations[getRandom(incorrectAssociations.length)]
@@ -343,53 +383,23 @@ const Act1G = ({ navigation }) => {
       '¡Muy bien! Has acertado.',
       '¡Excelente! Lo hiciste genial.',
       '¡Eso es correcto! Sigue así.',
-      '¡Perfecto! Eres increíble.',
-      '¡Buen trabajo! Lo has logrado.',
-      '¡Felicidades! Elegiste la respuesta correcta.',
-      '¡Increíble! Sabes mucho sobre esto.',
-      '¡Bravo! Acertaste de nuevo.',
-      '¡Fantástico! Sigue demostrando tus habilidades.',
-      '¡Genial! Lo estás haciendo excelente.',
     ]
     const randomChoosedMessage =
       congratulationMessages[getRandom(congratulationMessages.length)]
     await speak(randomChoosedMessage)
   }
 
-  const giveScore = () => {
-    if (errorCount >= 10) {
-      console.log('Se alcanzó el límite de errores. No se suman estampillas.')
-      setCorrects(0)
-      setIncorrects(0)
-      return
-    }
-    if (corrects == 0) {
-      setInsigniesScore(prev => {
-        const newScore = [...prev]
-        newScore[0] += 1
-        return newScore
-      })
-    }
-    if (corrects == 1) {
-      setInsigniesScore(prev => {
-        const newScore = [...prev]
-        newScore[1] += 1
-        return newScore
-      })
-    }
-    if (incorrects == 0) {
-      setInsigniesScore(prev => {
-        const newScore = [...prev]
-        newScore[2] += 1
-        return newScore
-      })
-    }
-    setCorrects(0)
-    setIncorrects(0)
+  const giveScore = partIndex => {
+    console.log(`Parte${partIndex + 1} completada. otorga estampilla`)
+    setInsigniesScore(prev => {
+      const newScore = [...prev]
+      newScore[partIndex] = 1
+      return newScore
+    })
   }
 
   const incorrect = () => {
-    console.log('Respuesta incorrecta registrada. Reiniciando actividad...')
+    console.log('Respuesta incorrecta registrada.')
     setIncorrects(incorrects + 1)
     console.log('Incorrecto seleccionado, errores:', incorrects + 1)
     giveIncorrectMessage()
@@ -397,9 +407,12 @@ const Act1G = ({ navigation }) => {
       const newCount = prev + 1
       if (newCount >= 10) {
         console.log('Se alcanzó el límite de errores. Reiniciando contador...')
+        setInsigniesScore([0, 0, 0])
         setIndex(0)
         setPushKey(pushKey + 1)
-        giveScore()
+        setCorrects(0)
+        setIncorrects(0)
+
         setTimeout(() => {
           if (handleShakeRef.current) {
             handleShake(handleShakeRef.current)
@@ -414,16 +427,17 @@ const Act1G = ({ navigation }) => {
   const correct = () => {
     if (index == levels.length - 1) {
       console.log('Actividad completada. Calculando insignias...')
-      giveScore()
+      Speech.stop()
+      giveScore(2)
       return
     }
     console.log('Respuesta correcta, avanzando al siguiente nivel...', index + 1)
-    setCorrects(corrects + 1)
-    setScore(score + 10)
+    giveScore(index)
+    setCorrects(0)
+    setIncorrects(0)
     giveCorrectMessage()
 
     setTimeout(() => setIndex(prev => prev + 1), 100)
-    //setIndex(index + 1)
     handlePushKey()
   }
 
@@ -441,7 +455,6 @@ const Act1G = ({ navigation }) => {
       setPushKey(0)
       setErrorCount(0)
       setInsigniesScore([0, 0, 0]) // Reiniciar insignias
-      setScore(0)
       setCorrects(0)
       setIncorrects(0)
     }
@@ -600,14 +613,19 @@ const Act1G = ({ navigation }) => {
             </View>
           </TouchableOpacity>
           <View style={styles.viewScore}>
-            <Text style={{ fontSize: 40 }}>{score}</Text>
+            <Text style={{ fontSize: 40 }}>
+              {insigniesScore[0] + insigniesScore[1] + insigniesScore[2]}
+            </Text>
           </View>
           {['amarillo', 'azul', 'morado'].map((color, i) => (
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...animaciones}
-                  style={styles.estampillas}
+                  {...(insigniesScore[i] > 0 ? animaciones : {})}
+                  style={[
+                    styles.estampillas,
+                    { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },
+                  ]}
                   source={estampillasImages[color]}
                 />
               </View>

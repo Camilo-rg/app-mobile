@@ -23,24 +23,15 @@ const MAX_ERRORES = 10
 
 // region COMPONENTE
 const Act4G = ({ navigation }) => {
-  const [puntaje, setPuntaje] = useState(0)
   const [errores, setErrores] = useState(0)
   const [textMessage, setTextMessage] = useState('')
   const [estampillasAmarillas, setEstampillasAmarillas] = useState(0)
   const [estampillasAzules, setEstampillasAzules] = useState(0)
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const [nivel, setNivel] = useState(0)
-
-  useEffect(() => {
-    console.log('📊 [ACTIVITY4] puntaje changed:', puntaje)
-  }, [puntaje])
-
-  useEffect(() => {
-    console.log('🔊 [ACTIVITY4] textMessage changed:', textMessage)
-  }, [textMessage])
+  const puntaje = estampillasAmarillas + estampillasAzules + estampillasMoradas
 
   const resetGame = () => {
-    setPuntaje(0)
     setErrores(0)
     setEstampillasAmarillas(0)
     setEstampillasAzules(0)
@@ -58,7 +49,6 @@ const Act4G = ({ navigation }) => {
 
   //region VOZ
   const mostrarMensaje = useCallback((mensaje, time) => {
-    console.log('📣 mostrarMensaje START:', mensaje, 'at', Date.now())
     setTextMessage(mensaje)
     Speech.stop()
     setTimeout(() => {
@@ -80,7 +70,6 @@ const Act4G = ({ navigation }) => {
     })
 
     const timer = setTimeout(() => {
-      console.log('📣 mostrarMensaje END at', Date.now())
       setTextMessage('')
     }, time)
     return () => clearTimeout(timer)
@@ -89,7 +78,7 @@ const Act4G = ({ navigation }) => {
   // region PANTALLA
   return (
     <ImageBackground source={imagenes.fondo} style={styles.pantalla}>
-      {nivel >= 2 ? (
+      {nivel >= 3 ? (
         <TouchableOpacity
           style={StyleSheet.absoluteFill}
           onPress={() => navigation.navigate(RP.generalization.five)}
@@ -122,7 +111,6 @@ const Act4G = ({ navigation }) => {
             <View style={styles.contenedorActividad}>
               {nivel === 0 && errores < MAX_ERRORES && (
                 <Parte1
-                  aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
                   aumentarEstampillasAmarillas={() =>
                     setEstampillasAmarillas(estampillasAmarillas + 1)
@@ -133,16 +121,9 @@ const Act4G = ({ navigation }) => {
               )}
               {nivel === 1 && (
                 <Parte2
-                  aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasAmarillas={() =>
-                    setEstampillasAmarillas(estampillasAmarillas + 1)
-                  }
                   aumentarEstampillasAzules={() =>
                     setEstampillasAzules(estampillasAzules + 1)
-                  }
-                  aumentarEstampillasMoradas={() =>
-                    setEstampillasMoradas(estampillasMoradas + 1)
                   }
                   setNivelSuperado={() => setNivel(nivel + 1)}
                   mostrarMensaje={mostrarMensaje}
@@ -150,14 +131,7 @@ const Act4G = ({ navigation }) => {
               )}
               {nivel === 2 && (
                 <Parte3
-                  aumentarPuntaje={() => setPuntaje(puntaje + 1)}
                   aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasAmarillas={() =>
-                    setEstampillasAmarillas(estampillasAmarillas + 1)
-                  }
-                  aumentarEstampillasAzules={() =>
-                    setEstampillasAzules(estampillasAzules + 1)
-                  }
                   aumentarEstampillasMoradas={() =>
                     setEstampillasMoradas(estampillasMoradas + 1)
                   }
@@ -166,8 +140,6 @@ const Act4G = ({ navigation }) => {
                 />
               )}
             </View>
-
-            {/* PUNTUACIÓN*/}
             <BlurView intensity={200} style={styles.blurPuntaje}>
               <TouchableOpacity
                 onPress={() => {
@@ -191,8 +163,13 @@ const Act4G = ({ navigation }) => {
                 <View style={{ flexDirection: 'row' }} key={color}>
                   <View>
                     <Animatable.Image
-                      {...animaciones.rotar}
-                      style={styles.estampillas}
+                      {...(estampillas > 0 ? animaciones.rotar : {})}
+                      style={[
+                        styles.estampillas,
+                        {
+                          opacity: estampillas > 0 ? 1 : 0.3,
+                        },
+                      ]}
                       source={imagenes[`estampilla${color}`]}
                     />
                   </View>

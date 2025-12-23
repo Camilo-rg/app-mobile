@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Image, ImageBackground, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
@@ -29,21 +29,15 @@ const Parte3 = props => {
     }, 4100)
   }, [])
 
-  const handleDropFail = (item, droppableId) => {
-    props.aumentarErrores()
-  }
-
   const handleDrop = useCallback(
     (item, droppableId) => {
-      props.aumentarPuntaje()
       setBasuraItems(prev => {
         const nuevosItems = prev.filter(basura => basura.nombre !== item.nombre)
 
         if (nuevosItems.length === 0) {
           props.mostrarMensaje(MENSAJE_COMPLETADO, 2000)
           props.aumentarEstampillasMoradas()
-          const timer = setTimeout(() => props.setNivelSuperado(), 2000)
-          setTimeout(() => clearTimeout(timer), 2000)
+          setTimeout(() => props.setNivelSuperado(), 2000)
         }
 
         return nuevosItems
@@ -88,7 +82,6 @@ const Parte3 = props => {
             item={{ nombre: item.nombre }}
             targetId={'caneca'}
             onDrop={handleDrop}
-            onDropFail={handleDropFail}
             style={{
               resizeMode: 'contain',
               aspectRatio: 1.6,

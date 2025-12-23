@@ -10,7 +10,9 @@ export const PhaseCard = ({ data, navigation, bgColor }) => {
 
   return (
     <View style={styles.bodyContainer} key={data?._id}>
-      <TouchableOpacity onPress={() => navigation.navigate(RP[data?.namePhase].one)}>
+      <TouchableOpacity
+        onPress={() => navigation.navigate(RP[data?.namePhase].five)}
+      >
         <ShadowWrapper>
           <View style={[styles.menuBox, { backgroundColor: bgColor }]}>
             <Image style={styles.icon} source={{ uri: data?.icon }} />

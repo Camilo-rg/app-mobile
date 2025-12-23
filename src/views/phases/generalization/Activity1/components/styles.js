@@ -91,8 +91,7 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     margin: 10,
-    borderWidth: 3,
-    borderColor: 'transparent',
+    resizeMode: 'contain',
   },
   imageContainer: {
     flexDirection: 'row',
@@ -113,8 +112,7 @@ const styles = StyleSheet.create({
     width: 65,
     height: 65,
     margin: 10,
-    borderWidth: 3,
-    borderColor: 'transparent',
+    resizeMode: 'contain',
   },
   smallImageContainer: {
     flexDirection: 'row',
@@ -153,6 +151,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 10,
     fontFamily: 'Ocean',
+  },
+  borderCorrect: {
+    borderWidth: 4,
+    borderColor: '#00FF00',
+    borderRadius: 10,
+  },
+  borderIncorrect: {
+    borderWidth: 4,
+    borderColor: '#FF0000',
+    borderRadius: 10,
   },
 })
 

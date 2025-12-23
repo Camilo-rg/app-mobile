@@ -91,8 +91,9 @@ const styles = StyleSheet.create({
     width: 40,
   },
   animal: {
-    height: 80,
-    width: 80,
+    height: 100,
+    width: 100,
+    resizeMode: 'contain',
   },
   gameContainer: {
     width: '100%',
@@ -108,6 +109,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     maxWidth: '50%',
+  },
+  foodsContainer: {
+    width: '50%',
+    height: '80%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+    alignContent: 'space-evenly',
+    paddingVertical: 1,
+    paddingHorizontal: 10,
+  },
+  foodItem: {
+    width: '45%',
+    marginVertical: 10,
+    alignItems: 'center',
   },
   celebrationContainer: {
     flex: 1,

@@ -15,6 +15,21 @@ const MENSAJE_INICIAL = 'Vamos a pescar Con Martina!'
 const MENSAJE_INICIAL_2 = 'A continuación, toca el conjunto que quiera martina'
 const MENSAJE_ESPERA = 'Genial, vamos a desayunar'
 
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
+
 const Parte1 = props => {
   const [containerLayout, setContainerLayout] = useState(null)
   const [currentInstruction, setCurrentInstruction] = useState(null)
@@ -82,22 +97,6 @@ const Parte1 = props => {
     dos: martiRopa.conjunto2,
     tres: martiRopa.conjunto3,
   }
-
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
-  }
-
   //manejar el toque de la bocina
   const handleBocinaTap = async () => {
     if (isWaitingForSelection) return // Evitar múltiples toques mientras espera selección
@@ -173,6 +172,7 @@ const Parte1 = props => {
       // Respuesta incorrecta
       console.log('Incorrecto, intenta de nuevo')
       mensaje('Intenta de nuevo')
+      props.aumentarErrores()
     }
 
     // Resetear para la próxima ronda

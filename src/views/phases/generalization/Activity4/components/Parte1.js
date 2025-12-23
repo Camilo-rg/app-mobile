@@ -70,13 +70,8 @@ const Parte1 = props => {
     },
     [props.aumentarErrores]
   )
-  console.log('DROP INICIADO', Date.now())
   const handleDrop = useCallback(
     (item, droppableId) => {
-      console.log('⏱️ [1] handleDrop called', item.nombre)
-      props.aumentarPuntaje(1)
-      console.log('⏱️ [2] After aumentarPuntaje')
-
       const newPaula = paulaItemsRef.current.filter(i => i?.nombre !== item.nombre)
       setPaulaItems(newPaula)
 

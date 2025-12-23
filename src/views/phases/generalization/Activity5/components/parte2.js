@@ -16,18 +16,70 @@ const MENSAJE_INICIAL = '¿Que quiero para desayunar?'
 const MENSAJE_INICIAL_2 = 'Arrastra la comida que quiere Martina!'
 const MENSAJE_ESPERA = 'Genial, vamos a empacar'
 
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+}
+
 const Parte2 = props => {
   const [containerLayout, setContainerLayout] = useState(null)
   const [currentInstruction, setCurrentInstruction] = useState(null)
   const [correctComida, setCorrectComida] = useState(null)
   const [isWaitingForSelection, setIsWaitingForSelection] = useState(false)
   const [usedInstructions, setUsedInstructions] = useState([])
-  const [hiddenComida, setHiddenComida] = useState([])
   const [correctSelections, setCorrectSelections] = useState(0)
   const [showArrow, setShowArrow] = useState(true)
   const [levelCompleted, setLevelCompleted] = useState(false)
   const [martinaImage, setMartinaImage] = useState(props.martinaImageSelected)
   const [selectedFood, setSelectedFood] = useState(null)
+
+  const desayuno = {
+    Torta: require('../../../../../assets/ActImg/cocina_obj1.png'),
+    Cafe: require('../../../../../assets/ActImg/cocina_obj2.png'),
+    Cereal: require('../../../../../assets/ActImg/yoguCereal.png'),
+    Frutas: require('../../../../../assets/ActImg/desayuFrutas.png'),
+  }
+
+  const comidaItems = [
+    {
+      nombre: 'Torta',
+      imagen: desayuno.Torta,
+      cordX: 0.18,
+      cordY: 0.4,
+      type: 'Torta',
+    },
+    {
+      nombre: 'Cafe',
+      imagen: desayuno.Cafe,
+      cordX: 0.45,
+      cordY: 0.05,
+      type: 'Cafe',
+    },
+    {
+      nombre: 'Cereal',
+      imagen: desayuno.Cereal,
+      cordX: 0.3,
+      cordY: 0.32,
+      type: 'Cereal',
+    },
+    {
+      nombre: 'Frutas',
+      imagen: desayuno.Frutas,
+      cordX: 0.45,
+      cordY: 0.35,
+      type: 'Frutas',
+    },
+  ]
 
   useEffect(() => {
     props.mostrarMensaje(MENSAJE_INICIAL, 2000)
@@ -52,14 +104,6 @@ const Parte2 = props => {
     const { x, y, width, height } = event.nativeEvent.layout
     setContainerLayout({ x, y, width, height })
   }
-
-  const desayuno = {
-    Torta: require('../../../../../assets/ActImg/cocina_obj1.png'),
-    Cafe: require('../../../../../assets/ActImg/cocina_obj2.png'),
-    Cereal: require('../../../../../assets/ActImg/yoguCereal.png'),
-    Frutas: require('../../../../../assets/ActImg/desayuFrutas.png'),
-  }
-
   const instruccion = {
     uno: 'Quiero torta!',
     dos: 'Quiero cafe',
@@ -72,21 +116,6 @@ const Parte2 = props => {
     dos: 'Cafe',
     tres: 'Cereal',
     cuatro: 'Frutas',
-  }
-
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
   }
 
   //manejar el toque de la bocina
@@ -158,6 +187,7 @@ const Parte2 = props => {
       // Respuesta incorrecta
       console.log('Incorrecto, intenta de nuevo')
       mensaje('Intenta de nuevo')
+      props.aumentarErrores()
     }
     if (!levelCompleted) {
       setCurrentInstruction(null)
@@ -221,7 +251,7 @@ const Parte2 = props => {
                 {
                   position: 'absolute',
                   bottom: containerLayout.width * 0.01,
-                  left: containerLayout.height * 1.4,
+                  left: containerLayout.height * 1.25,
                 },
               ]}
             />
@@ -231,8 +261,8 @@ const Parte2 = props => {
               style={[
                 {
                   position: 'absolute',
-                  bottom: containerLayout.width * 0.15,
-                  left: containerLayout.height * 1.15,
+                  bottom: containerLayout.width * 0.2,
+                  left: containerLayout.height * 1.0,
                   width: 70,
                   height: 70,
                 },
@@ -249,69 +279,25 @@ const Parte2 = props => {
 
             {!levelCompleted && (
               <>
-                <Draggable
-                  item={{ type: 'Torta', id: 'torta-1' }}
-                  targetId='Torta'
-                  onDrop={handleSucessfulDrop}
-                  onDropFail={handleFailedDrop}
-                  style={[
-                    {
+                {comidaItems.map(item => (
+                  <Draggable
+                    key={item.nombre}
+                    item={item}
+                    targetId={item.type}
+                    onDrop={handleSucessfulDrop}
+                    onDropFail={handleFailedDrop}
+                    style={{
                       position: 'absolute',
-                      top: containerLayout.width * 0.2,
-                      left: containerLayout.height * 0.3,
-                    },
-                  ]}
-                >
-                  <Image source={desayuno.Torta} style={styles.comidaImg} />
-                </Draggable>
-
-                <Draggable
-                  item={{ type: 'Cafe', id: 'cafe-1' }}
-                  targetId='Cafe'
-                  onDrop={handleSucessfulDrop}
-                  onDropFail={handleFailedDrop}
-                  style={[
-                    {
-                      position: 'absolute',
-                      top: containerLayout.width * 0.17,
-                      left: containerLayout.height * 0.6,
-                    },
-                  ]}
-                >
-                  <Image source={desayuno.Cafe} style={[styles.comidaImg]} />
-                </Draggable>
-
-                <Draggable
-                  item={{ type: 'Cereal', id: 'cereal-1' }}
-                  targetId='Cereal'
-                  onDrop={handleSucessfulDrop}
-                  onDropFail={handleFailedDrop}
-                  style={[
-                    {
-                      position: 'absolute',
-                      top: containerLayout.width * 0.01,
-                      left: containerLayout.height * 0.8,
-                    },
-                  ]}
-                >
-                  <Image source={desayuno.Cereal} style={[styles.comidaImg]} />
-                </Draggable>
-
-                <Draggable
-                  item={{ type: 'Frutas', id: 'frutas-1' }}
-                  targetId='Frutas'
-                  onDrop={handleSucessfulDrop}
-                  onDropFail={handleFailedDrop}
-                  style={[
-                    {
-                      position: 'absolute',
-                      top: containerLayout.width * 0.18,
-                      left: containerLayout.height * 0.85,
-                    },
-                  ]}
-                >
-                  <Image source={desayuno.Frutas} style={[styles.comidaImg]} />
-                </Draggable>
+                      left: containerLayout.width * item.cordX,
+                      top: containerLayout.height * item.cordY,
+                    }}
+                  >
+                    <Animatable.Image
+                      source={item.imagen}
+                      style={styles.comidaImg}
+                    />
+                  </Draggable>
+                ))}
               </>
             )}
           </>

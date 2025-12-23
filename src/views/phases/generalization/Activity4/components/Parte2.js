@@ -50,7 +50,6 @@ const Parte2 = props => {
   const handleDrop = useCallback(
     (item, droppableId) => {
       const [personaje] = droppableId
-      props.aumentarPuntaje()
 
       setPatinItems(prevItems =>
         prevItems.map(patin =>

@@ -28,7 +28,7 @@ import cesta from '../../../../../assets/ActImg/cestaMimbre.png'
 const MENSAJE_INICIAL = 'Vamos a guardar peces!'
 const MENSAJE_INICIAL_2 =
   'Arrastra los peces a la canasta que corresponde segun su color!'
-const MENSAJE_ESPERA = 'Genial, hemos terminado'
+const MENSAJE_ESPERA = 'Genial, hemos terminado, vamos a casa'
 
 const pecesLibre = [
   { nombre: 'pez1', imagen: pezRojo1, cordX: 35, cordY: 45, color: 'Rojos' },
@@ -44,13 +44,32 @@ const pecesLibre = [
   { nombre: 'pez11', imagen: pezVerde2, cordX: 50, cordY: 50, color: 'Verdes' },
   { nombre: 'pez12', imagen: pezVerde3, cordX: 45, cordY: 50, color: 'Verdes' },
 ]
-
 const objCestas = [
-  { nombre: 'Rojos', imagen: cesta, cordX: 5, cordY: -10, id: 'Rojos' },
-  { nombre: 'Verdes', imagen: cesta, cordX: 150, cordY: -10, id: 'Verdes' },
-  { nombre: 'Azules', imagen: cesta, cordX: 400, cordY: -10, id: 'Azules' },
-  { nombre: 'Amarillos', imagen: cesta, cordX: 550, cordY: -10, id: 'Amarillos' },
+  { nombre: 'Rojos', imagen: cesta, cordX: 0.03, cordY: 0.7, id: 'Rojos' },
+  { nombre: 'Verdes', imagen: cesta, cordX: 0.25, cordY: 0.7, id: 'Verdes' },
+  { nombre: 'Azules', imagen: cesta, cordX: 0.6, cordY: 0.7, id: 'Azules' },
+  { nombre: 'Amarillos', imagen: cesta, cordX: 0.82, cordY: 0.7, id: 'Amarillos' },
 ]
+
+const animaciones = {
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  pulso: {
+    animation: 'pulse',
+    duration: 1000,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
+  rebote: {
+    animation: 'bounce',
+    iterationCount: 'infinite',
+    duration: 1500,
+  },
+}
 
 const Parte4 = props => {
   const [containerLayout, setContainerLayout] = useState(null)
@@ -58,9 +77,9 @@ const Parte4 = props => {
   const [levelCompleted, setLevelCompleted] = useState(false)
   const [martinaImage] = useState(props.martinaImageSelected)
   const [pecesItems, setPecesItems] = useState(pecesLibre)
-  const [cestaItems] = useState(objCestas)
   const [bocinaMensaje, setBocinaMensaje] = useState(null)
   const [pecesColocados, setPecesColocados] = useState([])
+  const [cestaItems] = useState(objCestas)
 
   useEffect(() => {
     props.mostrarMensaje(MENSAJE_INICIAL, 2000)
@@ -96,26 +115,6 @@ const Parte4 = props => {
       default:
         return 'white'
     }
-  }
-
-  const animaciones = {
-    rotar: {
-      animation: 'rotate',
-      duration: 3000,
-      easing: 'linear',
-      iterationCount: 'infinite',
-    },
-    pulso: {
-      animation: 'pulse',
-      duration: 1000,
-      easing: 'ease-in-out',
-      iterationCount: 'infinite',
-    },
-    rebote: {
-      animation: 'bounce',
-      iterationCount: 'infinite',
-      duration: 1500,
-    },
   }
 
   //manejar el toque de la bocina
@@ -158,13 +157,13 @@ const Parte4 = props => {
       setPecesItems(nuevosItems)
       //agrego pez a lista de colocados y calcu posicion canasta
       const cesta = objCestas.find(c => c.id === droppableId)
-      const offsetX = Math.random() * 40 - 20 // Rango de -20 a 20
-      const offsetY = Math.random() * 30 - 15 // Rango de -15 a 15
+      const offsetX = Math.random() * 0.04 - 0.02 // Rango de -20 a 20
+      const offsetY = Math.random() * 0.03 - 0.015 // Rango de -15 a 15
 
       const pezColocado = {
         ...pezArrastrado,
-        cordX: cesta.cordX + 20 + offsetX, //ajusto posicion
-        cordY: cesta.cordY + 40 + offsetY,
+        cordX: cesta.cordX + 0.02 + offsetX, //ajusto posicion
+        cordY: cesta.cordY + 0.04 + offsetY,
         enCanasta: true,
         canasta: droppableId,
         pequenio: true,
@@ -189,6 +188,7 @@ const Parte4 = props => {
 
     console.log('Incorrecto, intenta otra vez')
     await mensaje('Intenta de nuevo')
+    props.aumentarErrores()
   }
 
   //region PANTALLA
@@ -255,8 +255,8 @@ const Parte4 = props => {
                 droppableId={item.id}
                 style={{
                   position: 'absolute',
-                  left: `${item.cordX}`,
-                  bottom: `${item.cordY}`,
+                  left: containerLayout.width * item.cordX,
+                  top: containerLayout.height * item.cordY,
                 }}
               >
                 <Text
@@ -271,20 +271,18 @@ const Parte4 = props => {
               </Droppable>
             ))}
             {pecesColocados.map(pez => (
-              <View
-                key={`colocado-${pez.nombre}`}
-                style={{
-                  position: 'absolute',
-                  left: `${pez.cordX}`,
-                  bottom: `${pez.cordY}`,
-                  zIndex: 5,
-                }}
-              >
-                <Image
-                  source={pez.imagen}
-                  style={[styles.objImg, pez.pequenio && styles.objImgPequenio]}
-                />
-              </View>
+              <Image
+                key={pez.nombre}
+                source={pez.imagen}
+                style={[
+                  styles.objImgPequenio,
+                  {
+                    position: 'absolute',
+                    left: containerLayout.width * pez.cordX,
+                    top: containerLayout.height * pez.cordY,
+                  },
+                ]}
+              />
             ))}
           </>
         )}

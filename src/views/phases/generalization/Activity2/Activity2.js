@@ -72,6 +72,7 @@ const BuildGeneralizationSoundGame = ({
   const [animalImages, setAnimalImages] = useState([])
   const [correctAnimal, setCorrectAnimal] = useState({})
   const [isDisabled, setIsDisabled] = useState(true)
+  const [soundPlayed, setSoundPlayed] = useState(false)
 
   const giveWelcomeMessage = async () => {
     await speak(
@@ -91,6 +92,7 @@ const BuildGeneralizationSoundGame = ({
     Speech.stop()
     if (isDisabled) return
     await playSound(sound)
+    setSoundPlayed(true)
   }
 
   const selectAnimalToBeCorrect = animals => {
@@ -102,6 +104,7 @@ const BuildGeneralizationSoundGame = ({
 
   const onPickImage = object => {
     if (isDisabled) return
+    if (!soundPlayed) return
     if (object.id !== correctAnimal.id) {
       onSelect(false, object.id)
       return
@@ -110,6 +113,7 @@ const BuildGeneralizationSoundGame = ({
   }
 
   const build = () => {
+    setSoundPlayed(false)
     const selection = randomImageSelection()
     const correctAnimal = selectAnimalToBeCorrect(selection)
     if (EnableWelcome) giveWelcomeMessage()
@@ -296,15 +300,13 @@ const BuildGeneralizationLineGame = ({
       onTouchEnd={onTouchEnd}
     >
       <View pointerEvents='none'>
-        <View
-          pointerEvents='none'
-          style={{ gap: 3, flexWrap: 'wrap', maxHeight: '80%' }}
-        >
+        <View pointerEvents='none' style={styles.foodsContainer}>
           {showingFoods.map(current => (
             <View
               pointerEvents='none'
               key={current.id}
               onLayout={event => onFoodImageLayout(event, current.id)}
+              style={styles.foodItem}
             >
               <Image source={current.foodImage} style={styles.animal} />
             </View>
@@ -369,10 +371,6 @@ const Act2G = ({ navigation }) => {
       '¡Ups! Parece que elegiste la opción equivocada.',
       'Esa no es la respuesta correcta, ¡inténtalo de nuevo!',
       '¡Casi! Pero esa no es la asociación correcta.',
-      'Esa opción no corresponde, intenta otra vez.',
-      'Parece que esa no es la correcta, ¡sigue intentando!',
-      '¡Eso no es! Prueba con otra opción.',
-      '¡Casi lo logras! Pero esa no es la correcta.',
     ]
     const randomChoosedMessage =
       incorrectAssociations[getRandom(incorrectAssociations.length)]
@@ -386,11 +384,6 @@ const Act2G = ({ navigation }) => {
       '¡Eso es correcto! Sigue así.',
       '¡Perfecto! Eres increíble.',
       '¡Buen trabajo! Lo has logrado.',
-      '¡Felicidades! Elegiste la respuesta correcta.',
-      '¡Increíble! Sabes mucho sobre esto.',
-      '¡Bravo! Acertaste de nuevo.',
-      '¡Fantástico! Sigue demostrando tus habilidades.',
-      '¡Genial! Lo estás haciendo excelente.',
     ]
     const randomChoosedMessage =
       congratulationMessages[getRandom(congratulationMessages.length)]
@@ -398,27 +391,36 @@ const Act2G = ({ navigation }) => {
   }
 
   const giveScore = () => {
-    if (errorCount < 9) {
+    if (index === 1) {
+      // Completó Nivel 1 (partes index 0 y 1)
       setInsigniesScore(prev => {
         const newScore = [...prev]
-        newScore[0] += 1
+        newScore[0] = 1 // amarilla = 1
+        setScore(newScore[0] + newScore[1] + newScore[2])
         return newScore
       })
     }
-    if (errorCount < 6) {
+
+    if (index === 3) {
+      // Completó Nivel 2 (partes index 2 y 3)
       setInsigniesScore(prev => {
         const newScore = [...prev]
-        newScore[1] += 1
+        newScore[1] = 1
+        setScore(newScore[0] + newScore[1] + newScore[2])
         return newScore
       })
     }
-    if (errorCount < 3) {
+
+    if (index === 5) {
+      // Completó Nivel 3 (partes index 4 y 5)
       setInsigniesScore(prev => {
         const newScore = [...prev]
-        newScore[2] += 1
+        newScore[2] = 1
+        setScore(newScore[0] + newScore[1] + newScore[2])
         return newScore
       })
     }
+
     setCorrects(0)
     setIncorrects(0)
   }
@@ -441,9 +443,7 @@ const Act2G = ({ navigation }) => {
     setErrorCount(prev => {
       const newCount = prev + 1
       if (newCount >= 10) {
-        setIndex(index - 1)
         handlePushKey()
-        giveScore()
         setTimeout(() => {
           if (handleShakeRef.current) {
             handleShake(handleShakeRef.current)
@@ -457,11 +457,12 @@ const Act2G = ({ navigation }) => {
 
   const correct = () => {
     setCorrects(corrects + 1)
-    setScore(score + 10)
     giveCorrectMessage()
+    if (index === 1 || index === 3 || index === 5) {
+      giveScore()
+    }
     setIndex(index + 1)
     handlePushKey()
-    if (!index < levels.length) giveScore()
   }
 
   const handleResponse = async (isAscerted, id) => {
@@ -531,12 +532,14 @@ const Act2G = ({ navigation }) => {
 
   const levels = [
     <BuildGeneralizationSoundGame
+      key={`sound-1-${shakeKey}`}
       config={config}
       Max={2}
       onSelect={handleResponse}
       EnableWelcome
     />,
     <BuildGeneralizationLineGame
+      key={`line-1-${shakeKey}`}
       config={config}
       OnSelect={handleResponse}
       Max={3}
@@ -544,22 +547,26 @@ const Act2G = ({ navigation }) => {
       CorrectAnimalId={actualAnimalToFeedId}
     />,
     <BuildGeneralizationSoundGame
+      key={`sound-2-${shakeKey}`}
       config={config}
       Max={4}
       onSelect={handleResponse}
     />,
     <BuildGeneralizationLineGame
+      key={`line-2-${shakeKey}`}
       config={config}
       OnSelect={handleResponse}
       CorrectAnimalId={actualAnimalToFeedId}
       Max={4}
     />,
     <BuildGeneralizationSoundGame
+      key={`sound-3-${shakeKey}`}
       config={config}
       Max={6}
       onSelect={handleResponse}
     />,
     <BuildGeneralizationLineGame
+      key={`line-3-${shakeKey}`}
       config={config}
       OnSelect={handleResponse}
       Max={6}
@@ -612,8 +619,11 @@ const Act2G = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...animaciones}
-                  style={styles.estampillas}
+                  {...(insigniesScore[i] > 0 ? animaciones : {})}
+                  style={[
+                    styles.estampillas,
+                    { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },
+                  ]}
                   source={estampillasImages[color]}
                 />
               </View>

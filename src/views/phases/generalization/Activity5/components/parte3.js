@@ -174,7 +174,8 @@ const Parte3 = props => {
   const handleFailedDrop = async (item, droppableId, zoneId) => {
     if (levelCompleted) return
     console.log('Incorrecto, intenta otra vez')
-    await mensaje('Intenta de nuevo')
+    mensaje('Intenta de nuevo')
+    props.aumentarErrores()
   }
 
   //region PANTALLA
