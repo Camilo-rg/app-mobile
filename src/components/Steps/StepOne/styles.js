@@ -6,10 +6,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   container: {
-    paddingInline: 50,
+    flex: 1,
+    marginLeft: 20,
+    marginRight: 20,
     justifyContent: 'center',
+    alignItems: 'center',
   },
   label: {
     fontSize: 18,
@@ -22,6 +24,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     borderRadius: 30,
     height: 40,
+    //width: '100dvw',
     borderColor: '#ddd',
     backgroundColor: '#fff',
     textAlign: 'center',

@@ -16,6 +16,9 @@ import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
   animation: 'rotate',
@@ -26,7 +29,14 @@ const animaciones = {
 
 const Act5cL2 = ({ navigation }) => {
   const route = useRoute()
-  const { yellowStamps = 0, blueStamps = 0, purpleStamps = 0 } = route?.params || {}
+  const {
+    yellowStamps = 0,
+    blueStamps = 0,
+    purpleStamps = 0,
+    startedAt = new Date().toISOString(),
+    totalErrors = 0,
+    _idActivity = null,
+  } = route?.params || {}
   const [scenarios, setScenarios] = useState({
     hospital: { id: 'hospital', coords: null },
     classroom: { id: 'classroom', coords: null },
@@ -95,6 +105,9 @@ const Act5cL2 = ({ navigation }) => {
           yellowStamps: yellowStamps,
           blueStamps: newBlueStamps,
           purpleStamps: 0,
+          startedAt,
+          totalErrors: totalErrors + attempts, // Errores acumulados de L1 + L2
+          _idActivity,
         })
       }, 500)
       resetItemsPosition()
@@ -102,7 +115,7 @@ const Act5cL2 = ({ navigation }) => {
       setAttempts(0)
       setCorrectPlacements(0)
     } else if (attempts >= 6) {
-      console.log('❌ limite intentos, reseteando.')
+      console.log('❌ limite intentos, reseteando L2.')
       resetItemsPosition()
       shuffleItems()
       setAttempts(0)
@@ -191,7 +204,7 @@ const Act5cL2 = ({ navigation }) => {
         onPanResponderGrant: () => {},
         onPanResponderMove: Animated.event(
           [null, { dx: itemRefs[item.id].x, dy: itemRefs[item.id].y }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         ),
         onPanResponderRelease: (e, gesture) => {
           const isCorrect = isCorrectPlace(gesture.moveX, gesture.moveY, item.target)

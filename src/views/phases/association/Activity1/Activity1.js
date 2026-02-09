@@ -61,7 +61,7 @@ const Act1A = ({ navigation }) => {
     const [dragging, setDragging] = useState(false)
     const [originalPosition, setOriginalPosition] = useState({ x: 0, y: 0 })
     const isSuccessfullyDropped = Object.values(droppedItems).some(
-      item => item.id === dragData.id
+      item => item.id === dragData.id,
     )
 
     const panResponder = useRef(
@@ -91,7 +91,7 @@ const Act1A = ({ navigation }) => {
               dy: position.y,
             },
           ],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         ),
         onPanResponderRelease: (event, gestureState) => {
           position.flattenOffset()
@@ -118,7 +118,7 @@ const Act1A = ({ navigation }) => {
             position.setValue({ x: 0, y: 0 })
           }
         },
-      })
+      }),
     ).current
 
     return (
@@ -227,7 +227,7 @@ const Act1A = ({ navigation }) => {
                 })
                 console.log(
                   'Buscando actividad con PHASES.association:',
-                  PHASES.association
+                  PHASES.association,
                 )
                 const nextActivity = getActivity(PHASES.association, 2)
                 console.log('nextActivity obtenida:', nextActivity)
@@ -242,7 +242,7 @@ const Act1A = ({ navigation }) => {
                   console.error('PHASES.association:', PHASES.association)
                   console.error('RP.association.two:', RP.association.two)
                   Alert(
-                    'No se encontró la siguiente actividad. Por favor contacta soporte.'
+                    'No se encontró la siguiente actividad. Por favor contacta soporte.',
                   )
                 }
               }}

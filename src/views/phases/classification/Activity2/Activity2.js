@@ -16,6 +16,9 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -459,6 +462,17 @@ const Act2C = ({ navigation }) => {
   const [incorrects, setIncorrects] = useState(0)
   const [errorCount, setErrorCount] = useState(0)
   const [totalError, setTotalErrors] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    //description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.classification, 2)
+  const { submitProgress, data } = useProgress()
+  console.log('Datos: ', data)
+
   const score = insigniesScore.reduce((sum, val) => sum + val, 0)
 
   const handlePushKey = () => {
@@ -546,9 +560,22 @@ const Act2C = ({ navigation }) => {
     giveIncorrectMessage()
     setErrorCount(prev => {
       const newCount = prev + 1
-      if (newCount >= 10) {
+      if (newCount >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfError: totalError + 1,
+          endedAt: new Date().toISOString(),
+          score,
+        }
+        console.warn(`❌ Fallaste en nivel ${index + 1}. Enviando datos:`, body)
+        submitProgress(body)
         if (index > 0) {
           setIndex(index - 1)
+          console.log(`⬅️ Retrocediendo de nivel ${index + 1} a nivel ${index}`)
+        } else {
+          setStartedAt(new Date().toISOString())
+          console.log('🔄 Nivel 0: Reiniciando sin retroceder')
         }
         handlePushKey()
         return 0 // Resetear contador de errores
@@ -562,6 +589,20 @@ const Act2C = ({ navigation }) => {
     setErrorCount(0)
     giveCorrectMessage()
     giveScore()
+
+    if (index === 5) {
+      const finalScore = 3
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfError: totalError,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: finalScore,
+      }
+      console.warn('🎉 Actividad completada. Enviando progreso:', body)
+      submitProgress(body)
+    }
     setIndex(index + 1)
     handlePushKey()
   }
@@ -733,7 +774,7 @@ const Act2C = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>Actividad 2: ¡Licuadora Arcoíris!</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -791,7 +832,7 @@ const Act2C = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/10`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

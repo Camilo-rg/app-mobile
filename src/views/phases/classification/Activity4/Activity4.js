@@ -21,6 +21,9 @@ import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 // Libros
 const librosInitialList = [
@@ -86,6 +89,20 @@ const Act4C = ({ navigation }) => {
   const [estampillasAzules, setEstampillasAzules] = useState(0)
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const categoriasCompletas = useRef(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.classification, 4)
+  const { submitProgress, data } = useProgress()
+
+  useEffect(() => {
+    if (data) {
+      console.log('Respuesta del backend:', data)
+    }
+  }, [data])
 
   useEffect(() => {
     mostrarMensaje('Coloca las revistas en el revistero que corresponda.', 5000)
@@ -196,6 +213,17 @@ const Act4C = ({ navigation }) => {
     }
     // si todas las categorias estan completas
     if (categoriasCompletas.current === categorias.current.length) {
+      const finalScore = 3
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: finalScore,
+      }
+      console.warn('🎉 Actividad completada. Enviando progreso:', body)
+      submitProgress(body)
       setNivelSuperado(true)
       mostrarMensaje('Excelente, muy bien hecho!', 2000)
     } else {
@@ -211,13 +239,25 @@ const Act4C = ({ navigation }) => {
 
   // En caso de fallo
   const handleDropFail = (item, droppableId, id) => {
-    if (errores >= 9) {
-      setErrores(prev => prev + 1)
+    const newErrorCount = errores + 1
+    setErrores(newErrorCount)
+    if (newErrorCount >= numberOfAttempts) {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: newErrorCount,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntaje,
+      }
+      console.warn('❌ Fallaste. Enviando datos:', body)
+      submitProgress(body)
+
+      setStartedAt(new Date().toISOString())
       iniciarJuego()
       mostrarMensaje('Coloca las revistas en el revistero que corresponda.', 5000)
       return
     }
-    setErrores(prev => prev + 1)
     return
   }
 
@@ -255,9 +295,7 @@ const Act4C = ({ navigation }) => {
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
             <StatusBar hidden={true} />
-            <Text style={styles.instructions1}>
-              Actividad 4: Las revistas de María
-            </Text>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {/* Contenedor del juego  */}
@@ -533,7 +571,7 @@ const Act4C = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/10`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

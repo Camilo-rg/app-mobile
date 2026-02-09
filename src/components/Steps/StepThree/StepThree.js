@@ -1,5 +1,5 @@
-import { CheckBox } from 'react-native-elements'
-import { Text, TextInput, View, Animated } from 'react-native'
+import { CheckBox, Text } from 'react-native-elements'
+import { TextInput, View, Animated } from 'react-native'
 
 import { ErrorMessages } from '../../ErrorMessage'
 import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'

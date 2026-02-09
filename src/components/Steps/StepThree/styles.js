@@ -14,14 +14,13 @@ export const styles = StyleSheet.create({
   },
   input: {
     borderRadius: 30,
-    height: 45,
-    width: 300,
+    height: 40,
     borderColor: '#ddd',
     backgroundColor: '#fff',
     textAlign: 'center',
   },
   check: {
     borderRadius: 30,
-    height: 45,
+    height: 40,
   },
 })

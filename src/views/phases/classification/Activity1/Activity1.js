@@ -17,6 +17,9 @@ import { useFocusEffect } from '@react-navigation/native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -251,7 +254,7 @@ const BuildBagCatchingGame = ({
       prev.map(c => ({
         ...c,
         y: c.y + FallingSpeed / 5,
-      }))
+      })),
     )
     checkCollisions()
   }
@@ -453,6 +456,18 @@ const Act1C = ({ navigation }) => {
   const indexRef = useRef(index)
   const isProcessingLoseRef = useRef(false)
 
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    //description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.classification, 1)
+  const { submitProgress, data } = useProgress()
+
+  console.log('Datos: ', data)
+
   const score = insigniesScore.reduce((sum, count) => sum + count, 0)
 
   const config = {
@@ -584,7 +599,7 @@ const Act1C = ({ navigation }) => {
         }
         isProcessingLoseRef.current = false
       }
-    }, [])
+    }, []),
   )
 
   useEffect(() => {
@@ -599,7 +614,7 @@ const Act1C = ({ navigation }) => {
         '⚠️ 3 errores detectados! Retrocediendo de nivel',
         index,
         'a',
-        index - 1
+        index - 1,
       )
       isProcessingLoseRef.current = true
 
@@ -690,7 +705,7 @@ const Act1C = ({ navigation }) => {
           '📊 Nuevo score:',
           newScore,
           '| Total:',
-          newScore.reduce((a, b) => a + b, 0)
+          newScore.reduce((a, b) => a + b, 0),
         )
         return newScore
       })
@@ -745,24 +760,35 @@ const Act1C = ({ navigation }) => {
 
   const win = () => {
     if (!isMountedRef.current) return
-
     setIsUpdating(true)
-
     const currentLevel = indexRef.current
     console.log('🏆 Ganó nivel:', currentLevel)
 
     // Dar estampilla del nivel ACTUAL que acaba de completar
-    if (currentLevel < 3) {
+    if (currentLevel < 2) {
       giveScore(currentLevel) // ✅ Pasar el índice del nivel
+      // Avanzar al siguiente nivel
+      setIndex(prev => prev + 1)
+      handlePushKey()
+      // Reset de contadores
+      setErrorCount(0)
+      setIsUpdating(false)
+    } else {
+      giveScore(currentLevel)
+      const finalScore = score + 1
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errorCount,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: finalScore,
+      }
+      console.warn('🎉 Actividad completada. Enviando progreso:', body)
+      submitProgress(body)
+      setIndex(3)
+      setIsUpdating(false)
     }
-
-    // Avanzar al siguiente nivel
-    setIndex(prev => prev + 1)
-    handlePushKey()
-
-    // Reset de contadores
-    setErrorCount(0)
-    setIsUpdating(false)
   }
 
   const handleGameLoseAfterErrors = () => {
@@ -770,6 +796,16 @@ const Act1C = ({ navigation }) => {
 
     const currentIndex = indexRef.current
     console.log('❌ Perdió nivel:', currentIndex, '- Retrocediendo...')
+    const body = {
+      _idActivity,
+      approved: false,
+      numberOfErrors: errorCount,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score,
+    }
+    console.warn('❌ Enviando progreso por pérdida:', body)
+    submitProgress(body)
     // PERDER la estampilla del nivel actual
     setEarnedStamps(prev => {
       const newStamps = [...prev]
@@ -787,7 +823,7 @@ const Act1C = ({ navigation }) => {
         '📉 Nuevo score:',
         newScore,
         '| Total:',
-        newScore.reduce((a, b) => a + b, 0)
+        newScore.reduce((a, b) => a + b, 0),
       )
       return newScore
     })
@@ -872,7 +908,7 @@ const Act1C = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>Actividad 1: Rellena el costal</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -920,7 +956,7 @@ const Act1C = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/3`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

@@ -19,6 +19,9 @@ import LottieView from 'lottie-react-native'
 import { celebration } from '../Activity5/components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
   animation: 'rotate',
@@ -28,7 +31,15 @@ const animaciones = {
 }
 const Act5cL3 = ({ navigation }) => {
   const route = useRoute()
-  const { yellowStamps = 0, blueStamps = 0, purpleStamps = 0 } = route?.params || {}
+  const {
+    yellowStamps = 0,
+    blueStamps = 0,
+    purpleStamps = 0,
+    startedAt = new Date().toISOString(),
+    totalErrors = 0,
+    _idActivity = null,
+  } = route?.params || {}
+  const { submitProgress } = useProgress()
   const [currentPurpleStamps, setCurrentPurpleStamps] = useState(purpleStamps)
   const [scenarios, setScenarios] = useState({
     hospital: { id: 'hospital', coords: null },
@@ -109,13 +120,35 @@ const Act5cL3 = ({ navigation }) => {
     if (correctPlacements === items.length) {
       const newPurpleStamps = currentPurpleStamps + 1
       setCurrentPurpleStamps(newPurpleStamps)
+      const finalScore = 3
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: totalErrors + attempts, // Errores totales de L1 + L2 + L3
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: finalScore,
+      }
+      console.warn('🎉 Actividad completada. Enviando progreso:', body)
+      submitProgress(body)
+
       setShowCelebration(true)
       resetItemsPosition()
       shuffleItems()
       setAttempts(0)
       setCorrectPlacements(0)
     } else if (attempts >= 6) {
-      console.log('❌ limite intentos, reseteando.')
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: totalErrors + attempts, // Errores totales
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: yellowStamps + blueStamps, // Score parcial (sin morada)
+      }
+      console.warn('❌ Fallaste en L3. Enviando datos:', body)
+      submitProgress(body)
+      console.log('❌ limite intentos, reseteando L3')
       resetItemsPosition()
       shuffleItems()
       setAttempts(0)
@@ -205,7 +238,7 @@ const Act5cL3 = ({ navigation }) => {
         onPanResponderGrant: () => {},
         onPanResponderMove: Animated.event(
           [null, { dx: itemRefs[item.id].x, dy: itemRefs[item.id].y }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         ),
         onPanResponderRelease: (e, gesture) => {
           const isCorrect = isCorrectPlace(gesture.moveX, gesture.moveY, item.target)

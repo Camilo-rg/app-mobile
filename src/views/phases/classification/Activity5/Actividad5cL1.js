@@ -15,6 +15,9 @@ import * as Animatable from 'react-native-animatable'
 import styles from './components/appStyle'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
   animation: 'rotate',
@@ -69,9 +72,19 @@ const Act5cL1 = ({ navigation }) => {
   ])
   const blueStamps = 0
   const purpleStamps = 0
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.classification, 5)
+  const { submitProgress, data } = useProgress()
 
   const hospitalRef = useRef(null)
   const classroomRef = useRef(null)
+
+  console.log('Datos: ', data)
 
   useEffect(() => {
     if (correctPlacements === items.length) {
@@ -82,14 +95,26 @@ const Act5cL1 = ({ navigation }) => {
           yellowStamps: newYellowStamps,
           blueStamps: 0,
           purpleStamps: 0,
+          startedAt,
+          totalErrors: attempts,
+          _idActivity,
         })
       }, 500)
       resetItemsPosition()
       shuffleItems()
       setAttempts(0)
       setCorrectPlacements(0)
-    } else if (attempts >= 6) {
-      console.log('❌ limite intentos, reseteando.')
+    } else if (attempts >= numberOfAttempts) {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: attempts,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: 0,
+      }
+      console.warn('❌ Fallaste en L1. Enviando datos:', body)
+      submitProgress(body)
       resetItemsPosition()
       shuffleItems()
       setAttempts(0)
@@ -178,7 +203,7 @@ const Act5cL1 = ({ navigation }) => {
         onPanResponderGrant: () => {},
         onPanResponderMove: Animated.event(
           [null, { dx: itemRefs[item.id].x, dy: itemRefs[item.id].y }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         ),
         onPanResponderRelease: (e, gesture) => {
           const isCorrect = isCorrectPlace(gesture.moveX, gesture.moveY, item.target)
@@ -215,7 +240,7 @@ const Act5cL1 = ({ navigation }) => {
             }}
           >
             <View style={{ flexDirection: 'column', marginLeft: 20 }}>
-              <Text style={styles.text}>Actividad 5:Visitando lugares </Text>
+              <Text style={styles.text}>{title}</Text>
             </View>
           </View>
           <View style={styles.innerContainer}>
@@ -357,7 +382,7 @@ const Act5cL1 = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${attempts}/6`}
+                errorText={`${attempts}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

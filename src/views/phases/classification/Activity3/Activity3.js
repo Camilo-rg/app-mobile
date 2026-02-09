@@ -20,6 +20,10 @@ import {
 import styles from './components/styles.js'
 import { RP } from '../../../../utils/constants/routes.constants.js'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon.js'
+import { useActivity } from '../../../../hooks/useActivity.js'
+import { useProgress } from '../../../../hooks/useProgress.js'
+import { PHASES } from '../../../../utils/constants/phases.constants.js'
+import { ApiProvider } from '@reduxjs/toolkit/query/react'
 
 // Frutas
 const frutasInitialList = [
@@ -58,6 +62,16 @@ const Act3C = ({ navigation }) => {
   const [estampillaAmarilla, setEstampillaAmarilla] = useState(false)
   const [estampillaAzul, setEstampillaAzul] = useState(false)
   const [estampillaMorada, setEstampillaMorada] = useState(false)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.classification, 3)
+  const { submitProgress, data } = useProgress()
+
+  console.log('Data: ', data)
 
   const bolsasLlenas = useRef(0)
 
@@ -108,7 +122,7 @@ const Act3C = ({ navigation }) => {
       2,
       75,
       5,
-      40
+      40,
     )
     setBolsasDeFrutas(arrayListbolsas)
     setFrutas(arrayListFrutas)
@@ -140,7 +154,7 @@ const Act3C = ({ navigation }) => {
           x: x,
           y: y,
         }
-      })
+      }),
     )
   }
 
@@ -149,7 +163,17 @@ const Act3C = ({ navigation }) => {
     if (item.nombre !== droppableId) {
       const newError = errores + 1
       setErrores(newError)
-      if (newError >= 10) {
+      if (newError >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberofErrors: numberOfAttempts,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: puntaje,
+        }
+        console.warn(`❌ Fallaste en nivel ${nivel}. Enviando datos:`, body)
+        submitProgress(body)
         console.log('Vuelve a intentarlo.')
         setTimeout(() => {
           iniciarJuego()
@@ -182,6 +206,16 @@ const Act3C = ({ navigation }) => {
         setEstampillaAzul(true)
       } else if (nivel === 3 && !estampillaMorada) {
         setEstampillaMorada(true)
+        const body = {
+          _idActivity,
+          approved: true,
+          numberofErrors: errores,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: 3,
+        }
+        console.warn('🎉 Actividad completada. Enviando progreso:', body)
+        submitProgress(body)
       }
       // Avanzar al siguiente nivel
       setNivel(nivel + 1)
@@ -225,7 +259,7 @@ const Act3C = ({ navigation }) => {
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.instructions1}>Actividad 3: Ayudando a Ana</Text>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {/* Contenedor del juego  */}
@@ -336,7 +370,7 @@ const Act3C = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/10`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>
