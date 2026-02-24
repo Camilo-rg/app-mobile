@@ -8,13 +8,11 @@ export const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    marginLeft: 20,
-    marginRight: 20,
-    justifyContent: 'center',
+    margin: 20,
     alignItems: 'center',
   },
   label: {
-    fontSize: 18,
+    fontSize: 16,
     color: '#333',
     fontWeight: 600,
     marginBottom: 10,
@@ -24,19 +22,21 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     borderRadius: 30,
     height: 40,
-    //width: '100dvw',
     borderColor: '#ddd',
     backgroundColor: '#fff',
     textAlign: 'center',
+    width: '100%',
   },
   dateContainer: {
     marginBottom: 20,
+    width: '100%',
   },
   datePicker: {
     height: 40,
     borderRadius: 25,
     backgroundColor: '#fff',
     alignItems: 'center',
+    width: '100%',
   },
   dateText: {
     fontSize: 16,

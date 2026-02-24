@@ -1,7 +1,7 @@
 import { View } from 'react-native-animatable'
 import { CheckBox } from 'react-native-elements'
 
-const ChecksValidations = ({ ...props }) => {
+const ChecksValidations = props => {
   const { isChecked, handleOnPress, titleT, titleF } = props
 
   return (
@@ -12,6 +12,7 @@ const ChecksValidations = ({ ...props }) => {
         onPress={handleOnPress}
         checkedColor='green'
         checkedIcon='check'
+        size={20}
       />
       <CheckBox
         checked={!isChecked}
@@ -19,6 +20,7 @@ const ChecksValidations = ({ ...props }) => {
         onPress={handleOnPress}
         checkedColor='red'
         checkedIcon='check'
+        size={20}
       />
     </View>
   )

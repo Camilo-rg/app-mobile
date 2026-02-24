@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   View,
   Image,
@@ -18,8 +18,9 @@ import Parte2 from './components/Parte2'
 import Parte3 from './components/Parte3'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
-
-const MAX_ERRORES = 10
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 // region COMPONENTE
 const Act4G = ({ navigation }) => {
@@ -30,6 +31,15 @@ const Act4G = ({ navigation }) => {
   const [estampillasMoradas, setEstampillasMoradas] = useState(0)
   const [nivel, setNivel] = useState(0)
   const puntaje = estampillasAmarillas + estampillasAzules + estampillasMoradas
+  const puntajeRef = useRef(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.denomination, 4)
+  const { submitProgress } = useProgress()
 
   const resetGame = () => {
     setErrores(0)
@@ -40,9 +50,43 @@ const Act4G = ({ navigation }) => {
   }
 
   useEffect(() => {
+    puntajeRef.current = puntaje
+  }, [puntaje])
+
+  const handleFinalWin = useCallback(() => {
+    const body = {
+      _idActivity,
+      approved: true,
+      numberOfErrors: errores,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score: puntajeRef.current,
+    }
+    console.warn(
+      '🎉 Actividad generalización 4 completada. Enviando progreso:',
+      body,
+    )
+    submitProgress(body)
+    setNivel(prev => prev + 1)
+  }, [_idActivity, errores, startedAt, submitProgress])
+
+  useEffect(() => {
     if (errores > 0 && errores % 4 === 0)
       mostrarMensaje('¡Intentemos de nuevo!', 2000)
-    if (errores >= MAX_ERRORES) {
+    if (errores >= numberOfAttempts) {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntajeRef.current,
+      }
+      console.warn(
+        '❌ Intento fallido en generalización 4. Enviando progreso:',
+        body,
+      )
+      submitProgress(body)
       resetGame()
     }
   }, [errores, mostrarMensaje, resetGame])
@@ -96,10 +140,8 @@ const Act4G = ({ navigation }) => {
         </TouchableOpacity>
       ) : (
         <>
-          <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.instructions1}>
-              Actividad 4: Patinando en la disco
-            </Text>
+          <View style={{ marginLeft: 40, alignSelf: 'flex-start', width: '100%' }}>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {textMessage && (
@@ -109,7 +151,7 @@ const Act4G = ({ navigation }) => {
               </View>
             )}
             <View style={styles.contenedorActividad}>
-              {nivel === 0 && errores < MAX_ERRORES && (
+              {nivel === 0 && errores < numberOfAttempts && (
                 <Parte1
                   aumentarErrores={() => setErrores(errores + 1)}
                   aumentarEstampillasAmarillas={() =>
@@ -135,7 +177,7 @@ const Act4G = ({ navigation }) => {
                   aumentarEstampillasMoradas={() =>
                     setEstampillasMoradas(estampillasMoradas + 1)
                   }
-                  setNivelSuperado={() => setNivel(nivel + 1)}
+                  setNivelSuperado={handleFinalWin}
                   mostrarMensaje={mostrarMensaje}
                 />
               )}
@@ -182,7 +224,7 @@ const Act4G = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/${MAX_ERRORES}`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

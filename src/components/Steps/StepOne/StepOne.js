@@ -37,14 +37,16 @@ export const StepOne = ({
       {errors.avatar && (
         <ErrorMessages style={styles.error} message={errors.avatar} />
       )}
-      <Text style={styles.label}>{formatMessage({ id: 'text.fullName' })}</Text>
-      <TextInput
-        value={values.name}
-        style={styles.input}
-        placeholder='Juán Pérez García'
-        onChangeText={handleChange('name')}
-        onBlur={onBlur('name')}
-      />
+      <View style={{ flex: 0.4, width: '100%', marginBottom: 5 }}>
+        <Text style={styles.label}>{formatMessage({ id: 'text.fullName' })}</Text>
+        <TextInput
+          value={values.name}
+          style={styles.input}
+          placeholder='Juán Pérez García'
+          onChangeText={handleChange('name')}
+          onBlur={onBlur('name')}
+        />
+      </View>
       {errors.name && touched.name && (
         <ErrorMessages style={styles.error} message={errors.name} />
       )}

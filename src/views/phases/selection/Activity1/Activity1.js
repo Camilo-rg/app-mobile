@@ -87,11 +87,10 @@ const Act1S = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.selection, 1)
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
 
   const totalScore = yellowStampScore + blueStampScore + purpleStampScore
 

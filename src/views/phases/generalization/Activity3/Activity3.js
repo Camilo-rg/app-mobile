@@ -14,6 +14,10 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/style'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
+import { number } from 'yup'
 
 const animaciones = {
   rotar: {
@@ -50,8 +54,14 @@ const Act3G = ({ navigation }) => {
   const [shakeJar, setShakeJar] = useState(null)
   const lottieRef = useRef(null)
   const isMounted = useRef(true)
-
-  const MAX_ERRORS = 10
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.generalization, 3)
+  const { submitProgress } = useProgress()
 
   const resetGame = () => {
     console.log('🔄 Reseteando juego...')
@@ -189,7 +199,6 @@ const Act3G = ({ navigation }) => {
       shouldPlayAudio = true
       mensaje('¡Has ganado la estampilla amarilla!')
     }
-
     // Estampilla azul: 3-4 tarros
     if (
       newCorrectSelections >= 3 &&
@@ -201,7 +210,6 @@ const Act3G = ({ navigation }) => {
       shouldPlayAudio = true
       mensaje('¡Has ganado la estampilla azul!')
     }
-
     // Estampilla morada: 5 tarros (todos)
     if (newCorrectSelections === 5 && earnedStamps.morado === 0) {
       newStamps.morado = 1
@@ -209,6 +217,19 @@ const Act3G = ({ navigation }) => {
       shouldPlayAudio = true
       audioMessage =
         '¡Has ganado la estampilla morada! ¡Encontraste todos los tarros, Felicidades!'
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errorCount,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: newTotalScore, // ← usa newTotalScore, no totalScore (async setState)
+      }
+      console.warn(
+        '🎉 Actividad generalización 3 completada. Enviando progreso:',
+        body,
+      )
+      submitProgress(body)
     }
     setEarnedStamps(newStamps)
     setTotalScore(newTotalScore)
@@ -235,7 +256,7 @@ const Act3G = ({ navigation }) => {
     // Obtener instrucciones disponibles (no usadas)
     const instructionKeys = Object.keys(instruccion)
     const availableInstructions = instructionKeys.filter(
-      key => !usedInstructions.includes(key)
+      key => !usedInstructions.includes(key),
     )
 
     // Si no hay instrucciones disponibles, mostrar mensaje
@@ -273,7 +294,7 @@ const Act3G = ({ navigation }) => {
 
       // Marcar la instrucción como usada
       const instructionKey = Object.keys(instructionToJar).find(
-        key => instructionToJar[key] === correctJar
+        key => instructionToJar[key] === correctJar,
       )
       setUsedInstructions(prev => [...prev, instructionKey])
 
@@ -294,7 +315,20 @@ const Act3G = ({ navigation }) => {
       console.log('Incorrecto, intenta de nuevo')
       const newErrorCount = errorCount + 1
       setErrorCount(newErrorCount)
-      if (newErrorCount >= MAX_ERRORS) {
+      if (newErrorCount >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: newErrorCount,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: totalScore,
+        }
+        console.warn(
+          '❌ Intento fallido en generalización 3. Enviando progreso:',
+          body,
+        )
+        submitProgress(body)
         mensaje('Vamos a intentarlo otra vez')
         setTimeout(() => {
           Speech.stop()
@@ -321,7 +355,7 @@ const Act3G = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>Actividad 3: Tarros Coloridos</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -494,7 +528,7 @@ const Act3G = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/${MAX_ERRORS}`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </View>
       </View>

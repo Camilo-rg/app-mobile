@@ -17,6 +17,9 @@ import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import styles from './components/styles'
 import LottieView from 'lottie-react-native'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const frutilla = require('../../../../assets/ActImg/frutilla.png')
 const banana = require('../../../../assets/ActImg/banana.png')
@@ -127,6 +130,16 @@ const Act5D = ({ navigation }) => {
     azul: 0,
     morada: 0,
   })
+  const [score, setScore] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.denomination, 5)
+  const { submitProgress } = useProgress()
 
   const puntajeTotal = estampillas.amarilla + estampillas.azul + estampillas.morada
 
@@ -162,15 +175,28 @@ const Act5D = ({ navigation }) => {
       if (
         esCorrecto &&
         Object.keys(nuevasSelecciones).every(
-          key => nuevasSelecciones[key] === objeto[key]
+          key => nuevasSelecciones[key] === objeto[key],
         )
       ) {
         console.log('Nivel actual: ', nivel)
         avanzarNivel()
       } else if (!esCorrecto) {
-        const newErr = prevErrores => prevErrores + 1
-        setErrores(newErr)
-        if (errores >= 10) {
+        const nuevosErrores = errores + 1
+        setErrores(nuevosErrores)
+        if (nuevosErrores >= numberOfAttempts) {
+          const body = {
+            _idActivity,
+            approved: false,
+            numberOfErrors: nuevosErrores,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score: puntajeTotal,
+          }
+          console.warn(
+            '❌ Intento fallido en denominación 5. Enviando progreso:',
+            body,
+          )
+          submitProgress(body)
           reiniciarNivel()
         }
       }
@@ -214,10 +240,21 @@ const Act5D = ({ navigation }) => {
     } else if (nivel === 5) {
       // Nivel 5 completado = Actividad completa
       setEstampillas(prev => ({ ...prev, morada: 1 }))
-      const puntajeTotal = 3
-      console.log('Estampillas ganadas:', estampillas)
-      console.log('Puntaje total:', puntajeTotal)
+      const puntajeTotalFinal = 3
 
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errores, // errores del intento actual
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntajeTotalFinal,
+      }
+      console.warn(
+        '🎉 Actividad denominación 5 completada. Enviando progreso:',
+        body,
+      )
+      submitProgress(body)
       setShowCongratulations(true)
       return
     }
@@ -394,7 +431,7 @@ const Act5D = ({ navigation }) => {
           alignSelf: 'flex-start',
         }}
       >
-        <Text style={styles.nameActi}>Actividad 5: ¿Qué soy?</Text>
+        <Text style={styles.nameActi}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -554,7 +591,7 @@ const Act5D = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errores}/10`}
+            errorText={`${errores}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

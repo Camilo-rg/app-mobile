@@ -13,8 +13,8 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
   const { formatMessage } = useIntl()
   const checks = checkboxFields({ formatMessage })
   const stepThree = (
-    <View>
-      <View>
+    <View style={styles.container}>
+      <View style={{ width: '100%' }}>
         <Text style={styles.label}>
           {formatMessage({ id: 'text.familyHistory' })}
         </Text>
@@ -27,7 +27,7 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
         />
         <ErrorMessages message={errors.familyHistory} />
       </View>
-      <View style={{ marginLeft: -10, marginTop: 6 }}>
+      <View>
         <CheckBox
           checkedColor='green'
           checked={values.comorbidity}
@@ -64,10 +64,6 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
     </View>
   )
 
-  return (
-    <View style={styles.container}>
-      <Animated.ScrollView>{stepThree}</Animated.ScrollView>
-    </View>
-  )
+  return <Animated.ScrollView>{stepThree}</Animated.ScrollView>
 }
 export default StepThree

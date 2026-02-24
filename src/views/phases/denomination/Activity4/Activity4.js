@@ -20,6 +20,9 @@ import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 // Vestidos
 const vestidosInitialList = [
@@ -187,6 +190,15 @@ const Act4D = ({ navigation }) => {
     bolso: '',
   })
   const [containerLayout, setContainerLayout] = useState(null)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    description,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.denomination, 4)
+  const { submitProgress } = useProgress()
 
   const handleLayout = event => {
     const { x, y, width, height } = event.nativeEvent.layout
@@ -251,7 +263,7 @@ const Act4D = ({ navigation }) => {
     setMensajesPorCategoria(generarMensajesAleatorios())
     mostrarMensaje(
       'Tienes que seleccionar el objeto del armario, según lo que indica la instrucción del sobre',
-      5000
+      5000,
     )
   }, [])
 
@@ -278,7 +290,20 @@ const Act4D = ({ navigation }) => {
         const newErrores = errores + 1
         setErrores(newErrores)
 
-        if (newErrores >= 10) {
+        if (newErrores >= numberOfAttempts) {
+          const body = {
+            _idActivity,
+            approved: false,
+            numberOfErrors: newErrores,
+            startedAt,
+            endedAt: new Date().toISOString(),
+            score: puntaje, // estampillas actuales
+          }
+          console.warn(
+            '❌ Intento fallido en denominación 4. Enviando progreso:',
+            body,
+          )
+          submitProgress(body)
           resetGame()
           setPuntaje(0)
           return
@@ -345,8 +370,26 @@ const Act4D = ({ navigation }) => {
       setNotaActual(null)
       setNotaVisible(false)
     },
-    [notaActual, errores, prendasColocadas.current]
+    [notaActual, errores, prendasColocadas.current],
   )
+
+  useEffect(() => {
+    if (nivelSuperado) {
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntaje,
+      }
+      console.warn(
+        '🎉 Actividad denominación 4 completada. Enviando progreso:',
+        body,
+      )
+      submitProgress(body)
+    }
+  }, [nivelSuperado])
 
   //region PANTALLA
   return (
@@ -381,7 +424,7 @@ const Act4D = ({ navigation }) => {
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.instructions1}>Actividad 4: El closet de Ana</Text>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {/* Contenedor del juego  */}
@@ -680,7 +723,7 @@ const Act4D = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/10`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

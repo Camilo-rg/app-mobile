@@ -14,6 +14,9 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const wait = async time => {
   await new Promise(resolve => setTimeout(resolve, time))
@@ -79,7 +82,7 @@ const BuildAsociativeDescriptionGame = ({
 
   const giveWelcome = async () => {
     await speak(
-      '¡Bienvenido! Selecciona la imagen que responde a cada pregunta. ¡Buena suerte y diviértete!'
+      '¡Bienvenido! Selecciona la imagen que responde a cada pregunta. ¡Buena suerte y diviértete!',
     )
   }
 
@@ -224,7 +227,7 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
   const giveIndication = async () => {
     Speech.stop()
     await speak(
-      'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imágenes que estén conectadas con la mostrada al centro'
+      'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imágenes que estén conectadas con la mostrada al centro',
     )
   }
 
@@ -360,12 +363,51 @@ const Act1G = ({ navigation }) => {
   const [errorCount, setErrorCount] = useState(0)
   const handleShakeRef = useRef(null)
   const [insigniesScore, setInsigniesScore] = useState([0, 0, 0])
+  const insigniesScoreRef = useRef([0, 0, 0])
   const [corrects, setCorrects] = useState(0)
   const [incorrects, setIncorrects] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.generalization, 1)
+  const { submitProgress } = useProgress()
 
   const handlePushKey = () => {
     setPushKey(pushKey + 1)
   }
+
+  const handleFinalWin = () => {
+    giveScore(2)
+    const score = insigniesScoreRef.current[0] + insigniesScoreRef.current[1] + 1
+    const body = {
+      _idActivity,
+      approved: true,
+      numberOfErrors: incorrects,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score,
+    }
+    console.warn(
+      '🎉 Actividad generalización 1 completada. Enviando progreso:',
+      body,
+    )
+    submitProgress(body)
+    setIndex(prev => prev + 1)
+  }
+
+  const indexRef = useRef(0)
+
+  // ⭐ Sincronizar refs con el estado
+  useEffect(() => {
+    indexRef.current = index
+  }, [index])
+
+  useEffect(() => {
+    insigniesScoreRef.current = insigniesScore
+  }, [insigniesScore])
 
   const giveIncorrectMessage = async () => {
     const incorrectAssociations = [
@@ -405,8 +447,25 @@ const Act1G = ({ navigation }) => {
     giveIncorrectMessage()
     setErrorCount(prev => {
       const newCount = prev + 1
-      if (newCount >= 10) {
-        console.log('Se alcanzó el límite de errores. Reiniciando contador...')
+      if (newCount >= numberOfAttempts) {
+        const score =
+          insigniesScoreRef.current[0] +
+          insigniesScoreRef.current[1] +
+          insigniesScoreRef.current[2]
+        console.log('Se alcanzó el límite de errores. Reiniciando...')
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: newCount,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score,
+        }
+        console.warn(
+          '❌ Intento fallido en generalización 1. Enviando progreso:',
+          body,
+        )
+        submitProgress(body)
         setInsigniesScore([0, 0, 0])
         setIndex(0)
         setPushKey(pushKey + 1)
@@ -425,18 +484,11 @@ const Act1G = ({ navigation }) => {
   }
 
   const correct = () => {
-    if (index == levels.length - 1) {
-      console.log('Actividad completada. Calculando insignias...')
-      Speech.stop()
-      giveScore(2)
-      return
-    }
     console.log('Respuesta correcta, avanzando al siguiente nivel...', index + 1)
-    giveScore(index)
+    giveScore(indexRef.current)
     setCorrects(0)
     setIncorrects(0)
     giveCorrectMessage()
-
     setTimeout(() => setIndex(prev => prev + 1), 100)
     handlePushKey()
   }
@@ -508,7 +560,7 @@ const Act1G = ({ navigation }) => {
         ],
       },
     ],
-    []
+    [],
   )
 
   const asociationsConfig = useMemo(
@@ -540,7 +592,7 @@ const Act1G = ({ navigation }) => {
         },
       ],
     }),
-    []
+    [],
   )
 
   const handleShake = (ref, duration = 800) => {
@@ -571,7 +623,7 @@ const Act1G = ({ navigation }) => {
       key={`level-3-${pushKey}`}
       config={asociationsConfig}
       onSelect={giveCorrectMessage}
-      onWin={handleResponse}
+      onWin={handleFinalWin}
       onIncorrect={incorrect}
     />,
     <CelebrationPage key={`level-4`} navigation={navigation} />,
@@ -590,7 +642,7 @@ const Act1G = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>Actividad 1: Eligiendo Sabiamente</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -643,7 +695,7 @@ const Act1G = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/10`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

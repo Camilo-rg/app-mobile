@@ -16,6 +16,9 @@ import { Path, Svg } from 'react-native-svg'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -76,7 +79,7 @@ const BuildGeneralizationSoundGame = ({
 
   const giveWelcomeMessage = async () => {
     await speak(
-      '¡Bienvenido al Juego de Sonidos Animales! Escucha el sonido y selecciona el animal correcto.'
+      '¡Bienvenido al Juego de Sonidos Animales! Escucha el sonido y selecciona el animal correcto.',
     )
     handlePlaySound()
   }
@@ -172,7 +175,7 @@ const BuildGeneralizationLineGame = ({
 
   const giveWelcomeMessage = async () => {
     await speak(
-      ' ¡Bienvenido al Juego de Conexión Animal! Asocia correctamente cada alimento con su animal trazando líneas.'
+      ' ¡Bienvenido al Juego de Conexión Animal! Asocia correctamente cada alimento con su animal trazando líneas.',
     )
   }
 
@@ -360,9 +363,36 @@ const Act2G = ({ navigation }) => {
   const [errorCount, setErrorCount] = useState(0)
   const [actualAnimalToFeedId, setActualAnimalToFeedId] = useState(0)
   const [isUpdating, setIsUpdating] = useState(false)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.generalization, 2)
+  const { submitProgress } = useProgress()
 
   const handlePushKey = () => {
     setShakeKey(shakeKey + 1)
+  }
+  const handleFinalWin = () => {
+    giveScore()
+    const finalScore = insigniesScore[0] + insigniesScore[1] + 1
+    const body = {
+      _idActivity,
+      approved: true,
+      numberOfErrors: errorCount,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score: finalScore,
+    }
+    console.warn(
+      '🎉 Actividad generalización 2 completada. Enviando progreso:',
+      body,
+    )
+    submitProgress(body)
+
+    setIndex(prev => prev + 1) // avanza a CelebrationPage
   }
 
   const giveIncorrectMessage = async () => {
@@ -442,7 +472,22 @@ const Act2G = ({ navigation }) => {
     giveIncorrectMessage()
     setErrorCount(prev => {
       const newCount = prev + 1
-      if (newCount >= 10) {
+      if (newCount >= numberOfAttempts) {
+        const currentScore =
+          insigniesScore[0] + insigniesScore[1] + insigniesScore[2]
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: newCount,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: currentScore,
+        }
+        console.warn(
+          '❌ Intento fallido en generalización 2. Enviando progreso:',
+          body,
+        )
+        submitProgress(body)
         handlePushKey()
         setTimeout(() => {
           if (handleShakeRef.current) {
@@ -458,7 +503,7 @@ const Act2G = ({ navigation }) => {
   const correct = () => {
     setCorrects(corrects + 1)
     giveCorrectMessage()
-    if (index === 1 || index === 3 || index === 5) {
+    if (index === 1 || index === 3) {
       giveScore()
     }
     setIndex(index + 1)
@@ -568,7 +613,7 @@ const Act2G = ({ navigation }) => {
     <BuildGeneralizationLineGame
       key={`line-3-${shakeKey}`}
       config={config}
-      OnSelect={handleResponse}
+      OnSelect={handleFinalWin}
       Max={6}
       CorrectAnimalId={actualAnimalToFeedId}
     />,
@@ -588,9 +633,7 @@ const Act2G = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.header}>
-        <Text style={styles.instructions1}>
-          Actividad 2: Adivina, adivinador, ¿Que animal soy?
-        </Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <Animatable.View
@@ -641,7 +684,7 @@ const Act2G = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/10`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

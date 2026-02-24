@@ -2,11 +2,11 @@ import { StyleSheet } from 'react-native'
 
 export const styles = StyleSheet.create({
   container: {
-    flex: 0.7,
-    marginInline: 50,
+    flex: 1,
+    margin: 20,
   },
   label: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 700,
     color: '#333',
     marginBottom: 10,
@@ -14,13 +14,13 @@ export const styles = StyleSheet.create({
   },
   input: {
     borderRadius: 30,
-    height: 40,
+    height: 45,
     borderColor: '#ddd',
     backgroundColor: '#fff',
-    textAlign: 'center',
   },
   check: {
     borderRadius: 30,
-    height: 40,
+    marginLeft: 0,
+    width: '100%',
   },
 })

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   View,
   Image,
@@ -20,10 +20,10 @@ import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
-const MAX_ERRORES = 10
-
-// region COMPONENTE
 const Act5G = ({ navigation }) => {
   const [puntaje, setPuntaje] = useState(0)
   const [errores, setErrores] = useState(0)
@@ -34,6 +34,15 @@ const Act5G = ({ navigation }) => {
   const [nivel, setNivel] = useState(0)
   const [martinaImageSelected, setMartinaImageSelected] = useState(null)
   const [resetKey, setResetKey] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.generalization, 5)
+  const { submitProgress } = useProgress()
+  const puntajeRef = useRef(0)
 
   const resetGame = () => {
     setPuntaje(0)
@@ -45,18 +54,53 @@ const Act5G = ({ navigation }) => {
   }
 
   useEffect(() => {
+    puntajeRef.current = puntaje
+  }, [puntaje])
+  useEffect(() => {
     NavigationBar.setVisibilityAsync('hidden')
   }, [])
 
   useEffect(() => {
-    if (errores % 4 === 0) mostrarMensaje('¡Intentemos de nuevo!', 2000)
-    if (errores >= MAX_ERRORES) {
+    if (errores > 0 && errores % 4 === 0)
+      mostrarMensaje('¡Intentemos de nuevo!', 2000)
+    if (errores >= numberOfAttempts) {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: errores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntajeRef.current,
+      }
+      console.warn('❌ Parte fallida en generalización 5. Enviando progreso:', body)
+      submitProgress(body)
       mostrarMensaje('Reiniciando nivel..', 2000)
       setErrores(0)
       setResetKey(prev => prev + 1)
     }
   }, [errores])
 
+  const handleFinalWin = () => {
+    // parte4 ya llamó aumentarPuntaje(1) antes de setNivelSuperado,
+    // pero setState es async → sumamos +1 manualmente
+    const finalScore = puntajeRef.current + 1
+
+    const body = {
+      _idActivity,
+      approved: true,
+      numberOfErrors: errores,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score: finalScore,
+    }
+    console.warn(
+      '🎉 Actividad generalización 5 completada. Enviando progreso:',
+      body,
+    )
+    submitProgress(body)
+
+    setNivel(prev => prev + 1) // para que activeichon CelebrationPage (nivel >= 4)
+  }
   //region VOZ
   const mostrarMensaje = (mensaje, time) => {
     setTextMessage(mensaje)
@@ -92,9 +136,7 @@ const Act5G = ({ navigation }) => {
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.instructions1}>
-              Actividad 5: ¡Vamos a pescar con Martina!
-            </Text>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {textMessage && (
@@ -104,7 +146,7 @@ const Act5G = ({ navigation }) => {
               </View>
             )}
             <View style={styles.contenedorActividad}>
-              {nivel === 0 && errores < MAX_ERRORES && (
+              {nivel === 0 && errores < numberOfAttempts && (
                 <Parte1
                   key={`part1-${resetKey}`}
                   aumentarPuntaje={() => setPuntaje(puntaje + 1)}
@@ -149,7 +191,7 @@ const Act5G = ({ navigation }) => {
                     setEstampillasMoradas(estampillasMoradas + 1)
                   }
                   mostrarMensaje={mostrarMensaje}
-                  setNivelSuperado={() => setNivel(nivel + 1)}
+                  setNivelSuperado={handleFinalWin}
                   martinaImageSelected={martinaImageSelected}
                 />
               )}
@@ -192,7 +234,7 @@ const Act5G = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/${MAX_ERRORES}`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

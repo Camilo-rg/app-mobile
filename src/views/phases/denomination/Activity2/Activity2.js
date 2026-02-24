@@ -13,6 +13,9 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const celebracion = require('../../../../components/Celebration.json')
 const arrayMainObject = [
@@ -70,12 +73,20 @@ const Act2D = ({ navigation }) => {
   const [arrowModal, setArrowModal] = useState(false)
   const [coloredViews, setColoredViews] = useState([])
   const [correctSelections, setCorrectSelections] = useState([])
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.denomination, 2)
+  const { submitProgress } = useProgress()
 
   useEffect(() => {
     setModalVisible(true)
     const timeoutId = setTimeout(() => {
       speak(
-        'Selecciona las cualidades y características pertenecientes al objeto para que este se termine de formar.'
+        'Selecciona las cualidades y características pertenecientes al objeto para que este se termine de formar.',
       )
     }, 1500)
     chooseItems()
@@ -214,12 +225,23 @@ const Act2D = ({ navigation }) => {
       } else {
         setColoredViews(newValue)
       }
-    } else if (pointIncorrect < errors - 1) {
+    } else if (pointIncorrect < numberOfAttempts - 1) {
       let point = pointIncorrect + 1
       setPointIncorrect(point)
     } else {
       speak('Inténtalo de nuevo.')
       setCorrectSelections([])
+      const score = stampYellow + stampBlue + stampPurple
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: numberOfAttempts,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score,
+      }
+      console.warn('❌ Intento fallido en denominación 2. Enviando progreso:', body)
+      submitProgress(body)
 
       const point = pointCorrect <= 1 ? 1 : pointCorrect - 1
       setPointIncorrect(0)
@@ -240,6 +262,17 @@ const Act2D = ({ navigation }) => {
   }
 
   const handleEndActivity = () => {
+    const score = stampYellow + stampBlue + stampPurple
+    const body = {
+      _idActivity,
+      approved: true,
+      numberOfErrors: pointIncorrect,
+      startedAt,
+      endedAt: new Date().toISOString(),
+      score,
+    }
+    console.warn('🎉 Actividad denominación 2 completada. Enviando progreso:', body)
+    submitProgress(body)
     setModalState(false)
     setPointCorrect(1)
     setStampYellow(0)
@@ -253,9 +286,7 @@ const Act2D = ({ navigation }) => {
   const startGame = (value = null) => {
     if (arrowModal || value) {
       Speech.stop()
-
       speak('Vamos a jugar!')
-
       setModalVisible(false)
     }
   }
@@ -266,7 +297,7 @@ const Act2D = ({ navigation }) => {
       style={styles.container}
     >
       <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-        <Text style={styles.instructions1}>Actividad 2: Completando Trazos</Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -363,7 +394,7 @@ const Act2D = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${pointIncorrect}/${errors}`}
+            errorText={`${pointIncorrect}/${numberOfAttempts}`}
           />
         </View>
       </View>

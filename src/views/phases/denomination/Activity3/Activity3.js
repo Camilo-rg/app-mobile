@@ -20,6 +20,9 @@ import styles from './components/styles'
 import { imagenes, celebracion } from './components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useActivity } from '../../../../hooks/useActivity'
+import { useProgress } from '../../../../hooks/useProgress'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const listaDeFrutas = [
   {
@@ -94,11 +97,19 @@ const Act3D = ({ navigation }) => {
   const [estampillaAzul, setEstampillaAzul] = useState(0)
   const [estampillaMorada, setEstampillaMorada] = useState(0)
   const puntaje = estampillaAmarilla + estampillaAzul + estampillaMorada
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.denomination, 3)
+  const { submitProgress } = useProgress()
 
   useEffect(() => {
     mostrarMensaje(
       'Arrastra la característica dentro de la canasta de frutas que corresponda esa característica.',
-      6000
+      6000,
     )
     iniciarJuego()
   }, [])
@@ -114,6 +125,19 @@ const Act3D = ({ navigation }) => {
 
   useEffect(() => {
     if (nivelSuperado) {
+      const body = {
+        _idActivity,
+        approved: true,
+        numberOfErrors: errores, // errores del intento actual
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntaje, // estampillas: 1–3
+      }
+      console.warn(
+        '🎉 Actividad denominación 3 completada. Enviando progreso:',
+        body,
+      )
+      submitProgress(body)
       setShowCelebration(true)
     }
   }, [nivelSuperado])
@@ -151,7 +175,7 @@ const Act3D = ({ navigation }) => {
 
     let totalCaracteristicas = canastas.reduce(
       (sum, canasta) => sum + canasta.caracteristicas.length,
-      0
+      0,
     )
     let anguloIncremento = (2 * Math.PI) / totalCaracteristicas
     let anguloActual = 0
@@ -182,7 +206,7 @@ const Act3D = ({ navigation }) => {
     let canastaCompleta = false
 
     const nuevoCaracteristicas = caracteristicas.filter(
-      caracteristica => caracteristica.nombre !== item.nombre
+      caracteristica => caracteristica.nombre !== item.nombre,
     )
     const nuevoCanastas = canastas.map(canasta => {
       if (canasta.nombre === item.target) {
@@ -228,10 +252,20 @@ const Act3D = ({ navigation }) => {
   // En caso de fallo
   const handleDropFail = (item, droppableId, id) => {
     const nuevoErrores = errores + 1
-    if (nuevoErrores >= 10) {
+    if (nuevoErrores >= numberOfAttempts) {
+      const body = {
+        _idActivity,
+        approved: false,
+        numberOfErrors: nuevoErrores,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        score: puntaje,
+      }
+      console.warn('❌ Intento fallido en denominación 3. Enviando progreso:', body)
+      submitProgress(body)
       mostrarMensaje(
         'Selecciona la caracteristica adecuada y arrástralos al lugar correspondiente.',
-        5000
+        5000,
       )
 
       if (nivel.current === 2) {
@@ -286,7 +320,7 @@ const Act3D = ({ navigation }) => {
       ) : (
         <>
           <View style={{ marginLeft: 40, alignSelf: 'flex-start' }}>
-            <Text style={styles.instructions1}>Actividad 3: Fruteando ando</Text>
+            <Text style={styles.instructions1}>{title}</Text>
           </View>
           <View style={styles.innerContainer}>
             {textMessage && (
@@ -389,8 +423,6 @@ const Act3D = ({ navigation }) => {
               <View style={styles.viewScore}>
                 <Text style={{ fontSize: 40 }}>{puntaje}</Text>
               </View>
-
-              {/* Estampillas */}
               {[
                 {
                   color: 'Amarilla',
@@ -424,7 +456,7 @@ const Act3D = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/10`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

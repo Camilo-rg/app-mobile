@@ -16,6 +16,9 @@ import LottieView from 'lottie-react-native'
 import { RP } from '../../../../utils/constants/routes.constants'
 import styles from './components/styles'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useProgress } from '../../../../hooks/useProgress'
+import { useActivity } from '../../../../hooks/useActivity'
+import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const celebracion = require('../../../../components/Celebration.json')
 
@@ -30,7 +33,7 @@ const allAnimals = [
     name: 'Cerdo',
     sound: require('../../../../assets/sounds/cerdo.mp3'),
     characteristics: ['Es rosado', 'Come mucho'],
-    image: require('../../../../assets/ActImg/cerdo.jpg'),
+    image: require('../../../../assets/ActImg/cerdo.png'),
   },
   {
     name: 'Vaca',
@@ -121,6 +124,14 @@ const Act1D = ({ navigation }) => {
     purple: false,
   })
   const [score, setScore] = useState(0)
+  const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const { getActivity } = useActivity()
+  const {
+    title,
+    numberOfAttempts,
+    _id: _idActivity,
+  } = getActivity(PHASES.denomination, 1)
+  const { submitProgress } = useProgress()
 
   useEffect(() => {
     loadLevelAnimals()
@@ -130,7 +141,7 @@ const Act1D = ({ navigation }) => {
     setModalVisible(true)
     setTimeout(() => {
       speak(
-        'Vamos a jugar a La granja y sus Animales!. Presiona los audios que se encuentran en la bolsa 1 por 1 y selecciona a qué animal pertenece la característica'
+        'Vamos a jugar a La granja y sus Animales!. Presiona los audios que se encuentran en la bolsa 1 por 1 y selecciona a qué animal pertenece la característica',
       )
     }, 1500)
   }, [])
@@ -222,7 +233,7 @@ const Act1D = ({ navigation }) => {
       }
 
       setRemainingSounds(
-        remainingSounds.filter(name => name !== selectedAnimal.name)
+        remainingSounds.filter(name => name !== selectedAnimal.name),
       )
 
       // Deshabilitar selección de animales hasta que se reproduzca un nuevo sonido
@@ -237,7 +248,20 @@ const Act1D = ({ navigation }) => {
       speak('Inténtalo de nuevo!')
       const newErrors = errorCount + 1
       setErrorCount(newErrors)
-      if (newErrors >= 5) {
+      if (newErrors >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberofErrors: newErrors,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score,
+        }
+        console.warn(
+          '❌ Intento fallido en denominación 1. Enviando progreso:',
+          body,
+        )
+        submitProgress(body)
         if (level === 1) {
           loadLevelAnimals()
         } else {
@@ -311,9 +335,7 @@ const Act1D = ({ navigation }) => {
           alignSelf: 'flex-start',
         }}
       >
-        <Text style={styles.instructions1}>
-          Actividad 1: La Granja y sus Animales
-        </Text>
+        <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
@@ -501,6 +523,19 @@ const Act1D = ({ navigation }) => {
                 <TouchableOpacity
                   style={styles.closeButton}
                   onPress={() => {
+                    const body = {
+                      _idActivity,
+                      approved: true,
+                      numberofErrors: errorCount,
+                      startedAt,
+                      endedAt: new Date().toISOString(),
+                      score,
+                    }
+                    console.warn(
+                      '🎉 Actividad denominación 1 completada. Enviando progreso:',
+                      body,
+                    )
+                    submitProgress(body)
                     setModalState(false)
                     navigation.navigate(RP.denomination.two)
                   }}
@@ -572,7 +607,7 @@ const Act1D = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errorCount}/5`}
+            errorText={`${errorCount}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>
