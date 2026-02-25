@@ -7,16 +7,20 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    flex: 1,
+    flexGrow: 1,
     margin: 20,
     alignItems: 'center',
+    borderWidth: 2,
+    marginTop: 5,
+  },
+  scrollView: {
+    flex: 1,
   },
   label: {
     fontSize: 16,
     color: '#333',
     fontWeight: 600,
     marginBottom: 10,
-    marginTop: 0,
   },
   input: {
     fontSize: 16,

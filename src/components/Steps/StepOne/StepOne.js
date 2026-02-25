@@ -1,4 +1,4 @@
-import { Text, TextInput, View } from 'react-native'
+import { Text, TextInput, View, ScrollView } from 'react-native'
 
 import Dates from '../../Dates/Dates'
 import ImgPicker from '../../ImgPicker/ImgPicker'
@@ -27,7 +27,12 @@ export const StepOne = ({
   const payload = data.payload ?? []
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps='handled'
+      showsVerticalScrollIndicator={false}
+    >
       <ImgPicker
         value={values.avatar}
         handleChange={newImage => {
@@ -37,7 +42,7 @@ export const StepOne = ({
       {errors.avatar && (
         <ErrorMessages style={styles.error} message={errors.avatar} />
       )}
-      <View style={{ flex: 0.4, width: '100%', marginBottom: 5 }}>
+      <View style={{ flex: 1, width: '100%', borderWidth: 2, borderColor: 'red' }}>
         <Text style={styles.label}>{formatMessage({ id: 'text.fullName' })}</Text>
         <TextInput
           value={values.name}
@@ -46,32 +51,31 @@ export const StepOne = ({
           onChangeText={handleChange('name')}
           onBlur={onBlur('name')}
         />
+        {errors.name && touched.name && (
+          <ErrorMessages style={styles.error} message={errors.name} />
+        )}
+        <SelectItems
+          keyTranslation='text'
+          title='gender'
+          data={payload}
+          setFieldValue={setFieldValue}
+          setFieldTouched={setFieldTouched}
+          name='gender'
+          value={values.gender}
+        />
+        {errors.gender && touched.gender && (
+          <ErrorMessages style={styles.error} message={errors.gender} />
+        )}
+        <Dates
+          value={values.birthDate}
+          handleChange={date => handleChange('birthDate')(date)}
+          styles={styles}
+        />
+        {errors.birthDate && (
+          <ErrorMessages style={styles.error} message={errors.birthDate} />
+        )}
       </View>
-      {errors.name && touched.name && (
-        <ErrorMessages style={styles.error} message={errors.name} />
-      )}
-      <SelectItems
-        keyTranslation='text'
-        title='gender'
-        data={payload}
-        setFieldValue={setFieldValue}
-        setFieldTouched={setFieldTouched}
-        name='gender'
-        value={values.gender}
-      />
-      {errors.gender && touched.gender && (
-        <ErrorMessages style={styles.error} message={errors.gender} />
-      )}
-
-      <Dates
-        value={values.birthDate}
-        handleChange={date => handleChange('birthDate')(date)}
-        styles={styles}
-      />
-      {errors.birthDate && (
-        <ErrorMessages style={styles.error} message={errors.birthDate} />
-      )}
-    </View>
+    </ScrollView>
   )
 }
 

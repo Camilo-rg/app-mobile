@@ -34,12 +34,7 @@ export const StaggerMenu = () => {
           navigate(RP.listPlayers)
           close()
         }}
-        titleStyle={{
-          backgroundColor: styles.icon.color,
-          color: styles.txt.color,
-          fontWeight: 'bold',
-          fontSize: 20,
-        }}
+        titleStyle={styles.actionTittle}
         icon={{
           name: 'people',
           color: styles.icon.color,
@@ -53,12 +48,7 @@ export const StaggerMenu = () => {
             navigate(RP.phases)
             close()
           }}
-          titleStyle={{
-            backgroundColor: styles.icon.color,
-            color: styles.txt.color,
-            fontWeight: 'bold',
-            fontSize: 20,
-          }}
+          titleStyle={styles.actionTittle}
           icon={{
             name: 'home',
             color: styles.icon.color,
@@ -67,12 +57,7 @@ export const StaggerMenu = () => {
       )}
       <SpeedDial.Action
         title={formatMessage({ id: 'text.logout' })}
-        titleStyle={{
-          backgroundColor: styles.icon.color,
-          color: styles.txt.color,
-          fontWeight: 'bold',
-          fontSize: 20,
-        }}
+        titleStyle={styles.actionTittle}
         color={styles.SpeedDial.color}
         icon={{ name: 'logout', color: styles.icon.color }}
         onPress={() => dispatch(logout())}
