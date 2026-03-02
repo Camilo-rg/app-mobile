@@ -13,14 +13,25 @@ import { StackNavigator } from './src/views/StackNavigator'
 
 import i18n from './src/i18n/config'
 import store from './src/store/Store'
-import { Akaju, Ocean } from './src/utils/constants/font.constants'
 import { AlertNotificationRoot } from 'react-native-alert-notification'
 
 SplashScreen.preventAutoHideAsync()
 
 export default function App() {
   const [appIsReady, setAppIsReady] = useState(false)
-  const [fontsLoaded] = useFonts({ Akaju, Ocean })
+  const [fontsLoaded, fontError] = useFonts({
+    Akaju: require('./src/assets/fonts/Akaju.otf'),
+    Ocean: require('./src/assets/fonts/SuperOcean.ttf'),
+  })
+
+  useEffect(() => {
+    if (fontError) {
+      console.warn('❌ Font error:', fontError)
+    }
+    if (fontsLoaded) {
+      console.warn('✅ Fonts cargados correctamente')
+    }
+  }, [fontsLoaded, fontError])
 
   useEffect(() => {
     async function prepare() {
@@ -34,10 +45,13 @@ export default function App() {
       }
     }
 
-    if (fontsLoaded) {
+    if (fontsLoaded || fontError) {
+      if (fontError) {
+        console.warn('Error cargando fuentes:', fontError)
+      }
       prepare()
     }
-  }, [fontsLoaded])
+  }, [fontsLoaded, fontError])
 
   const onLayoutRootView = useCallback(async () => {
     if (appIsReady) {

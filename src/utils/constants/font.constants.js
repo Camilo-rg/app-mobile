@@ -1,4 +1,4 @@
-import Akaju from '../../assets/fonts/Akaju.otf'
-import Ocean from '../../assets/fonts/SuperOcean.ttf'
+const Akaju = require('../../assets/fonts/Akaju.otf')
+const Ocean = require('../../assets/fonts/SuperOcean.ttf')
 
 export { Akaju, Ocean }
