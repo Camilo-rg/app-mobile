@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#1cb829ff',
     textAlign: 'left',
   },
@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
         borderColor: '#5f9ea0', */
   },
   imageBocina: {
-    width: 30,
-    height: 30,
+    width: 40,
+    height: 40,
     resizeMode: 'contain',
-    marginStart: 10,
+    marginStart: 15,
   },
   image: {
     width: '100%',
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#1cb829ff',
   },
   cajaBoton: {
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     //transform: [{ translateX: -50 }], // Ajusta para centrar el texto con un valor de desplazamiento
     zIndex: 10,
     width: '100%',
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
   },
   subText: {
     fontSize: 22,
@@ -145,8 +145,17 @@ const styles = StyleSheet.create({
     //zIndex: 10,
     position: 'absolute',
     top: '60%',
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     width: '100%',
+  },
+  bocinaWrapper: {
+    backgroundColor: '#fffb00', // amarillo vivo, o usa el color de tu tema
+    borderRadius: 50,
+    elevation: 6, // sombra Android
+    shadowColor: '#000', // sombra iOS
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
 })
 

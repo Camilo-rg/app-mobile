@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 27,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#5cac2dff',
     textAlign: 'left',
     textShadowColor: 'rgba(0,0,0,0.75)',
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#5cac2dff',
     textShadowColor: 'rgba(0,0,0,0.75)',
     textShadowOffset: { width: 2, height: 2 },
@@ -142,14 +142,14 @@ const styles = StyleSheet.create({
     color: '#FF6F61',
     textAlign: 'center',
     marginTop: 20,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
   },
   subText: {
     fontSize: 20,
     color: '#555',
     textAlign: 'center',
     marginTop: 10,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
   },
   gameArea: {
     flex: 1,

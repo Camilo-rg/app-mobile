@@ -42,7 +42,7 @@ export const StepOne = ({
       {errors.avatar && (
         <ErrorMessages style={styles.error} message={errors.avatar} />
       )}
-      <View style={{ flex: 1, width: '100%', borderWidth: 2, borderColor: 'red' }}>
+      <View style={{ flex: 1, width: '100%' }}>
         <Text style={styles.label}>{formatMessage({ id: 'text.fullName' })}</Text>
         <TextInput
           value={values.name}

@@ -1,13 +1,13 @@
 import { useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
+import { View, TouchableOpacity, Text } from 'react-native'
+import { MaterialIcons } from '@expo/vector-icons'
 
 import useIntl from '../../hooks/useIntl'
 import { useVisible } from '../../hooks/useVisible'
 import { RP } from '../../utils/constants/routes.constants'
-
 import { styles } from './styles'
 import { logout } from '../../services/Auth/auth.slice'
-import { SpeedDial } from 'react-native-elements'
 import { usePlayers } from '../../hooks/usePlayers'
 
 export const StaggerMenu = () => {
@@ -17,52 +17,67 @@ export const StaggerMenu = () => {
   const { visible, open, close } = useVisible()
   const { activePlayer } = usePlayers()
 
+  const toggle = () => (visible ? close() : open())
+
   return (
-    <SpeedDial
-      onOpen={open}
-      onClose={close}
-      isOpen={visible}
-      style={styles.container}
-      color={styles.SpeedDial.color}
-      icon={{ name: 'menu', color: styles.icon.color }}
-      openIcon={{ name: 'close', color: styles.icon.color }}
-    >
-      <SpeedDial.Action
-        title={formatMessage({ id: 'text.players' })}
-        color={styles.SpeedDial.color}
-        onPress={() => {
-          navigate(RP.listPlayers)
-          close()
-        }}
-        titleStyle={styles.actionTittle}
-        icon={{
-          name: 'people',
-          color: styles.icon.color,
-        }}
-      />
-      {activePlayer && (
-        <SpeedDial.Action
-          title={formatMessage({ id: 'title.phases' })}
-          color={styles.SpeedDial.color}
-          onPress={() => {
-            navigate(RP.phases)
-            close()
-          }}
-          titleStyle={styles.actionTittle}
-          icon={{
-            name: 'home',
-            color: styles.icon.color,
-          }}
-        />
+    <View style={styles.container}>
+      {visible && (
+        <View style={styles.actionsContainer}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => {
+              navigate(RP.listPlayers)
+              close()
+            }}
+          >
+            <Text style={styles.actionTittle}>
+              {formatMessage({ id: 'text.players' })}
+            </Text>
+            <View style={styles.actionIconCircle}>
+              <MaterialIcons name='people' size={24} color={styles.icon.color} />
+            </View>
+          </TouchableOpacity>
+
+          {activePlayer && (
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={() => {
+                navigate(RP.phases)
+                close()
+              }}
+            >
+              <Text style={styles.actionTittle}>
+                {formatMessage({ id: 'title.phases' })}
+              </Text>
+              <View style={styles.actionIconCircle}>
+                <MaterialIcons name='home' size={24} color={styles.icon.color} />
+              </View>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => dispatch(logout())}
+          >
+            <Text style={styles.actionTittle}>
+              {formatMessage({ id: 'text.logout' })}
+            </Text>
+            <View style={styles.actionIconCircle}>
+              <MaterialIcons name='logout' size={24} color={styles.icon.color} />
+            </View>
+          </TouchableOpacity>
+        </View>
       )}
-      <SpeedDial.Action
-        title={formatMessage({ id: 'text.logout' })}
-        titleStyle={styles.actionTittle}
-        color={styles.SpeedDial.color}
-        icon={{ name: 'logout', color: styles.icon.color }}
-        onPress={() => dispatch(logout())}
-      />
-    </SpeedDial>
+
+      {/* Botón principal */}
+      <TouchableOpacity style={styles.mainButton} onPress={toggle}>
+        <MaterialIcons
+          name={visible ? 'close' : 'menu'}
+          size={28}
+          color={styles.icon.color}
+        />
+      </TouchableOpacity>
+    </View>
   )
 }
 

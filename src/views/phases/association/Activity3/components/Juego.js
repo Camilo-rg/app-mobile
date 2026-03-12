@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ImageBackground, Text, View } from 'react-native'
+import { Image, ImageBackground, Text, TouchableOpacity, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
 import { animacion_categorias, animaciones, imagenes } from './assets'
@@ -7,6 +7,22 @@ import styles from './styles'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
 
+const CANDY = {
+  pink: '#FF6EB4',
+  purple: '#C084FC',
+  sky: '#6EC6FF',
+  yellow: '#FFD93D',
+  mint: '#6BFFB8',
+  bg: '#FFF0F7',
+}
+
+const CATEGORIA_COLOR = {
+  numeros: CANDY.sky,
+  vehiculos: CANDY.yellow,
+  caras: CANDY.pink,
+  lugares: CANDY.mint,
+  sentidos: CANDY.purple,
+}
 // Elementos y sus categorias
 const objetosListaInicial = {
   numeros: [
@@ -51,6 +67,7 @@ const Juego = props => {
   //const [nivel, setNivel] = useState(0)
   const [objetosLista, setObjetosLista] = useState([])
   const [animacion, setAnimacion] = useState('')
+  const [itemsVisibles, setItemsVisibles] = useState([])
   const filas = useRef(0)
   const columnas = useRef(0)
 
@@ -76,6 +93,21 @@ const Juego = props => {
       iniciarJuego()
     }
   }, [props.nivelActual])
+
+  const nivelCargadoRef = useRef(-1)
+
+  useEffect(() => {
+    if (nivelCargadoRef.current === props.nivelActual) return
+    if (objetosLista.length === 0) return
+    nivelCargadoRef.current = props.nivelActual
+    setItemsVisibles([])
+
+    objetosLista.forEach((item, index) => {
+      setTimeout(() => {
+        setItemsVisibles(prev => [...prev, item.nombre])
+      }, index * 80)
+    })
+  }, [objetosLista])
 
   const iniciarJuego = () => {
     if (props.nivelActual === 0) {
@@ -185,200 +217,134 @@ const Juego = props => {
     setObjetosLista(newItems)
   }
 
+  const renderDroppable = (id, source, posStyle) => (
+    <Droppable
+      key={id}
+      id={id}
+      droppableId={id}
+      style={{
+        ...styles.categoria,
+        ...posStyle,
+        // ── NUEVO: borde candy por categoría ──────────────────
+        borderWidth: 3,
+        borderColor: CATEGORIA_COLOR[id] ?? CANDY.pink,
+        shadowColor: CATEGORIA_COLOR[id] ?? CANDY.pink,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 6,
+      }}
+    >
+      <Animatable.Image
+        {...(animacion === id ? animaciones.resaltar : {})}
+        source={source}
+        style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
+      />
+      {animacion === id && (
+        <LottieView
+          source={animacion_categorias}
+          autoPlay
+          loop={false}
+          style={{
+            width: '200%',
+            height: '200%',
+            position: 'absolute',
+            left: '-50%',
+            top: '-50%',
+            zIndex: -1,
+          }}
+          onAnimationFinish={() => setAnimacion('')}
+        />
+      )}
+    </Droppable>
+  )
+
   return (
     <DragDropContextProvider style={{ height: '100%', width: '100%' }}>
-      <ImageBackground style={styles.juego} resizeMode='cover'>
+      <ImageBackground
+        source={imagenes.fondoEscena}
+        style={styles.juego}
+        resizeMode='cover'
+        imageStyle={{ opacity: 0.35 }}
+      >
+        <View style={styles.fondoOverlay} pointerEvents='none' />
         <View
           style={{
             flex: 0.4,
             justifyContent: 'space-around',
             alignItems: 'center',
-            borderStyle: 'dashed',
           }}
         >
           <Text style={styles.txtCategoria}>Categorias</Text>
+          <TouchableOpacity
+            onPress={() => props.mostrarMensaje(MENSAJE_INICIAL_2, 3500)}
+            disabled={props.isSpeaking}
+          >
+            <Image
+              source={require('../../../../../assets/bocina.png')}
+              style={[styles.imageBocina, { opacity: props.isSpeaking ? 0.35 : 1 }]}
+            />
+          </TouchableOpacity>
           <View style={styles.categoriasContainer}>
-            <Droppable
-              key='numeros'
-              id='numeros'
-              droppableId='numeros'
-              style={{ ...styles.categoria, left: '5%', top: '5%' }}
-            >
-              <Animatable.Image
-                {...(animacion === 'numeros' ? animaciones.resaltar : {})}
-                source={imagenes.numero1}
-                style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
-              />
-              {animacion === 'numeros' && (
-                <LottieView
-                  source={animacion_categorias}
-                  autoPlay
-                  loop={false}
-                  style={{
-                    width: '200%',
-                    height: '200%',
-                    position: 'absolute',
-                    left: '-50%',
-                    top: '-50%',
-                    zIndex: -1,
-                  }}
-                  onAnimationFinish={() => {
-                    setAnimacion('')
-                  }}
-                />
-              )}
-            </Droppable>
-            <Droppable
-              key='vehiculos'
-              id='vehiculos'
-              droppableId='vehiculos'
-              style={{ ...styles.categoria, left: '55%', top: '5%' }}
-            >
-              <Animatable.Image
-                {...(animacion === 'vehiculos' ? animaciones.resaltar : {})}
-                source={imagenes.vehiculo1}
-                style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
-              />
-              {animacion === 'vehiculos' && (
-                <LottieView
-                  source={animacion_categorias}
-                  autoPlay
-                  loop={false}
-                  style={{
-                    width: '200%',
-                    height: '200%',
-                    position: 'absolute',
-                    left: '-50%',
-                    top: '-50%',
-                    zIndex: -1,
-                  }}
-                  onAnimationFinish={() => {
-                    setAnimacion('')
-                  }}
-                />
-              )}
-            </Droppable>
-            <Droppable
-              key='caras'
-              id='caras'
-              droppableId='caras'
-              style={{ ...styles.categoria, left: '30%', top: '35%' }}
-            >
-              <Animatable.Image
-                {...(animacion === 'caras' ? animaciones.resaltar : {})}
-                source={imagenes.cara1}
-                style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
-              />
-              {animacion === 'caras' && (
-                <LottieView
-                  source={animacion_categorias}
-                  autoPlay
-                  loop={false}
-                  style={{
-                    width: '200%',
-                    height: '200%',
-                    position: 'absolute',
-                    left: '-50%',
-                    top: '-50%',
-                    zIndex: -1,
-                  }}
-                  onAnimationFinish={() => {
-                    setAnimacion('')
-                  }}
-                />
-              )}
-            </Droppable>
-            <Droppable
-              key='lugares'
-              id='lugares'
-              droppableId='lugares'
-              style={{ ...styles.categoria, left: '5%', bottom: '5%' }}
-            >
-              <Animatable.Image
-                {...(animacion === 'lugares' ? animaciones.resaltar : {})}
-                source={imagenes.lugar1}
-                style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
-              />
-              {animacion === 'lugares' && (
-                <LottieView
-                  source={animacion_categorias}
-                  autoPlay
-                  loop={false}
-                  style={{
-                    width: '200%',
-                    height: '200%',
-                    position: 'absolute',
-                    left: '-50%',
-                    top: '-50%',
-                    zIndex: -1,
-                  }}
-                  onAnimationFinish={() => {
-                    setAnimacion('')
-                  }}
-                />
-              )}
-            </Droppable>
-            <Droppable
-              key='sentidos'
-              id='sentidos'
-              droppableId='sentidos'
-              style={{ ...styles.categoria, left: '55%', bottom: '5%' }}
-            >
-              <Animatable.Image
-                {...(animacion === 'sentidos' ? animaciones.resaltar : {})}
-                source={imagenes.sentido1}
-                style={{ width: '100%', height: '100%', resizeMode: 'contain' }}
-              />
-              {animacion === 'sentidos' && (
-                <LottieView
-                  source={animacion_categorias}
-                  autoPlay
-                  loop={false}
-                  style={{
-                    width: '200%',
-                    height: '200%',
-                    position: 'absolute',
-                    left: '-50%',
-                    top: '-50%',
-                    zIndex: -1,
-                  }}
-                  onAnimationFinish={() => {
-                    setAnimacion('')
-                  }}
-                />
-              )}
-            </Droppable>
+            {renderDroppable('numeros', imagenes.numero1, { left: '5%', top: '5%' })}
+            {renderDroppable('vehiculos', imagenes.vehiculo1, {
+              left: '55%',
+              top: '5%',
+            })}
+            {renderDroppable('caras', imagenes.cara1, { left: '30%', top: '35%' })}
+            {renderDroppable('lugares', imagenes.lugar1, {
+              left: '5%',
+              bottom: '5%',
+            })}
+            {renderDroppable('sentidos', imagenes.sentido1, {
+              left: '55%',
+              bottom: '5%',
+            })}
           </View>
         </View>
         <View style={styles.objetosContainer}>
-          {objetosLista.map(item => (
-            <Draggable
-              key={item.nombre}
-              item={{ nombre: item.nombre }}
-              targetId={item.categoria}
-              onDrop={handleDrop}
-              onDropFail={handleDropFail}
-              style={{
-                resizeMode: 'contain',
-                position: 'absolute',
-                left: `${item.cordX}%`,
-                top: `${item.cordY}%`,
-                width: `20%`,
-                height: `20%`,
-                zIndex: 1,
-              }}
-            >
-              <Animatable.Image
-                {...animaciones.pulso}
-                source={item.imagen}
+          {objetosLista.map(item => {
+            const visible = itemsVisibles.includes(item.nombre)
+            return (
+              <Draggable
+                key={item.nombre}
+                item={{ nombre: item.nombre }}
+                targetId={item.categoria}
+                onDrop={handleDrop}
+                onDropFail={handleDropFail}
                 style={{
-                  width: '100%',
-                  height: '100%',
                   resizeMode: 'contain',
+                  position: 'absolute',
+                  left: `${item.cordX}%`,
+                  top: `${item.cordY}%`,
+                  width: '20%',
+                  height: '20%',
+                  zIndex: 1,
                 }}
-              />
-            </Draggable>
-          ))}
+              >
+                {/* ── NUEVO: entrada animada + sombra candy ── */}
+                <Animatable.View
+                  animation={visible ? 'bounceIn' : undefined}
+                  duration={500}
+                  useNativeDriver
+                  style={[
+                    styles.draggableCard,
+                    {
+                      // borde del color de su categoría
+                      borderColor: CATEGORIA_COLOR[item.categoria] ?? CANDY.pink,
+                      shadowColor: CATEGORIA_COLOR[item.categoria] ?? CANDY.pink,
+                    },
+                  ]}
+                >
+                  <Animatable.Image
+                    {...animaciones.pulso}
+                    source={item.imagen}
+                    style={{ width: '85%', height: '85%', resizeMode: 'contain' }}
+                  />
+                </Animatable.View>
+              </Draggable>
+            )
+          })}
         </View>
       </ImageBackground>
     </DragDropContextProvider>

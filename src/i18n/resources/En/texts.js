@@ -23,7 +23,7 @@ export const Texts = {
   identification: 'Number identification',
   assignNewPassword: 'Assign new password',
   numberField: 'This Field should be number',
-  requiredFieldObj: 'The {{field}} is required',
+  requiredFieldObj: 'Field {{field}} is required',
   confirmNewPassword: 'Confirmar nueva contraseña',
   postalCodeField: 'Please enter valid Postal Code',
   phoneField: 'Your Entered Phone number is not valid',

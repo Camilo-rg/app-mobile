@@ -13,7 +13,7 @@ import { ErrorMessages } from '../../../components/ErrorMessage'
 import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'
 
 import useIntl from '../../../hooks/useIntl'
-import { LoginSchema } from './Login.validation'
+import { createLoginSchema } from './Login.validation'
 import avatar from '../../../assets/logo-login.png'
 import { login } from '../../../services/Auth/auth.slice'
 import { RP } from '../../../utils/constants/routes.constants'
@@ -23,9 +23,13 @@ import {
 } from '../../../utils/notifications/notification.action'
 
 import { styles } from './styles'
+import useAuth from '../../../hooks/useAuth'
+import { AUTH } from '../../../utils/constants/redux.constants'
+import { Loading } from '../../../components/Loading/Loading'
 
 const Login = () => {
   const dispatch = useDispatch()
+  const { loading } = useAuth()
   const { formatMessage } = useIntl()
 
   const handleClickNoAccount = async () => {
@@ -43,7 +47,7 @@ const Login = () => {
 
   const { handleChange, values, errors, handleSubmit } = useFormik({
     initialValues: { username: '', password: '' },
-    validationSchema: LoginSchema,
+    validationSchema: createLoginSchema(formatMessage),
     onSubmit: values => handleFinish(values),
   })
 
@@ -62,7 +66,7 @@ const Login = () => {
           </View>
           {errors.username && <ErrorMessages message={errors.username} />}
 
-          <View style={[styles.loginInput, errors.username && styles.errorInput]}>
+          <View style={[styles.loginInput, errors.password && styles.errorInput]}>
             <TextInput
               placeholder={formatMessage({ id: 'text.password' })}
               style={{ paddingHorizontal: 15, fontSize: 18 }}
@@ -74,7 +78,11 @@ const Login = () => {
           {errors.password && <ErrorMessages message={errors.password} />}
 
           <View style={styles.loginContentButton}>
-            <TouchableOpacity style={styles.loginButton} onPress={handleSubmit}>
+            <TouchableOpacity
+              style={styles.loginButton}
+              onPress={handleSubmit}
+              disabled={loading}
+            >
               <Text style={styles.loginButtonText}>
                 {formatMessage({ id: 'button.login' })}
               </Text>
@@ -92,6 +100,7 @@ const Login = () => {
           </View>
         </View>
       </View>
+      {loading && <Loading />}
     </ImgBackground>
   )
 }

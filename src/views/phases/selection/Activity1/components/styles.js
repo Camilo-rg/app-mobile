@@ -124,12 +124,12 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 25,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#06AED5',
   },
   instructions1: {
     fontSize: 28,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#00bfff',
     textAlign: 'left',
     textShadowColor: 'rgba(0, 0, 0, 0.2)',

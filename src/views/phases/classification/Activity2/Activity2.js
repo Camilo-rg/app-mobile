@@ -331,7 +331,7 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
       onLayout={onReferenceLayout}
       style={[styles.gameContainer, { position: 'relative' }]}
     >
-      <Text style={{ fontFamily: 'Ocean', margin: 0, left: '10%', fontSize: 17 }}>
+      <Text style={{ fontFamily: 'ocean', margin: 0, left: '10%', fontSize: 17 }}>
         Lleva hacia la licuadora todas las frutas de color:{'  '}
         <Text
           style={{

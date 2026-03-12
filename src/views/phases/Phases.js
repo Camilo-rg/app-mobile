@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import Loading from '../../components/Loading/Loading'
+import { Loading } from '../../components/Loading/Loading'
 import avatar from '../../assets/ActImg/cocodrilo.png'
 import { ImgBackground } from '../../components/ImgBackground/ImgBackground'
 
@@ -55,7 +55,7 @@ const Phases = ({ navigation }) => {
                 )
               })}
             </View>
-          )
+          ),
       )}
     </View>
   )

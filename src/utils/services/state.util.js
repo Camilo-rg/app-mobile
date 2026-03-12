@@ -1,22 +1,17 @@
-import { GetItem } from '../storage'
-
 export const baseState = { error: false, loading: false }
 
 export const defaultState = {
   ...baseState,
-  authentication: false, //verification token
+  authentication: false,
   error: false,
   loading: false,
   message: '',
   success: false,
-  token: '', //the token
+  token: '',
   user: '',
+  fullName: '',
 }
 
 export const getInitialState = () => {
-  const data = GetItem({})
-
-  if (!data) return defaultState
-
-  return data.success ? JSON.parse(data.data) : defaultState
+  return defaultState
 }

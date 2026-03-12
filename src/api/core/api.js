@@ -6,7 +6,8 @@ import { MAX_TIME_FETCH } from '../../utils/constants/environment.constants'
 
 const Query = async ({ url, params }) => {
   const newUrl = getUrl({ url, params })
-  return fetch(newUrl, { method: 'GET', ...getHeader(await GetItem({})) })
+  const token = store.getState().Auth.token
+  return fetch(newUrl, { method: 'GET', ...getHeader(token) })
     .then(async res => {
       if (res.status === 401) {
         store.dispatch(logout())
@@ -25,8 +26,11 @@ const Mutation = async ({ url, body, params, method }) => {
   // Determinar si el body es FormData
   const isFormData = body instanceof FormData
 
+  // Obtener el token desde el store de Redux
+  const token = store.getState().Auth.token
+
   // Obtener los headers usando getHeader
-  const { headers } = getHeader(await GetItem({}), isFormData)
+  const { headers } = getHeader(token, isFormData)
 
   // Si es FormData, eliminar el Content-Type para que el navegador lo establezca automáticamente
   // De lo contrario, establecer Content-Type a application/json (como antes)

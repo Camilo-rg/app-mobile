@@ -1,13 +1,31 @@
-import { FAB } from 'react-native-elements'
-import styles from './styles'
-import { View } from 'react-native-animatable'
+import { View, ActivityIndicator, StyleSheet } from 'react-native'
 
-export const Loading = ({ loading }) => {
-    return (
-        <View style={styles.container}>
-            <FAB color={styles.fab.color} loading={loading} size='large' />
-        </View>
-    )
-}
+export const Loading = () => (
+  <View style={styles.overlay}>
+    <View style={styles.container}>
+      <ActivityIndicator size='large' color='#00ff00' />
+    </View>
+  </View>
+)
 
-export default Loading
+const styles = StyleSheet.create({
+  overlay: {
+    // Esto hace que ocupe TODA la pantalla
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.61)', // Fondo oscuro semi-transparente
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 9999, // Un número alto para asegurar que esté arriba
+    elevation: 10, // Necesario para Android
+  },
+  container: {
+    padding: 20,
+    backgroundColor: 'transparent',
+    borderRadius: 20,
+    /* shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5, */
+  },
+})

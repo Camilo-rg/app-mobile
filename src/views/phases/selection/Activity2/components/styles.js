@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#63a14bff',
     textAlign: 'left',
     textShadowColor: 'rgba(0,0,0,0.75)', // Sombra sutil negra
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#63a14bff',
     textShadowColor: 'rgba(0,0,0,0.75)', // Sombra sutil negra
     textShadowOffset: { width: 2, height: 2 },

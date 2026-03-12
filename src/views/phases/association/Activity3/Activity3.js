@@ -35,11 +35,11 @@ const Act3A = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.association, 3)
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
+  const [isSpeaking, setIsSpeaking] = useState(false)
 
   const resetGame = () => {
     if (nivelActual > 0) {
@@ -97,11 +97,16 @@ const Act3A = ({ navigation }) => {
 
   //region VOZ
   const mostrarMensaje = (mensaje, time) => {
+    Speech.stop()
+    setIsSpeaking(true)
     setTextMessage(mensaje)
     Speech.speak(mensaje, {
       language: 'es-ES',
       pitch: 1.0,
       rate: 1.0,
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
     })
     setTimeout(() => {
       setTextMessage('')
@@ -120,12 +125,12 @@ const Act3A = ({ navigation }) => {
             <BlurView intensity={180} style={StyleSheet.absoluteFill}>
               <LottieView source={celebracion} autoPlay loop style={styles.lottie} />
               <Animatable.Text
-                animation={'rubberBand'}
-                duration={2000}
-                iterationCount={2}
+                animation={'zoominDown'}
+                duration={900}
+                iterationCount={1}
                 style={styles.floatingText}
               >
-                ¡Felicidades lo Lograste!
+                🎉¡Felicidades lo Lograste! 🎉
               </Animatable.Text>
             </BlurView>
           </TouchableOpacity>
@@ -162,6 +167,7 @@ const Act3A = ({ navigation }) => {
                     setEstampillasMoradas(estampillasMoradas + 1)
                   }
                   setNivelSuperado={() => setNivelSuperado(true)}
+                  isSpeaking={isSpeaking}
                   mostrarMensaje={mostrarMensaje}
                   onGameCompleted={() => {
                     const finalScore = puntaje + 1
@@ -179,9 +185,7 @@ const Act3A = ({ navigation }) => {
                 />
               )}
             </View>
-
-            {/* PUNTUACIÓN*/}
-            <BlurView intensity={200} style={styles.blurPuntaje}>
+            <View style={styles.blurPuntaje}>
               <View>
                 <TouchableOpacity
                   onPress={() => {
@@ -229,9 +233,9 @@ const Act3A = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${errores}/5`}
+                errorText={`${errores}/${numberOfAttempts}`}
               />
-            </BlurView>
+            </View>
           </View>
         </>
       )}

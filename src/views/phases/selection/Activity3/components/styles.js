@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#f51',
     textAlign: 'left',
     textShadowColor: 'rgba(0,0,0,0.8)', // Sombra sutil negra
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#f51',
     textShadowColor: 'rgba(0,0,0,0.8)', // Sombra sutil negra
     textShadowOffset: { width: 2, height: 2 },
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   textoCelebracion: {
     fontSize: 45,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#da70d6',
     textAlign: 'center',
     alignSelf: 'center',

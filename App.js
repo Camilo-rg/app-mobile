@@ -20,8 +20,8 @@ SplashScreen.preventAutoHideAsync()
 export default function App() {
   const [appIsReady, setAppIsReady] = useState(false)
   const [fontsLoaded, fontError] = useFonts({
-    Akaju: require('./src/assets/fonts/Akaju.otf'),
-    Ocean: require('./src/assets/fonts/SuperOcean.ttf'),
+    akaju: require('./src/assets/fonts/akaju.otf'),
+    ocean: require('./src/assets/fonts/ocean.ttf'),
   })
 
   useEffect(() => {

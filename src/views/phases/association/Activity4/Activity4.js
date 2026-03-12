@@ -20,6 +20,7 @@ import celebracion from '../../../../components/Celebration.json'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const DragAndDropImage = ({ image, onDrop, isActive, resetKey, fixedPosition }) => {
   const position = useRef(new Animated.ValueXY()).current
@@ -91,17 +92,19 @@ const DragAndDropImage = ({ image, onDrop, isActive, resetKey, fixedPosition }) 
             dy: position.y,
           },
         ],
-        { useNativeDriver: false }
+        { useNativeDriver: false },
       ),
-      onPanResponderRelease: event => {
+      onPanResponderRelease: (event, gestureState) => {
         if (isActive && !isPlaced) {
           setDragging(false)
 
-          elementRef.current?.measure((x, y, width, height, pageX, pageY) => {
-            const absoluteX = event.nativeEvent.pageX
-            const absoluteY = event.nativeEvent.pageY
-            const dropPosition = { x: absoluteX, y: absoluteY }
+          const releaseX = gestureState.moveX
+          const releaseY = gestureState.moveY
 
+          elementRef.current?.measure((x, y, width, height, pageX, pageY) => {
+            //const absoluteX = event.nativeEvent.pageX
+            //const absoluteY = event.nativeEvent.pageY
+            const dropPosition = { x: releaseX, y: releaseY }
             const currentElementCenter = {
               x: pageX + width / 2,
               y: pageY + height / 2,
@@ -134,7 +137,7 @@ const DragAndDropImage = ({ image, onDrop, isActive, resetKey, fixedPosition }) 
           })
         }
       },
-    })
+    }),
   ).current
 
   return (
@@ -157,6 +160,9 @@ const animaciones = {
   easing: 'linear',
   iterationCount: 'infinite',
 }
+const instru1 =
+  'Despues de usar colores o pinturas, debes colocar al frente las combinaciones de colores, ¡vamos!'
+const instru2 = 'Intentalo otra vez'
 
 const Act4A = ({ navigation }) => {
   // Arreglo que contiene las mezclas de colores disponibles en la actividad
@@ -204,7 +210,6 @@ const Act4A = ({ navigation }) => {
       name: 'Act9-verde',
       source: require('../../../../assets/ActImg/Act9-verde.png'),
     },
-    // ... Añadir más imágenes si es necesario
   ]
   // Objeto que define las combinaciones correctas entre mezclas y sus imágenes resultantes
   const correctCombinations = {
@@ -267,7 +272,13 @@ const Act4A = ({ navigation }) => {
     _id: _idActivity,
   } = getActivity(PHASES.association, 4)
 
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
+
+  const { speak } = useSpeech(instru1)
+
+  /* useEffect(() => {
+    if(err)
+  },[]) */
 
   useEffect(() => {
     const { completedImages, gameCompleted } = gameProgress
@@ -366,7 +377,7 @@ const Act4A = ({ navigation }) => {
       ) {
         if (gameProgress.unsolvedCombinations.length > 0) {
           const randomIndex = Math.floor(
-            Math.random() * gameProgress.unsolvedCombinations.length
+            Math.random() * gameProgress.unsolvedCombinations.length,
           )
           const combination = gameProgress.unsolvedCombinations[randomIndex]
 
@@ -492,10 +503,11 @@ const Act4A = ({ navigation }) => {
   //region handleDrop
   const handleDrop = (elementPosition, image) => {
     let resultObject = { status: '', targetCenter: null }
+    let shouldSpeakInstru2 = false
 
     // Calcular ANTES de setGameProgress para nivel 5
     const correctDropZoneName = Object.keys(correctCombinations).find(
-      key => correctCombinations[key] === image.name
+      key => correctCombinations[key] === image.name,
     )
 
     if (gameProgress.level === 5 && correctDropZoneName) {
@@ -535,7 +547,6 @@ const Act4A = ({ navigation }) => {
         const dropZoneName = prev.currentCombination.name
         const dropZone = dropZonesRef.current[dropZoneName]
         const expectedImageName = correctCombinations[dropZoneName]
-
         const isCorrectZone = isDropInCorrectZone(dropZone, elementPosition)
 
         if (!isCorrectZone) {
@@ -547,7 +558,7 @@ const Act4A = ({ navigation }) => {
           resultObject.status = 'Correcto (Nivel 1-4)'
 
           const remainingCombinations = prev.unsolvedCombinations.filter(
-            c => c.name !== dropZoneName
+            c => c.name !== dropZoneName,
           )
           const newCombination =
             remainingCombinations.length > 0
@@ -571,6 +582,7 @@ const Act4A = ({ navigation }) => {
           if (newErrorCount < numberOfAttempts) {
             return { ...prev, errorCount: newErrorCount }
           } else {
+            shouldSpeakInstru2 = true
             const body = {
               _idActivity,
               approved: false,
@@ -581,19 +593,15 @@ const Act4A = ({ navigation }) => {
             }
             console.warn(
               `❌ Fallaste en nivel ${prev.level}. Cambiando combinación. Enviando datos:`,
-              body
+              body,
             )
             submitProgress(body)
-            Alert.alert(
-              'Cambio de combinación',
-              'Has alcanzado el número máximo de intentos.'
-            )
 
             const remainingCombinations = prev.unsolvedCombinations
             const newCombination =
               remainingCombinations.length > 1
                 ? remainingCombinations.filter(
-                    c => c.name !== prev.currentCombination.name
+                    c => c.name !== prev.currentCombination.name,
                   )[Math.floor(Math.random() * (remainingCombinations.length - 1))]
                 : prev.currentCombination
 
@@ -609,14 +617,12 @@ const Act4A = ({ navigation }) => {
         //region NIVEL 5
       } else if (isLevel5) {
         const correctDropZoneName = Object.keys(correctCombinations).find(
-          key => correctCombinations[key] === image.name
+          key => correctCombinations[key] === image.name,
         )
-
         if (!correctDropZoneName) {
           resultObject.status = 'Sin zona asociada'
           return prev
         }
-
         let droppedInAnyZone = false
         let droppedZoneName = null
 
@@ -681,7 +687,6 @@ const Act4A = ({ navigation }) => {
             }
           } else {
             // Ya fue resuelta esta combinación
-            Alert.alert('Esta combinación ya ha sido resuelta.')
             resultObject.status = 'Ya Resuelta'
             return prev
           }
@@ -690,11 +695,12 @@ const Act4A = ({ navigation }) => {
           const newErrorCount = prev.errorCount + 1
           setPlacedImages({})
 
-          if (newErrorCount >= 3) {
+          if (newErrorCount >= numberOfAttempts) {
+            shouldSpeakInstru2 = true
             const body = {
               _idActivity,
               approved: false,
-              numberOfErrors: 3,
+              numberOfErrors: numberOfAttempts,
               startedAt,
               endedAt: new Date().toISOString(),
               score: prev.score,
@@ -717,6 +723,9 @@ const Act4A = ({ navigation }) => {
       }
       return prev
     })
+    if (shouldSpeakInstru2) {
+      speak(instru2)
+    }
     if (resultObject.status.includes('Correcto') && resultObject.targetCenter) {
       setPlacedImages(prev => ({
         ...prev,
@@ -760,17 +769,15 @@ const Act4A = ({ navigation }) => {
             <View style={styles.contenedorActividad}>
               <View style={styles.viewInstru1}>
                 <View style={{ flex: 0.2, marginTop: 20 }}>
-                  <ImageBackground
-                    source={require('../../../../assets/bocina.png')}
-                    style={styles.imageBocina}
-                  ></ImageBackground>
+                  <TouchableOpacity onPress={() => speak(instru1)}>
+                    <ImageBackground
+                      source={require('../../../../assets/bocina.png')}
+                      style={styles.imageBocina}
+                    ></ImageBackground>
+                  </TouchableOpacity>
                 </View>
                 <View style={styles.viewInstru2}>
-                  <Text style={styles.text1}>
-                    Despues de usar colores o pinturas, deberas colocar al frente de
-                    las combinaciones de colores, los resultados
-                  </Text>
-                  <Text style={styles.text1}>correspondientes.</Text>
+                  <Text style={styles.text1}>{instru1}</Text>
                 </View>
               </View>
               <View style={{ flex: 1 }}>
@@ -834,7 +841,7 @@ const Act4A = ({ navigation }) => {
               <View style={styles.viewColor}>
                 {imageUrls.map((image, index) => {
                   const dropZoneName = Object.keys(correctCombinations).find(
-                    key => correctCombinations[key] === image.name
+                    key => correctCombinations[key] === image.name,
                   )
 
                   const isActive =
@@ -914,7 +921,7 @@ const Act4A = ({ navigation }) => {
               <ErrorIcon
                 style={styles.errorIcon}
                 textStyle={styles.errorText}
-                errorText={`${gameProgress.errorCount}/5`}
+                errorText={`${gameProgress.errorCount}/${numberOfAttempts}`}
               />
             </BlurView>
           </View>

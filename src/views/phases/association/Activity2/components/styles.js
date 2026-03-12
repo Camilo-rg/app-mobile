@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#32cd32',
     textAlign: 'left',
     textShadowColor: 'rgba(0, 0, 0, 0.2)',
@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#32cd32',
   },
   txtPuntajeInterno: {
@@ -77,7 +77,7 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     resizeMode: 'contain',
-    marginLeft: 10,
+    marginLeft: 2,
   },
   imagActivi: {
     width: 60,
@@ -86,12 +86,11 @@ export const styles = StyleSheet.create({
   },
   ViewimgBW: {
     flex: 1,
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 20,
     paddingHorizontal: 15,
-    marginRight: 5,
-    // Usar flexWrap solo cuando sea necesario
+    marginRight: 2,
     flexWrap: 'wrap',
     flexDirection: 'row',
   },
@@ -119,7 +118,6 @@ export const styles = StyleSheet.create({
     height: 70,
     borderRadius: 8,
     resizeMode: 'contain',
-    borderColor: '#b8860b',
   },
   successContainer: {
     position: 'absolute',

@@ -176,10 +176,8 @@ const Act1S = ({ navigation }) => {
   const iniciarActividad = () => {
     Speech.speak(textData[level][0].text, {
       language: 'es-ES',
-      voice: 'es-es-x-ana#female_2-local',
-      rate: 1.5,
-      pitch: 1,
-      volume: 1,
+      pitch: 1.0,
+      volume: 1.0,
     })
   }
   const handleSelection = (isCorrect, index) => {
@@ -210,10 +208,8 @@ const Act1S = ({ navigation }) => {
           if (textData[level + 1]) {
             Speech.speak(textData[level + 1][0].text, {
               language: 'es-ES',
-              voice: 'es-es-x-ana#female_2-local',
-              rate: 1.5,
-              pitch: 1,
-              volume: 1,
+              pitch: 1.0,
+              volume: 1.0,
             })
           }
         }, 300)
@@ -254,10 +250,8 @@ const Act1S = ({ navigation }) => {
         if (level - 1 >= 1 && textData[level - 1]) {
           Speech.speak(textData[level - 1][0].text, {
             language: 'es-ES',
-            voice: 'es-es-x-ana#female_2-local',
-            rate: 1.5,
-            pitch: 1,
-            volume: 1,
+            pitch: 1.0,
+            volume: 1.0,
           })
         }
       }

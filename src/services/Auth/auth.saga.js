@@ -1,4 +1,4 @@
-import { put, takeLatest, all } from 'redux-saga/effects'
+import { put, takeLatest, all, call } from 'redux-saga/effects'
 
 import api from '../../api'
 import { ClearData, SaveItem } from '../../utils/storage'
@@ -17,6 +17,9 @@ function* fetchLogin({ payload }) {
       device: 'Mobile',
     })
     if (res && res.status === ENUM_STATUS.success && res?.payload) {
+      // Guardar el token de forma asíncrona pero esperando a que termine
+      yield call(SaveItem, { newItem: res.payload.token })
+      
       yield put(
         loginSuccess({
           token: res.payload.token,
@@ -26,7 +29,6 @@ function* fetchLogin({ payload }) {
           username: res.payload.username,
         })
       )
-      SaveItem({ newItem: res?.payload.token })
       successMessage(res.message)
     } else {
       yield put(loginFailed({ error: true, message: res.message }))
@@ -37,7 +39,9 @@ function* fetchLogin({ payload }) {
   }
 }
 
-const handleLogout = () => ClearData()
+function* handleLogout() {
+  yield call(ClearData)
+}
 
 function* ActionWatcher() {
   yield takeLatest(login, fetchLogin)

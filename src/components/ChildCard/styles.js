@@ -7,12 +7,12 @@ export const styles = StyleSheet.create({
   title: {
     fontSize: 30,
     color: '#FFFFFF',
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
   },
   gender: {
     fontSize: 16,
     color: '#FFFFFF',
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
   },
   img: {
     width: 60,

@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 
 import Loading from '../../../components/Loading/Loading'
 import { ChildCard } from '../../../components/ChildCard/ChildCard'

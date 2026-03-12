@@ -132,7 +132,7 @@ export const useGameLogic = ({ numberOfAttempts, submitProgress, _idActivity }) 
       })
       console.log('Tiempo inicio:', startedAt)
       console.log(
-        'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas'
+        'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas',
       )
     }
 

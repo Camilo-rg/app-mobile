@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
     fontSize: 17,
     color: 'white',
     textAlign: 'center',
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     textShadowColor: 'rgba(0,0,0,0.8)', // Sombra sutil negra
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,

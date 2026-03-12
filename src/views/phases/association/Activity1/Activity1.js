@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import {
   View,
   Image,
@@ -15,6 +15,7 @@ import LottieView from 'lottie-react-native'
 import { celebracion } from './components/assets'
 import { useGameLogic } from './components/logic'
 import { useActivity } from '../../../../hooks/useActivity'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 import * as Animatable from 'react-native-animatable'
 
@@ -30,6 +31,8 @@ const animaciones = {
   easing: 'linear',
   iterationCount: 'infinite',
 }
+const instru1 = 'Selecciona el objeto y desliza hasta que encuentres el par correcto'
+const instru2 = 'Intenta otra vez'
 
 const Act1A = ({ navigation }) => {
   const { getActivity } = useActivity()
@@ -39,9 +42,8 @@ const Act1A = ({ navigation }) => {
     _id: _idActivity,
   } = getActivity(PHASES.association, 1)
 
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress, data } = useProgress()
 
-  console.log('DATOS: ', data)
   const {
     droppedItems,
     score,
@@ -55,6 +57,14 @@ const Act1A = ({ navigation }) => {
     handleFailedDrop,
     onDropZoneLayout,
   } = useGameLogic({ numberOfAttempts, submitProgress, _idActivity })
+
+  console.log('DATOS: ', data)
+
+  const { speak } = useSpeech(instru1)
+
+  useEffect(() => {
+    if (errores === 5) speak(instru2)
+  }, [errores])
 
   const DragDropImg = ({ children, onDropEnd, dragData }) => {
     const position = useRef(new Animated.ValueXY()).current
@@ -152,13 +162,13 @@ const Act1A = ({ navigation }) => {
         <View style={styles.contenedorActividad}>
           <View style={styles.contDescrip}>
             <View style={styles.viewInstru2}>
-              <Text style={styles.instruction2}>
-                Selecciona el objeto y desliza hasta que encuentres el par correcto
-              </Text>
-              <Image
-                source={require('../../../../assets/bocina.png')}
-                style={styles.imageBocina}
-              />
+              <Text style={styles.instruction2}>{instru1}</Text>
+              <TouchableOpacity onPress={() => speak(instru1)}>
+                <Image
+                  source={require('../../../../assets/bocina.png')}
+                  style={styles.imageBocina}
+                />
+              </TouchableOpacity>
             </View>
           </View>
           <View id='act' style={{ flexDirection: 'row' }}>
@@ -352,7 +362,7 @@ const Act1A = ({ navigation }) => {
           <ErrorIcon
             style={styles.errorIcon}
             textStyle={styles.errorText}
-            errorText={`${errores}/5`}
+            errorText={`${errores}/${numberOfAttempts}`}
           />
         </BlurView>
       </View>

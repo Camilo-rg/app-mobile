@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     },
     instructions1: {
         fontSize: 30,
-        fontFamily: 'Akaju',
+        fontFamily: 'akaju',
         color: '#da70d6',
         textAlign: 'left',
     },
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     },
     txtpuntaje: {
         fontSize: 24,
-        fontFamily: 'Ocean',
+        fontFamily: 'ocean',
         color: '#06AED5',
     },
     cajaBoton: {

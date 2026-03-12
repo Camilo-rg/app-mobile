@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#2ebd4dff',
     textAlign: 'left',
     textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#2ebd4dff',
     textShadowColor: 'rgba(0,0,0,0.18)', // Sombra sutil negra
     textShadowOffset: { width: 2, height: 2 },
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 5,
     textAlign: 'center',
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#000',
   },
   errorIcon: {

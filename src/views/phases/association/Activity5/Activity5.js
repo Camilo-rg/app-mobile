@@ -18,6 +18,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const imageUrls = [
   require('../../../../assets/ActImg/CajaSala.png'), //0** estrella1
@@ -215,11 +216,22 @@ const shuffleArray = array => {
 }
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
+const instru1 = 'Busca en las cajas 5 fragmentos de la estrella.'
+const instru2 = 'Vamos, intentalo de nuevo'
+
 const Act5A = ({ navigation }) => {
   const [shuffledImages, setShuffledImages] = useState([])
   const [foundFragments, setFoundFragments] = useState([])
@@ -238,11 +250,11 @@ const Act5A = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.association, 5)
   const { loading, submitProgress, data } = useProgress()
+  const { speak } = useSpeech(instru1)
 
   useEffect(() => {
     const shuffled = shuffleArray(imageUrls) // Asumiendo que tienes una lista de imageUrls
@@ -370,7 +382,7 @@ const Act5A = ({ navigation }) => {
         const categoryImages = imageCategories[category]
         return !categoryImages.some(
           img =>
-            img.fragment && foundFragments.includes(obtenerFragmento(img.source))
+            img.fragment && foundFragments.includes(obtenerFragmento(img.source)),
         )
       }
       return true
@@ -415,7 +427,7 @@ const Act5A = ({ navigation }) => {
         const categoryImages = imageCategories[category]
         return !categoryImages.some(
           img =>
-            img.fragment && foundFragments.includes(obtenerFragmento(img.source))
+            img.fragment && foundFragments.includes(obtenerFragmento(img.source)),
         )
       }
       return true
@@ -435,7 +447,7 @@ const Act5A = ({ navigation }) => {
       console.log('¡Felicidades! Has completado todos los niveles.')
       const reshuffledImages = shuffleArray(filteredImages)
       setRemainingImages(
-        reshuffledImages.slice(0, Math.min(12, filteredImages.length))
+        reshuffledImages.slice(0, Math.min(12, filteredImages.length)),
       )
       setErrores(0)
     }
@@ -449,11 +461,11 @@ const Act5A = ({ navigation }) => {
           const categoryImages = imageCategories[category]
           return !categoryImages.some(
             img =>
-              img.fragment && foundFragments.includes(obtenerFragmento(img.source))
+              img.fragment && foundFragments.includes(obtenerFragmento(img.source)),
           )
         }
         return true
-      })
+      }),
     )
   }, [foundFragments])
 
@@ -486,17 +498,18 @@ const Act5A = ({ navigation }) => {
         <View id='Contenedor actividad' style={styles.contenedorActividad}>
           <View id='izquierdo' style={{ flex: 1 }}>
             <View style={styles.viewInstru2}>
-              <View style={{ flex: 0.2, marginTop: 10 }}>
-                <ImageBackground
-                  source={require('../../../../assets/bocina.png')}
-                  style={styles.imageBocina}
-                ></ImageBackground>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: 'bold', fontSize: 18 }}>
-                  Busca en las cajas 5 fragmentos de la estrella.
-                </Text>
-              </View>
+              <Text style={{ fontWeight: 'bold', fontSize: 18, marginLeft: 13 }}>
+                {instru1}
+              </Text>
+              <TouchableOpacity onPress={() => speak(instru1)}>
+                <View style={styles.bocinaWrapper}>
+                  <Animatable.Image
+                    {...animaciones.bocina}
+                    source={require('../../../../assets/bocina.png')}
+                    style={styles.imageBocina}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
             <View
               style={{
@@ -508,10 +521,10 @@ const Act5A = ({ navigation }) => {
               <View
                 style={{
                   flex: 1,
-                  //borderWidth: 1,
                   flexWrap: 'wrap',
                   flexDirection: 'row',
                   justifyContent: 'space-between',
+                  marginTop: 20,
                 }}
               >
                 {remainingImages.map((imageUrl, index) => (
@@ -570,7 +583,7 @@ const Act5A = ({ navigation }) => {
                   </View>
                 </>
               ) : (
-                <Text>No se han seleccionado imágenes.</Text>
+                <Text>No se han seleccionado cajas.</Text>
               )}
             </View>
             <View
@@ -595,7 +608,7 @@ const Act5A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(yellowStampScore > 0 ? animaciones : {})}
+                {...(yellowStampScore > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: yellowStampScore > 0 ? 1 : 0.3 },
@@ -611,7 +624,7 @@ const Act5A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(blueStampScore > 0 ? animaciones : {})}
+                {...(blueStampScore > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: blueStampScore > 0 ? 1 : 0.3 },
@@ -627,7 +640,7 @@ const Act5A = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(purpleStampScore > 0 ? animaciones : {})}
+                {...(purpleStampScore > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: purpleStampScore > 0 ? 1 : 0.3 },

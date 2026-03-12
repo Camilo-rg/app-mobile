@@ -19,6 +19,7 @@ import { RP } from '../../../../utils/constants/routes.constants'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const animaciones = {
   animation: 'rotate',
@@ -26,6 +27,10 @@ const animaciones = {
   easing: 'linear',
   iterationCount: 'infinite',
 }
+
+const instru1 =
+  'Identifica las partes del cuerpo en color y junta con sus correspondientes en escala de grises.'
+const instru2 = 'intenta de nuevo'
 
 const Act2A = ({ navigation }) => {
   const [droppedItems, setDroppedItems] = useState({})
@@ -50,7 +55,8 @@ const Act2A = ({ navigation }) => {
     _id: _idActivity,
   } = getActivity(PHASES.association, 2)
 
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
+  const { speak } = useSpeech(instru1)
 
   const levelImages = {
     1: {
@@ -307,7 +313,7 @@ const Act2A = ({ navigation }) => {
         score,
       })
       console.log(
-        'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas'
+        'Inténtalo de nuevo - Reiniciando nivel 1 - Perdiste todas las estampillas',
       )
     }
     // Reiniciar contador de errores
@@ -320,6 +326,7 @@ const Act2A = ({ navigation }) => {
     const requiredPairs = levelConfig[currentLevel].pairs
 
     if (errores >= numberOfAttempts) {
+      speak(instru2)
       handleMaxErrors()
       return
     }
@@ -410,7 +417,7 @@ const Act2A = ({ navigation }) => {
     const [dragging, setDragging] = useState(false)
     const [originalPosition, setOriginalPosition] = useState({ x: 0, y: 0 })
     const isSuccessfullyDropped = Object.values(droppedItems).some(
-      item => item.id === dragData.id
+      item => item.id === dragData.id,
     )
 
     const panResponder = useRef(
@@ -440,7 +447,7 @@ const Act2A = ({ navigation }) => {
               dy: position.y,
             },
           ],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         ),
         onPanResponderRelease: (event, gestureState) => {
           position.flattenOffset()
@@ -467,7 +474,7 @@ const Act2A = ({ navigation }) => {
             position.setValue({ x: 0, y: 0 })
           }
         },
-      })
+      }),
     ).current
 
     return (
@@ -489,9 +496,9 @@ const Act2A = ({ navigation }) => {
   const getImageStyle = (index, totalImages) => {
     // Calcular posiciones más naturales basadas en el índice
     const styles = [
-      { alignSelf: 'flex-start', marginTop: 10 },
-      { alignSelf: 'flex-end', marginTop: 30 },
-      { alignSelf: 'center', marginTop: 5 },
+      { alignSelf: 'flex-start', marginTop: 50 },
+      { alignSelf: 'flex-end', marginTop: 50 },
+      { alignSelf: 'center', marginTop: 50 },
       { alignSelf: 'flex-start', marginTop: 25 },
       { alignSelf: 'flex-end', marginTop: 15 },
       { alignSelf: 'center', marginTop: 35 },
@@ -512,14 +519,13 @@ const Act2A = ({ navigation }) => {
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
           <View style={styles.viewInstru2}>
-            <Text style={styles.instruction2}>
-              Identifica las partes del cuerpo en color y junta con sus
-              correspondientes en escala de grises.
-            </Text>
-            <Image
-              source={require('../../../../assets/bocina.png')}
-              style={styles.imageBocina}
-            />
+            <Text style={styles.instruction2}>{instru1}</Text>
+            <TouchableOpacity onPress={() => speak(instru1)}>
+              <Image
+                source={require('../../../../assets/bocina.png')}
+                style={styles.imageBocina}
+              />
+            </TouchableOpacity>
           </View>
           <View style={styles.viewJuego}>
             <View style={styles.ViewimgBW}>

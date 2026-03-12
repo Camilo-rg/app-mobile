@@ -5,8 +5,8 @@
         "expo-font",
         {
           "fonts": [
-            "./src/assets/fonts/Akaju.otf",
-            "./src/assets/fonts/SuperOcean.ttf"
+            "./src/assets/fonts/akaju.otf",
+            "./src/assets/fonts/ocean.ttf"
           ]
         }
       ],

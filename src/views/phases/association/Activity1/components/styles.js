@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   contDescrip: { width: '90%' },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#fc6e3d',
     textAlign: 'left',
     textShadowColor: 'rgba(0,0,0,0.18)',
@@ -130,7 +130,7 @@ export const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#fc6e3d',
   },
   errorIcon: {

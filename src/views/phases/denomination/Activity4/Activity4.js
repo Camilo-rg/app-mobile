@@ -145,7 +145,7 @@ const NotaAnimada = memo(({ mensaje, style }) => (
           textAlign: 'center',
           fontSize: 16,
           color: '#000',
-          fontFamily: 'Ocean',
+          fontFamily: 'ocean',
         }}
       >
         {mensaje}

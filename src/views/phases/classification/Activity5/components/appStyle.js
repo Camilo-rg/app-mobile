@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   text: {
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     fontSize: 30,
     color: '#5fcd87',
     textAlign: 'left',
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 25,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#5fcd87',
     textShadowColor: 'rgba(0,0,0,0.75)',
     textShadowOffset: { width: 2, height: 2 },

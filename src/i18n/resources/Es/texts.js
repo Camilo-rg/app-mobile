@@ -24,7 +24,7 @@ export const Texts = {
   inputObj: '¡Por favor ingrese su {{field}}!',
   assignNewPassword: 'Asignar nueva contraseña',
   confirmNewPassword: 'Confirmar nueva contraseña',
-  requiredFieldObj: 'El/la {{field}} es requerido',
+  requiredFieldObj: '{{field}} es requerido',
   postalCodeField: 'Ingrese un código postal válido',
   phoneField: 'Su número de teléfono ingresado no es válido',
   maxLengthObj: '{{field}} debe tener menos de {{max}} caracteres',

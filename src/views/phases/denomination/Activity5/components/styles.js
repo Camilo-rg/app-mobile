@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   objeto: { width: 50, height: 50, borderRadius: 30 }, // Reducido el tamaño del objeto
   nameActi: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#5f4e4eff',
     textAlign: 'left',
     marginTop: -10,
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 21,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#5f4e4eff',
     margin: 10,
     textShadowColor: 'rgba(0, 0, 0, 0.75)',

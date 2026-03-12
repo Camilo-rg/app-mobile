@@ -1,4 +1,4 @@
-const Akaju = require('../../assets/fonts/Akaju.otf')
-const Ocean = require('../../assets/fonts/SuperOcean.ttf')
+const akaju = require('../../assets/fonts/akaju.otf')
+const ocean = require('../../assets/fonts/ocean.ttf')
 
-export { Akaju, Ocean }
+export { akaju, ocean }

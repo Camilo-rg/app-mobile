@@ -10,7 +10,6 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
     margin: 20,
     alignItems: 'center',
-    borderWidth: 2,
     marginTop: 5,
   },
   scrollView: {

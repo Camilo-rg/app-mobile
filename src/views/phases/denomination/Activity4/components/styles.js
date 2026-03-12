@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   instructions1: {
     fontSize: 30,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#c7da70ff',
     textAlign: 'left',
     textShadowColor: 'rgba(0,0,0,0.75)',
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   txtpuntaje: {
     fontSize: 24,
-    fontFamily: 'Ocean',
+    fontFamily: 'ocean',
     color: '#c7da70ff',
     textShadowColor: 'rgba(0,0,0,0.75)',
     textShadowOffset: { width: 2, height: 2 },
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   textoCelebracion: {
     fontSize: 40,
-    fontFamily: 'Akaju',
+    fontFamily: 'akaju',
     color: '#da70d6',
     textAlign: 'center',
     marginTop: -50,
