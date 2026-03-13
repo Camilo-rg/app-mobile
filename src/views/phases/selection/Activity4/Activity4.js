@@ -9,7 +9,7 @@ import {
   ImageBackground,
 } from 'react-native'
 import * as Speech from 'expo-speech'
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
@@ -318,8 +318,8 @@ const Act4S = ({ navigation }) => {
                 >
                   <Text style={styles.enunciadoText}>{enunciado.text}</Text>
                 </TouchableOpacity>
-                <Ionicons
-                  name='volume-high-outline'
+                <MaterialDesignIcons
+                  name='volume-high'
                   size={24}
                   color='#37A7D3'
                   style={styles.bocinaIcon}

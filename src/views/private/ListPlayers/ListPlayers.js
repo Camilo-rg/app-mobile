@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 
 import Loading from '../../../components/Loading/Loading'
 import { ChildCard } from '../../../components/ChildCard/ChildCard'
@@ -31,7 +31,7 @@ export const ListPlayers = ({ navigation }) => {
   return (
     <ImgBackground title={formatMessage({ id: 'text.players' })}>
       <View style={styles.container}>
-        <AddButton buttonName='add' route={RP.signUpPlayer} />
+        <AddButton route={RP.signUpPlayer} />
         {loading ? (
           <Loading loading={loading} />
         ) : (

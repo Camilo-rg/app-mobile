@@ -1,7 +1,7 @@
 import { useDispatch } from 'react-redux'
 import { useNavigation } from '@react-navigation/native'
 import { View, TouchableOpacity, Text } from 'react-native'
-import { MaterialIcons } from '@expo/vector-icons'
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons'
 
 import useIntl from '../../hooks/useIntl'
 import { useVisible } from '../../hooks/useVisible'
@@ -34,7 +34,11 @@ export const StaggerMenu = () => {
               {formatMessage({ id: 'text.players' })}
             </Text>
             <View style={styles.actionIconCircle}>
-              <MaterialIcons name='people' size={24} color={styles.icon.color} />
+              <MaterialDesignIcons
+                name='account-multiple'
+                size={24}
+                color={styles.icon.color}
+              />
             </View>
           </TouchableOpacity>
 
@@ -50,7 +54,11 @@ export const StaggerMenu = () => {
                 {formatMessage({ id: 'title.phases' })}
               </Text>
               <View style={styles.actionIconCircle}>
-                <MaterialIcons name='home' size={24} color={styles.icon.color} />
+                <MaterialDesignIcons
+                  name='home'
+                  size={24}
+                  color={styles.icon.color}
+                />
               </View>
             </TouchableOpacity>
           )}
@@ -63,7 +71,11 @@ export const StaggerMenu = () => {
               {formatMessage({ id: 'text.logout' })}
             </Text>
             <View style={styles.actionIconCircle}>
-              <MaterialIcons name='logout' size={24} color={styles.icon.color} />
+              <MaterialDesignIcons
+                name='logout'
+                size={24}
+                color={styles.icon.color}
+              />
             </View>
           </TouchableOpacity>
         </View>
@@ -71,7 +83,7 @@ export const StaggerMenu = () => {
 
       {/* Botón principal */}
       <TouchableOpacity style={styles.mainButton} onPress={toggle}>
-        <MaterialIcons
+        <MaterialDesignIcons
           name={visible ? 'close' : 'menu'}
           size={28}
           color={styles.icon.color}

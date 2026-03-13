@@ -1,18 +1,18 @@
 import { StyleSheet } from 'react-native'
-import { color } from 'react-native-elements/dist/helpers'
 
 export const styles = StyleSheet.create({
   button: {
     marginTop: 2,
-    display: 'flex',
     marginBottom: 2,
-    marginInline: 'auto',
+    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgb(255, 203, 32)',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
   },
   icon: {
-    backgroundColor: 'rgb(255, 203, 32)',
     color: '#fff',
-    borderRadius: 100,
   },
 })

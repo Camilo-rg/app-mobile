@@ -27,6 +27,7 @@
     "@react-native-community/datetimepicker": "8.2.0",
     "@react-native-community/netinfo": "11.4.1",
     "@react-native-picker/picker": "2.9.0",
+    "@react-native-vector-icons/material-design-icons": "^12.4.2",
     "@react-navigation/native": "^6.1.9",
     "@react-navigation/stack": "^6.4.1",
     "@reduxjs/toolkit": "^2.3.0",

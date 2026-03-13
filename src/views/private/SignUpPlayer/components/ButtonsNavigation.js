@@ -1,4 +1,4 @@
-import { AntDesign } from '@expo/vector-icons'
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons'
 import { TouchableOpacity, View } from 'react-native'
 
 export const ButtonsNavigation = ({
@@ -10,8 +10,8 @@ export const ButtonsNavigation = ({
 }) => (
   <View style={styles.navigation}>
     <TouchableOpacity onPress={prevStep}>
-      <AntDesign
-        name='leftcircleo'
+      <MaterialDesignIcons
+        name='chevron-left'
         size={48}
         color={isFirstStep ? 'gray' : 'green'}
         disable={isFirstStep}
@@ -19,9 +19,17 @@ export const ButtonsNavigation = ({
     </TouchableOpacity>
     <TouchableOpacity onPress={onFinish}>
       {isLastStep ? (
-        <AntDesign name='checkcircleo' color='black' style={styles.icon} />
+        <MaterialDesignIcons
+          name='check-outline'
+          color='black'
+          style={styles.icon}
+        />
       ) : (
-        <AntDesign name='rightcircleo' color='black' style={styles.icon} />
+        <MaterialDesignIcons
+          name='chevron-right'
+          color='black'
+          style={styles.icon}
+        />
       )}
     </TouchableOpacity>
   </View>

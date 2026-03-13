@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     width: '100%',
     borderWidth: 0.5,
     borderRadius: 10,
-    marginInline: 'auto',
+    alignSelf: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0, 191, 255, 0.8)',
   },
