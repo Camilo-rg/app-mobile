@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   opcionIncorrecta: {
-    backgroundColor: 'red', // Opcional: fondo rojo para incorrectas
+    backgroundColor: 'red',
   },
   opcionOculta: {
     opacity: 0, // Ocultar opción incorrecta
@@ -168,6 +168,15 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: 'center',
     fontWeight: 'bold',
+    maxWidth: '50%',
+  },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    top: 5,
+    left: '2%',
+    resizeMode: 'contain',
   },
 })
 

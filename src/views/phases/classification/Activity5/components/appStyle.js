@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 30,
     marginEnd: 5,
+    position: 'relative',
   },
   modalOverlay: {
     flex: 1,
@@ -104,6 +105,7 @@ const styles = StyleSheet.create({
   draggableItem: {
     zIndex: 3,
     flexWrap: 'wrap',
+    margin: 4,
   },
   image: {
     width: 90,
@@ -112,6 +114,12 @@ const styles = StyleSheet.create({
   carretera: {
     width: '100%',
     height: 90,
+  },
+  imageDrop: {
+    height: 130,
+    width: 130,
+    borderRadius: 30,
+    resizeMode: 'contain',
   },
   contenedorLugares: {
     flex: 1,
@@ -129,6 +137,16 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#d32f2f',
   },
+  bocinaImg: {
+    width: 50,
+    height: 50,
+    position: 'absolute',
+    bottom: 90,
+    left: '2%',
+    resizeMode: 'contain',
+    zIndex: 5,
+  },
+
   //region felicidad
   overlay: {
     position: 'absolute',
@@ -161,6 +179,7 @@ const styles = StyleSheet.create({
     color: '#4A90E2',
     textAlign: 'center',
     top: '40%',
+    width: '100%',
   },
   congratsSubtitle: {
     fontSize: 25,
@@ -170,6 +189,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 20,
     top: '50%',
+    width: '100%',
   },
   stampsContainer: {
     width: '100%',

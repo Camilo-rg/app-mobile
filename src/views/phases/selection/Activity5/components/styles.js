@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#fff',
     borderRadius: 30,
+    position: 'relative',
   },
   blurPuntaje: {
     flex: 0.2,
@@ -109,11 +110,12 @@ const styles = StyleSheet.create({
     // Añade un margen inferior para separar la animación del texto
   },
   congratulationsText: {
-    fontSize: 28, // Aumenta el tamaño de la fuente si deseas que sea más visible
+    fontSize: 28,
     color: '#000000',
     marginTop: 10,
     textAlign: 'center',
     fontWeight: 'bold',
+    maxWidth: '50%',
   },
 
   //region JUEGO
@@ -166,6 +168,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#d32f2f',
+  },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    left: '2%',
+    resizeMode: 'contain',
   },
 })
 

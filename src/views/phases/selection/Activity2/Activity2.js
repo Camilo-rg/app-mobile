@@ -31,9 +31,19 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
   const isInitializingRef = useRef(false)
   const lastCorrectIdRef = useRef(0)
 
+  const instru1 = 'Escucha con cuidado y seleciona la imagen que corresponde'
+
   useEffect(() => {
     console.log('🔵 Mount effect ejecutado')
     isMountedRef.current = true
+
+    Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+      playsInSilentModeIOS: true,
+      shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
+      staysActiveInBackground: false,
+    })
 
     return () => {
       console.log('🔴 Cleanup general ejecutado')
@@ -70,10 +80,8 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
         reject(new Error('Compo unmounted'))
         return
       }
-      //nidos al descubrimiento del oído, escucha atentamente los siguientes sonidos y toca sobre el objeto que lo hace.
-      const welcomeMessage = 'Bienve'
       console.log('🎤 Reproduciendo mensaje de bienvenida')
-      Speech.speak(welcomeMessage, {
+      Speech.speak(instru1, {
         language: 'es-ES',
         pitch: 1.0,
         rate: 1.0,
@@ -134,6 +142,9 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
       console.log('✅ Sonido reproducido exitosamente')
     } catch (error) {
       console.error('Error al reproducir el sonido:', error)
+      if (isMountedRef.current) {
+        setIsDisabled(false)
+      }
     }
   }, [config.sounds, correctId])
 
@@ -162,7 +173,7 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
               reject(new Error('Component unmounted during timeout'))
             }
           },
-          giveWelcomeEnable ? 2000 : 4000
+          giveWelcomeEnable ? 2000 : 4000,
         )
       })
       if (!isMountedRef.current) {
@@ -187,13 +198,6 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 
   useEffect(() => {
     if (correctId === 0) return
-
-    if (lastCorrectIdRef.current === correctId) {
-      console.log('Ejecutando initialSounds para CorrectID', correctId)
-      initialSounds()
-    }
-    // ✅ Actualizar el último correctId procesado
-    lastCorrectIdRef.current = correctId
 
     console.log('🎵 Ejecutando initialSounds para CorrectID', correctId)
     initialSounds()
@@ -255,10 +259,12 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
       style={styles.gameBackground}
       imageStyle={{ resizeMode: 'cover' }}
     >
+      <Text style={styles.txtInstru}>{instru1}</Text>
       <TouchableOpacity onPress={() => !isDisabled && playSound()}>
-        <Image
+        <Animatable.Image
           source={require('../../../../assets/bocina.png')}
           style={styles.soundIcon}
+          {...animaciones.bocina}
         />
       </TouchableOpacity>
       <View style={styles.imageContainer}>
@@ -289,10 +295,18 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 /*Funcion principal donde se definen los datos y el bucle del componente de construccion de juego*/
 //region ACT2S
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const Act2S = ({ navigation }) => {
@@ -307,11 +321,10 @@ const Act2S = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.selection, 2)
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
 
   const giveIncorrectMessage = () => {
     return new Promise((resolve, reject) => {
@@ -384,7 +397,7 @@ const Act2S = ({ navigation }) => {
           console.log(
             `${numberOfAttempts} errores alcanzados, retrocede de nivel ${
               prevIndex + 1
-            } al nivel ${newIndex + 1}`
+            } al nivel ${newIndex + 1}`,
           )
 
           setInsigniesScore(() => {
@@ -539,7 +552,6 @@ const Act2S = ({ navigation }) => {
             animation='fadeIn'
             duration={500}
           >
-            {/* {index < levels.length ? */}
             {index <= 4 ? (
               <BuildSelectionGame
                 key={index}
@@ -583,8 +595,11 @@ const Act2S = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...animaciones}
-                  style={styles.estampillas}
+                  {...(insigniesScore[index] > 0 ? animaciones.rotar : {})}
+                  style={[
+                    styles.estampillas,
+                    { opacity: insigniesScore[index] > 0 ? 1 : 0.3 },
+                  ]}
                   source={estampillasImages[color]}
                 />
               </View>

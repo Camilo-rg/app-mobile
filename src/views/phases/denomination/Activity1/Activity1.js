@@ -19,6 +19,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useProgress } from '../../../../hooks/useProgress'
 import { useActivity } from '../../../../hooks/useActivity'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const celebracion = require('../../../../components/Celebration.json')
 
@@ -98,10 +99,18 @@ const allAnimals = [
 ]
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const Act1D = ({ navigation }) => {
@@ -128,10 +137,15 @@ const Act1D = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.denomination, 1)
   const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(null)
 
   useEffect(() => {
     loadLevelAnimals()
@@ -176,13 +190,6 @@ const Act1D = ({ navigation }) => {
     setCurrentAnimal(null)
     setErrorCount(0)
     setIsAnimalSelectionAllowed(false)
-  }
-
-  // Función para el comando de voz en español
-  const speak = async text => {
-    return new Promise(resolve => {
-      Speech.speak(text, { language: 'es', onDone: resolve })
-    })
   }
 
   const playSound = async animal => {
@@ -545,6 +552,16 @@ const Act1D = ({ navigation }) => {
               </View>
             </View>
           </Modal>
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina2.png')}
+            />
+          </TouchableOpacity>
         </View>
         <BlurView intensity={160} style={styles.blurPuntaje}>
           <TouchableOpacity
@@ -562,7 +579,7 @@ const Act1D = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(stamps.yellow > 0 ? animaciones : {})}
+                {...(stamps.yellow > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: stamps.yellow > 0 ? 1 : 0.3 },
@@ -578,7 +595,7 @@ const Act1D = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(stamps.blue > 0 ? animaciones : {})}
+                {...(stamps.blue > 0 ? animaciones.rotar : {})}
                 style={[styles.estampillas, { opacity: stamps.blue > 0 ? 1 : 0.3 }]}
                 source={require('../../../../assets/estampillas/estampillaAzul.png')}
               />
@@ -591,7 +608,7 @@ const Act1D = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(stamps.purple > 0 ? animaciones : {})}
+                {...(stamps.purple > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: stamps.purple > 0 ? 1 : 0.3 },

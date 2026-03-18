@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
     flex: 0.78,
     backgroundColor: '#fff',
     borderRadius: 30,
+    position: 'relative',
   },
   blurPuntaje: {
     flex: 0.2,
@@ -110,6 +111,15 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: 'center',
     fontWeight: 'bold',
+    maxWidth: '50%',
+  },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    top: 5,
+    right: '2%',
+    resizeMode: 'contain',
   },
 
   //region JUEGO

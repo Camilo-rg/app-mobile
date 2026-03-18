@@ -16,15 +16,23 @@ import * as Animatable from 'react-native-animatable'
 import { BlurView } from 'expo-blur'
 import { RP } from '../../../../utils/constants/routes.constants'
 import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
+import { useSpeech } from '../../../../hooks/useSpeech'
 import { useActivity } from '../../../../hooks/useActivity'
-import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const Act5cL2 = ({ navigation }) => {
@@ -37,15 +45,23 @@ const Act5cL2 = ({ navigation }) => {
     totalErrors = 0,
     _idActivity = null,
   } = route?.params || {}
-  const [scenarios, setScenarios] = useState({
+  const scenariosRef = useRef({
     hospital: { id: 'hospital', coords: null },
     classroom: { id: 'classroom', coords: null },
-    kitchen: { id: 'kitchen', coords: null },
     church: { id: 'church', coords: null },
   })
   const [attempts, setAttempts] = useState(0)
   const [correctPlacements, setCorrectPlacements] = useState(0)
   const [currentBlueStamps, setCurrentBlueStamps] = useState(blueStamps)
+  const { getActivity } = useActivity()
+  const { description: rawDescription, title } = getActivity(
+    PHASES.classification,
+    5,
+  )
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(null)
   const itemRefs = useRef({
     enfermera: new Animated.ValueXY(),
     profesora: new Animated.ValueXY(),
@@ -54,6 +70,7 @@ const Act5cL2 = ({ navigation }) => {
     lapiz: new Animated.ValueXY(),
     priest: new Animated.ValueXY(),
   }).current
+
   const [items, setItems] = useState([
     {
       id: 'lapiz',
@@ -144,7 +161,7 @@ const Act5cL2 = ({ navigation }) => {
   }
 
   const isCorrectPlace = (x, y, targetId) => {
-    const targetScenario = scenarios[targetId]
+    const targetScenario = scenariosRef.current[targetId]
     if (targetScenario?.coords) {
       const { x: sx, y: sy, width, height } = targetScenario.coords
       const isCorrect = x >= sx && x <= sx + width && y >= sy && y <= sy + height
@@ -155,9 +172,14 @@ const Act5cL2 = ({ navigation }) => {
       }
     }
     let droppedInWrongScenario = false
-    Object.keys(scenarios).forEach(scenarioKey => {
-      if (scenarioKey !== targetId && scenarios[scenarioKey]?.coords) {
-        const { x: sx, y: sy, width, height } = scenarios[scenarioKey].coords
+    Object.keys(scenariosRef.current).forEach(scenarioKey => {
+      if (scenarioKey !== targetId && scenariosRef.current[scenarioKey]?.coords) {
+        const {
+          x: sx,
+          y: sy,
+          width,
+          height,
+        } = scenariosRef.current[scenarioKey].coords
         const isInThisScenario =
           x >= sx && x <= sx + width && y >= sy && y <= sy + height
 
@@ -187,10 +209,7 @@ const Act5cL2 = ({ navigation }) => {
     refs.forEach(({ ref, id }) => {
       if (ref.current) {
         ref.current.measure((x, y, width, height, pageX, pageY) => {
-          setScenarios(prev => ({
-            ...prev,
-            [id]: { id, coords: { x: pageX, y: pageY, width, height } },
-          }))
+          scenariosRef.current[id].coords = { x: pageX, y: pageY, width, height }
         })
       }
     })
@@ -218,7 +237,7 @@ const Act5cL2 = ({ navigation }) => {
       })
     })
     return responders
-  }, [items.length, scenarios])
+  }, [items.length])
 
   return (
     <View style={{ flex: 1 }}>
@@ -239,7 +258,7 @@ const Act5cL2 = ({ navigation }) => {
             }}
           >
             <View style={{ flexDirection: 'column' }}>
-              <Text style={styles.text}>Actividad 5: Visitando lugares </Text>
+              <Text style={styles.text}>{title}</Text>
             </View>
           </View>
           <View style={styles.innerContainer}>
@@ -269,7 +288,10 @@ const Act5cL2 = ({ navigation }) => {
                       ]}
                       {...panResponders[item.id].panHandlers}
                     >
-                      <Image source={item.image} style={{ width: 90, height: 90 }} />
+                      <Image
+                        source={item.image}
+                        style={{ width: 60, height: 80, resizeMode: 'contain' }}
+                      />
                     </Animated.View>
                   ))}
                 </View>
@@ -292,22 +314,32 @@ const Act5cL2 = ({ navigation }) => {
                 <View ref={hospitalRef} style={{ width: 120, height: 120 }}>
                   <Image
                     source={require('../../../../assets/act5Img/hospital.png')}
-                    style={{ height: 100, width: 100 }}
+                    style={styles.imageDrop}
                   />
                 </View>
                 <View ref={classroomRef} style={{ width: 120, height: 120 }}>
                   <Image
                     source={require('../../../../assets/act5Img/school.png')}
-                    style={{ height: 80, width: 100 }}
+                    style={styles.imageDrop}
                   />
                 </View>
                 <View ref={churchRef} style={{ width: 120, height: 120 }}>
                   <Image
-                    source={require('../../../../assets/act5Img/iglesia.jpg')}
-                    style={{ height: 100, width: 100 }}
+                    source={require('../../../../assets/act5Img/iglesia.png')}
+                    style={styles.imageDrop}
                   />
                 </View>
               </View>
+              <TouchableOpacity
+                style={styles.bocinaImg}
+                onPress={() => speak(description)}
+              >
+                <Animatable.Image
+                  {...animaciones.bocina}
+                  style={styles.bocinaImg}
+                  source={require('../../../../assets/bocina3.png')}
+                />
+              </TouchableOpacity>
             </View>
             <BlurView intensity={200} style={styles.blurPuntaje}>
               <View>
@@ -327,7 +359,7 @@ const Act5cL2 = ({ navigation }) => {
               <View style={{ flexDirection: 'row' }}>
                 <View>
                   <Animatable.Image
-                    {...(yellowStamps > 0 ? animaciones : {})}
+                    {...(yellowStamps > 0 ? animaciones.rotar : {})}
                     style={[
                       styles.estampillas,
                       { opacity: yellowStamps > 0 ? 1 : 0.3 },
@@ -348,7 +380,7 @@ const Act5cL2 = ({ navigation }) => {
               <View style={{ flexDirection: 'row' }}>
                 <View>
                   <Animatable.Image
-                    {...(currentBlueStamps > 0 ? animaciones : {})}
+                    {...(currentBlueStamps > 0 ? animaciones.rotar : {})}
                     style={[
                       styles.estampillas,
                       { opacity: currentBlueStamps > 0 ? 1 : 0.3 },
@@ -369,7 +401,7 @@ const Act5cL2 = ({ navigation }) => {
               <View style={{ flexDirection: 'row' }}>
                 <View>
                   <Animatable.Image
-                    {...(purpleStamps > 0 ? animaciones : {})}
+                    {...(purpleStamps > 0 ? animaciones.rotar : {})}
                     style={[
                       styles.estampillas,
                       { opacity: purpleStamps > 0 ? 1 : 0.3 },

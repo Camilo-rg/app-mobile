@@ -4,12 +4,10 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  Alert,
   ImageBackground,
   StatusBar,
   StyleSheet,
 } from 'react-native'
-import * as Speech from 'expo-speech'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import congratulationAnimation from '../../../../../src/components/Celebration.json'
@@ -20,6 +18,7 @@ import LottieView from 'lottie-react-native'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const frutilla = require('../../../../assets/ActImg/frutilla.png')
 const banana = require('../../../../assets/ActImg/banana.png')
@@ -34,61 +33,56 @@ const Opcion = ({
   opciones,
   onSeleccionar,
   seleccionCorrecta,
-  seleccion,
   nivel,
+  speak,
 }) => {
   const [mostrarOpciones, setMostrarOpciones] = useState(true)
+  const [seleccionLocal, setSelecionLocal] = useState(null)
+  const [tocadaIncorrecta, setTocadaIncorrecta] = useState(null)
 
   useEffect(() => {
     setMostrarOpciones(true) // Resetea al cambiar de nivel
+    setSelecionLocal(null)
+    setTocadaIncorrecta(null)
   }, [nivel])
 
   const manejarSeleccion = opcion => {
+    setSelecionLocal(opcion)
     onSeleccionar(opcion)
     if (opcion === seleccionCorrecta) {
       setMostrarOpciones(false) // Oculta opciones incorrectas si es correcta
+      setTocadaIncorrecta(null)
     } else {
       setMostrarOpciones(true) // Muestra todas las opciones si es incorrecta
+      setTocadaIncorrecta(opcion)
+      //setTimeout(() => setTocadaIncorrecta(null), 800)  // ← quitar rojo después de 800ms
     }
   }
 
   return (
     <View style={styles.opcion}>
-      <TouchableOpacity
-        onPress={() =>
-          Speech.speak(titulo, {
-            language: 'es-ES',
-            voice: 'es-es-x-ana#female_2-local',
-            rate: 1.8,
-            pitch: 1,
-            volume: 1,
-          })
-        }
-        style={styles.bocinaContainer}
-      >
+      <TouchableOpacity onPress={() => speak(titulo)} style={styles.bocinaContainer}>
         <Text style={styles.titulo}>🔊 {titulo}</Text>
       </TouchableOpacity>
       <View style={styles.opcionesGrid}>
         {opciones.map((opcion, index) => {
-          const esOpcionIncorrecta = !mostrarOpciones && opcion !== seleccionCorrecta
-          const estaDeshabilitado = esOpcionIncorrecta
+          const esCorrecta =
+            seleccionLocal === opcion && opcion === seleccionCorrecta
+          const esIncorrecta = !mostrarOpciones && opcion !== seleccionCorrecta
+          const estaDeshabilitado = esIncorrecta
 
           return (
             <TouchableOpacity
               key={index}
-              style={[
-                styles.botonOpcion,
-                seleccion === opcion && opcion === seleccionCorrecta
-                  ? styles.opcionCorrecta
-                  : null,
-                seleccion === opcion && opcion !== seleccionCorrecta
-                  ? styles.opcionIncorrecta
-                  : null,
-                esOpcionIncorrecta ? styles.opcionOculta : null,
-              ]}
               onPress={() => manejarSeleccion(opcion)}
               disabled={estaDeshabilitado}
               pointerEvents={estaDeshabilitado ? 'none' : 'auto'}
+              style={[
+                styles.botonOpcion,
+                esCorrecta && styles.opcionCorrecta,
+                tocadaIncorrecta === opcion && styles.opcionIncorrecta,
+                esIncorrecta && { opacity: 0.15 },
+              ]}
             >
               <Text style={styles.opcionTexto}>{opcion}</Text>
             </TouchableOpacity>
@@ -100,17 +94,26 @@ const Opcion = ({
 }
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
-// Componente principal de la actividad
+//region ACT5D
 const Act5D = ({ navigation }) => {
   const [nivel, setNivel] = useState(1)
   const [errores, setErrores] = useState(0)
   const [showCongratulations, setShowCongratulations] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   const [objeto, setObjeto] = useState({
     imagen: frutilla,
@@ -135,17 +138,17 @@ const Act5D = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.denomination, 5)
   const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(description)
 
   const puntajeTotal = estampillas.amarilla + estampillas.azul + estampillas.morada
-
-  useEffect(() => {
-    iniciarActividad()
-  }, [])
 
   useEffect(() => {
     setSelecciones({
@@ -156,78 +159,53 @@ const Act5D = ({ navigation }) => {
     })
   }, [nivel])
 
-  const iniciarActividad = () => {
-    Speech.speak('Bienvenido, preciona las bocinas y seleciona correctamente.', {
-      language: 'es-ES',
-      voice: 'es-es-x-ana#female_2-local',
-      pitch: 1,
-      rate: 1.0,
-    })
-  }
-
   const manejarOpcionSeleccionada = (categoria, seleccion) => {
     const esCorrecto = verificarRespuesta(categoria, seleccion)
 
-    setSelecciones(prev => {
-      const nuevasSelecciones = { ...prev, [categoria]: seleccion }
+    const nuevasSelecciones = { ...selecciones, [categoria]: seleccion }
+    setSelecciones(nuevasSelecciones)
 
-      // Verificar si todas las respuestas son correctas después de actualizar el estado
-      if (
-        esCorrecto &&
-        Object.keys(nuevasSelecciones).every(
-          key => nuevasSelecciones[key] === objeto[key],
-        )
-      ) {
-        console.log('Nivel actual: ', nivel)
+    if (esCorrecto) {
+      const todasCorrectas = Object.keys(nuevasSelecciones).every(
+        key => nuevasSelecciones[key] === objeto[key],
+      )
+      if (todasCorrectas) {
         avanzarNivel()
-      } else if (!esCorrecto) {
-        const nuevosErrores = errores + 1
-        setErrores(nuevosErrores)
-        if (nuevosErrores >= numberOfAttempts) {
-          const body = {
-            _idActivity,
-            approved: false,
-            numberOfErrors: nuevosErrores,
-            startedAt,
-            endedAt: new Date().toISOString(),
-            score: puntajeTotal,
-          }
-          console.warn(
-            '❌ Intento fallido en denominación 5. Enviando progreso:',
-            body,
-          )
-          submitProgress(body)
-          reiniciarNivel()
-        }
       }
-
-      return nuevasSelecciones
-    })
+    } else {
+      const nuevosErrores = errores + 1
+      setErrores(nuevosErrores)
+      if (nuevosErrores >= numberOfAttempts) {
+        const body = {
+          _idActivity,
+          approved: false,
+          numberOfErrors: nuevosErrores,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          score: puntajeTotal,
+        }
+        console.warn(
+          '❌ Intento fallido en denominación 5. Enviando progreso:',
+          body,
+        )
+        submitProgress(body)
+        reiniciarNivel()
+      }
+    }
   }
+
   const verificarRespuesta = (categoria, seleccion) => {
     return objeto[categoria] === seleccion
   }
 
   const reiniciarNivel = () => {
+    setResetKey(prev => prev + 1)
+    setErrores(0)
+    setSelecciones({ nombre: null, color: null, categoria: null, posicion: null })
     if (nivel === 1) {
-      setErrores(0)
-
-      setSelecciones({
-        nombre: null,
-        color: null,
-        categoria: null,
-        posicion: null,
-      })
       cambiarObjeto()
     } else {
       setNivel(prev => prev - 1)
-      setErrores(0)
-      setSelecciones({
-        nombre: null,
-        color: null,
-        categoria: null,
-        posicion: null,
-      })
       cambiarObjeto()
     }
   }
@@ -435,10 +413,7 @@ const Act5D = ({ navigation }) => {
       </View>
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
-          <Text style={styles.instrucciones}>
-            Presiona el bocina debajo, luego de escuchar la pregunta, escoge cual es
-            la opcion que describe el objeto que se encuentra arriba.
-          </Text>
+          <Text style={styles.instrucciones}>{description}</Text>
           <View style={styles.tableContainer}>
             <Image source={mesa} style={styles.mesa} />
             <Image
@@ -448,6 +423,7 @@ const Act5D = ({ navigation }) => {
           </View>
           <View style={styles.opcionesContainer}>
             <Opcion
+              key={`nombre-${nivel}-${resetKey}`}
               titulo='¿Cuál es su sabor?'
               opciones={['Dulce', 'Amargo', 'Salado', 'Ácido']}
               onSeleccionar={seleccion =>
@@ -457,8 +433,10 @@ const Act5D = ({ navigation }) => {
               seleccionCorrecta={objeto.nombre}
               seleccion={selecciones.nombre}
               nivel={nivel}
+              speak={speak}
             />
             <Opcion
+              key={`categoria-${nivel}-${resetKey}`}
               titulo='¿Qué es?'
               opciones={['Color', 'Animal', 'Fruta', 'Ropa']}
               onSeleccionar={seleccion =>
@@ -468,8 +446,10 @@ const Act5D = ({ navigation }) => {
               seleccionCorrecta={objeto.categoria}
               seleccion={selecciones.categoria}
               nivel={nivel}
+              speak={speak}
             />
             <Opcion
+              key={`color-${nivel}-${resetKey}`}
               titulo='¿De qué color es?'
               opciones={['Purpura', 'Amarillo', 'Rojo', 'Verde']}
               onSeleccionar={seleccion =>
@@ -479,8 +459,10 @@ const Act5D = ({ navigation }) => {
               seleccionCorrecta={objeto.color}
               seleccion={selecciones.color}
               nivel={nivel}
+              speak={speak}
             />
             <Opcion
+              key={`posicion-${nivel}-${resetKey}`}
               titulo='¿Donde esta?'
               opciones={['Arriba', 'Abajo', 'Derecha', 'Izquierda']}
               onSeleccionar={seleccion =>
@@ -490,8 +472,19 @@ const Act5D = ({ navigation }) => {
               seleccionCorrecta={objeto.posicion}
               seleccion={selecciones.posicion}
               nivel={nivel}
+              speak={speak}
             />
           </View>
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina2.png')}
+            />
+          </TouchableOpacity>
           {showCongratulations && (
             <BlurView intensity={180} style={StyleSheet.absoluteFill}>
               <TouchableOpacity
@@ -537,7 +530,7 @@ const Act5D = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(estampillas.amarilla > 0 ? animaciones : {})}
+                {...(estampillas.amarilla > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   {
@@ -555,7 +548,7 @@ const Act5D = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(estampillas.azul > 0 ? animaciones : {})}
+                {...(estampillas.azul > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   {
@@ -573,7 +566,7 @@ const Act5D = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(estampillas.morada > 0 ? animaciones : {})}
+                {...(estampillas.morada > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   {

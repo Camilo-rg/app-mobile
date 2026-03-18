@@ -124,6 +124,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#d32f2f',
   },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    left: '2%',
+    resizeMode: 'contain',
+    zIndex: 10,
+  },
 
   //region JUEGO
   contenedorCaracteristicas: {

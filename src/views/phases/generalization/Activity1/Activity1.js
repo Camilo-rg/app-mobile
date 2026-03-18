@@ -72,6 +72,7 @@ const BuildAsociativeDescriptionGame = ({
   config,
   onSelect,
   enableWelcome = false,
+  onQuestionChange,
 }) => {
   const [isDisabled, setIsDisabled] = useState(false)
   const [object, setObject] = useState({ id: null, question: '', image: null })
@@ -101,6 +102,7 @@ const BuildAsociativeDescriptionGame = ({
     const randomIndex = getRandom(config.objects.length)
     const randomChoosedItem = config.objects[randomIndex]
     setObject(randomChoosedItem)
+    onQuestionChange?.(randomChoosedItem.question)
   }
 
   const handlePickImage = id => {
@@ -193,7 +195,13 @@ const BuildAsociativeDescriptionGame = ({
   )
 }
 //region BuilAsociative
-const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => {
+const BuildAsociativeImagesGame = ({
+  config,
+  onWin,
+  onSelect,
+  onIncorrect,
+  onQuestionChange,
+}) => {
   const [leftImages, setLeftImages] = useState([])
   const [rigthImages, setRightImages] = useState([])
   const [correctAsociation, setCorrectAsociation] = useState({})
@@ -225,10 +233,11 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
   }
 
   const giveIndication = async () => {
+    const texto =
+      'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imágenes que estén conectadas con la mostrada al centro'
+    onQuestionChange?.(texto)
     Speech.stop()
-    await speak(
-      'Muy bien, has llegado a la ultima ronda, ahora Selecciona todas las imágenes que estén conectadas con la mostrada al centro',
-    )
+    await speak(texto)
   }
 
   const build = () => {
@@ -351,16 +360,25 @@ const BuildAsociativeImagesGame = ({ config, onWin, onSelect, onIncorrect }) => 
 }
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 //region ACTN
 const Act1G = ({ navigation }) => {
   const [index, setIndex] = useState(0)
   const [pushKey, setPushKey] = useState(0)
   const [errorCount, setErrorCount] = useState(0)
+  const [currentQuestion, setCurrentQuestion] = useState('')
   const handleShakeRef = useRef(null)
   const [insigniesScore, setInsigniesScore] = useState([0, 0, 0])
   const insigniesScoreRef = useRef([0, 0, 0])
@@ -370,10 +388,14 @@ const Act1G = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.generalization, 1)
   const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
 
   const handlePushKey = () => {
     setPushKey(pushKey + 1)
@@ -613,11 +635,13 @@ const Act1G = ({ navigation }) => {
       config={config[0]}
       onSelect={handleResponse}
       enableWelcome={pushKey == 0}
+      onQuestionChange={setCurrentQuestion}
     />,
     <BuildAsociativeDescriptionGame
       key={`level-2-${pushKey}`}
       config={config[1]}
       onSelect={handleResponse}
+      onQuestionChange={setCurrentQuestion}
     />,
     <BuildAsociativeImagesGame
       key={`level-3-${pushKey}`}
@@ -625,6 +649,7 @@ const Act1G = ({ navigation }) => {
       onSelect={giveCorrectMessage}
       onWin={handleFinalWin}
       onIncorrect={incorrect}
+      onQuestionChange={setCurrentQuestion}
     />,
     <CelebrationPage key={`level-4`} navigation={navigation} />,
   ]
@@ -653,6 +678,21 @@ const Act1G = ({ navigation }) => {
           style={styles.contenedorActividad}
         >
           {levels[index]}
+          {index < levels.length - 1 && (
+            <TouchableOpacity
+              style={styles.bocinaImg}
+              onPress={() => {
+                Speech.stop()
+                speak(currentQuestion)
+              }}
+            >
+              <Animatable.Image
+                {...animaciones.bocina}
+                style={styles.bocinaImg}
+                source={require('../../../../assets/bocina2.png')}
+              />
+            </TouchableOpacity>
+          )}
         </Animatable.View>
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <TouchableOpacity
@@ -673,7 +713,7 @@ const Act1G = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...(insigniesScore[i] > 0 ? animaciones : {})}
+                  {...(insigniesScore[i] > 0 ? animaciones.rotar : {})}
                   style={[
                     styles.estampillas,
                     { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },

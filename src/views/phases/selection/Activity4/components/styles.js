@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 30,
+    position: 'relative',
   },
   familyContainer: {
     flex: 1,
@@ -28,7 +29,7 @@ const styles = StyleSheet.create({
   familyImage: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
+    resizeMode: 'contain',
   },
   familyMemberOverlay: {
     position: 'absolute',
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF5252',
   },
   memberLabel: {
-    fontSize: 15,
+    fontSize: 13,
     color: '#333',
     fontWeight: 'bold',
     textAlign: 'center',
@@ -86,6 +87,13 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     marginRight: 10,
   },
+  bocinaImg: {
+    width: 50,
+    height: 50,
+    position: 'absolute',
+    bottom: 5,
+    left: '2%',
+  },
   errorCounter: {
     position: 'absolute',
     bottom: 0,
@@ -103,17 +111,18 @@ const styles = StyleSheet.create({
   lottieAnimation: {
     width: 500,
     height: 400,
-    // Añade un margen inferior para separar la animación del texto
   },
   congratulationsText: {
-    fontSize: 28, // Aumenta el tamaño de la fuente si deseas que sea más visible
+    fontSize: 28,
     color: '#000000',
     marginTop: 10,
     textAlign: 'center',
     fontWeight: 'bold',
+    maxWidth: '50%',
   },
-  blurPuntaje: {
-    flex: 0.15,
+  viewPuntaje: {
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    flex: 0.17,
     overflow: 'hidden',
     borderRadius: 30,
     alignItems: 'center',

@@ -230,7 +230,6 @@ const animaciones = {
   },
 }
 const instru1 = 'Busca en las cajas 5 fragmentos de la estrella.'
-const instru2 = 'Vamos, intentalo de nuevo'
 
 const Act5A = ({ navigation }) => {
   const [shuffledImages, setShuffledImages] = useState([])
@@ -253,7 +252,7 @@ const Act5A = ({ navigation }) => {
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.association, 5)
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
   const { speak } = useSpeech(instru1)
 
   useEffect(() => {

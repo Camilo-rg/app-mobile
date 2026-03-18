@@ -7,6 +7,7 @@ import {
   Text,
   ImageBackground,
   TouchableOpacity,
+  Animated,
 } from 'react-native'
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
@@ -20,6 +21,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -27,18 +29,6 @@ const getRandom = range => {
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms))
-}
-
-const speak = message => {
-  return new Promise((resolve, reject) => {
-    Speech.speak(message, {
-      language: 'es-ES',
-      pitch: 1.0,
-      rate: 1.0,
-      onDone: () => resolve(),
-      onError: error => reject(error),
-    })
-  })
 }
 
 const playSound = async soundFile => {
@@ -403,7 +393,7 @@ const BuildBagCatchingGame = ({
       <View>
         <Text style={styles.subText}>{category}</Text>
       </View>
-      {elementsInScreen.map((object, index) => (
+      {elementsInScreen.map(object => (
         <View
           key={object.id}
           style={[styles.animal, { top: object.y, left: object.x }]}
@@ -435,11 +425,20 @@ const BuildBagCatchingGame = ({
 }
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
+
 //region ACT1C
 const Act1C = ({ navigation }) => {
   const [index, setIndex] = useState(0)
@@ -460,13 +459,16 @@ const Act1C = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    //description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.classification, 1)
-  const { submitProgress, data } = useProgress()
-
-  console.log('Datos: ', data)
+  const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  console.log('sonido: ', description)
+  const { speak } = useSpeech(description)
 
   const score = insigniesScore.reduce((sum, count) => sum + count, 0)
 
@@ -844,7 +846,7 @@ const Act1C = ({ navigation }) => {
     setErrorCount(0)
   }
 
-  const handleResponse = async (isAscerted, id) => {
+  const handleResponse = async isAscerted => {
     if (!isMountedRef.current) return
 
     Speech.stop()
@@ -854,7 +856,7 @@ const Act1C = ({ navigation }) => {
       giveCorrectMessage()
     }
   }
-
+  //region levels
   const levels = [
     <BuildBagCatchingGame
       key={`level-0-${shakeKey}`}
@@ -866,7 +868,7 @@ const Act1C = ({ navigation }) => {
       externalErrorCount={errorCount}
       onErrorCountChange={setErrorCount}
       Max={10}
-      MaxCorrects={2}
+      MaxCorrects={3}
     />,
     <BuildBagCatchingGame
       key={`level-1-${shakeKey}`}
@@ -878,7 +880,7 @@ const Act1C = ({ navigation }) => {
       externalErrorCount={errorCount}
       onErrorCountChange={setErrorCount}
       Max={10}
-      MaxCorrects={2}
+      MaxCorrects={3}
     />,
     <BuildBagCatchingGame
       key={`level-2-${shakeKey}`}
@@ -890,7 +892,7 @@ const Act1C = ({ navigation }) => {
       externalErrorCount={errorCount}
       onErrorCountChange={setErrorCount}
       Max={10}
-      MaxCorrects={2}
+      MaxCorrects={3}
     />,
     <TouchableOpacity
       key={'celebration'}
@@ -911,7 +913,7 @@ const Act1C = ({ navigation }) => {
         <Text style={styles.instructions1}>{title}</Text>
       </View>
       <View style={styles.innerContainer}>
-        <Animatable.View
+        <Animated.View
           ref={handleShakeRef}
           key={shakeKey}
           animation='fadeIn'
@@ -920,7 +922,17 @@ const Act1C = ({ navigation }) => {
           pointerEvents={isUpdating ? 'none' : 'auto'}
         >
           {levels[index]}
-        </Animatable.View>
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina2.png')}
+            />
+          </TouchableOpacity>
+        </Animated.View>
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <TouchableOpacity
             onPress={() => cleanupAndNavigate(RP.classification.two)}
@@ -934,7 +946,7 @@ const Act1C = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...(insigniesScore[i] ? animaciones : {})}
+                  {...(insigniesScore[i] ? animaciones.rotar : {})}
                   style={[
                     styles.estampillas,
                     { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },

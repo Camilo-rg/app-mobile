@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   contenedorBocina: {
-    zIndex: 3,
+    zIndex: 2,
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 5,
@@ -87,11 +87,19 @@ const styles = StyleSheet.create({
   },
   bocinaText: {
     fontSize: 15,
-    borderWidth: 1,
-    borderColor: 'black',
-    backgroundColor: 'white',
-    paddingHorizontal: 10,
+    borderWidth: 2,
+    borderColor: '#000000',
+    borderRadius: 16,
+    backgroundColor: '#FFF0F7',
+    paddingHorizontal: 12,
     marginLeft: 10,
+    color: 'rgb(55, 187, 43)',
+    fontWeight: '600',
+    shadowColor: '#201d1e',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    elevation: 3,
   },
 
   celebracionContainer: {
@@ -142,6 +150,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#d32f2f',
   },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    right: '2%',
+    resizeMode: 'contain',
+  },
+
   //region JUEGO
   contenedorJuego: {
     flex: 1,

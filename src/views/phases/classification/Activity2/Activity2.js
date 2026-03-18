@@ -19,25 +19,15 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
 }
 
-const speak = message => {
-  return new Promise((resolve, reject) => {
-    Speech.speak(message, {
-      language: 'es-ES',
-      pitch: 1.0,
-      rate: 1.0,
-      onDone: () => resolve(),
-      onError: error => reject(error),
-    })
-  })
-}
 //region Circularlayout
 const CircularLayout = ({ children }) => {
-  const radius = 115
+  const radius = 85
   const center = { x: radius, y: radius }
   const totalItems = Math.min(children.length, 10)
 
@@ -46,7 +36,7 @@ const CircularLayout = ({ children }) => {
   useEffect(() => {
     if (positions.length === 0) {
       const newPositions = children.map((_, index) => {
-        const angle = (2 * Math.PI * index) / totalItems
+        const angle = (2 * Math.PI * index) / totalItems - Math.PI / 2
         return {
           left: center.x + radius * Math.cos(angle) - 25,
           top: center.y + radius * Math.sin(angle) - 25,
@@ -246,7 +236,7 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
     const itemWidth = 50
     const itemHeight = 50
     const totalItems = Math.min(optionImages.length, 10)
-    const angle = (2 * Math.PI * index) / totalItems
+    const angle = (2 * Math.PI * index) / totalItems - Math.PI / 2
 
     const left = center.x + radius * Math.cos(angle) - itemWidth / 2 - 40
     const top = center.y + radius * Math.sin(angle) - itemHeight / 2 - 90
@@ -331,7 +321,7 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
       onLayout={onReferenceLayout}
       style={[styles.gameContainer, { position: 'relative' }]}
     >
-      <Text style={{ fontFamily: 'ocean', margin: 0, left: '10%', fontSize: 17 }}>
+      <Text style={{ fontFamily: 'ocean', margin: 0, left: '10%', fontSize: 16 }}>
         Lleva hacia la licuadora todas las frutas de color:{'  '}
         <Text
           style={{
@@ -353,7 +343,7 @@ const BuildClasificationGame = ({ config, correctColorProp, onSelect, Max }) => 
           key={shakeKey}
         />
         <CircularLayout>
-          {optionImages.map((current, index) => {
+          {optionImages.map(current => {
             const panResponder = PanResponder.create({
               onStartShouldSetPanResponder: () => true,
               onPanResponderGrant: (evt, gestureState) => {
@@ -447,10 +437,18 @@ const CelebrationPage = ({ navigation }) => {
 }
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 //region ACT2
 const Act2C = ({ navigation }) => {
@@ -466,12 +464,15 @@ const Act2C = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    //description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.classification, 2)
-  const { submitProgress, data } = useProgress()
-  console.log('Datos: ', data)
+  const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(description)
 
   const score = insigniesScore.reduce((sum, val) => sum + val, 0)
 
@@ -794,6 +795,16 @@ const Act2C = ({ navigation }) => {
           ) : (
             <CelebrationPage navigation={navigation} />
           )}
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina2.png')}
+            />
+          </TouchableOpacity>
         </Animatable.View>
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <TouchableOpacity
@@ -810,7 +821,7 @@ const Act2C = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...(insigniesScore[i] > 0 ? animaciones : {})}
+                  {...(insigniesScore[i] > 0 ? animaciones.rotar : {})}
                   style={[
                     styles.estampillas,
                     { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },

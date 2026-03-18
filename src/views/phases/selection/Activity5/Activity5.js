@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   View,
   Image,
@@ -24,6 +24,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 // kits
 const kitsList = [
@@ -46,12 +47,20 @@ const animaciones = {
     easing: 'ease-in-out',
     iterationCount: 'infinite',
   },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 // region COMPONENTE
 const Act5S = ({ navigation }) => {
   const [nivelSuperado, setNivelSuperado] = useState(false)
   const [puntaje, setPuntaje] = useState(0)
   const [errores, setErrores] = useState(0)
+  const isMountedRef = useRef(true)
+  const timeoutsRef = useRef([])
   const [kits, setKits] = useState([])
   const [showCelebration, setShowCelebration] = useState(false)
   const [textMessage, setTextMessage] = useState('')
@@ -63,28 +72,45 @@ const Act5S = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.selection, 5)
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(null)
 
   const handleLayout = event => {
     const { x, y, width, height } = event.nativeEvent.layout
     setContainerLayout({ x, y, width, height })
   }
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      timeoutsRef.current.forEach(clearTimeout)
+      Speech.stop()
+    }
+  }, [])
+
   //region VOZ
   const mostrarMensaje = (mensaje, time) => {
+    if (!isMountedRef.current) return
     setTextMessage(mensaje)
     Speech.speak(mensaje, { language: 'es' })
-    setTimeout(() => {
-      setTextMessage('')
+    const t = setTimeout(() => {
+      if (isMountedRef.current) setTextMessage('')
     }, time)
+    timeoutsRef.current.push(t)
   }
+
   useEffect(() => {
     mostrarMensaje(
       'Selecciona kits de limpieza y arrástralos al lugar correspondiente.',
-      5000
+      5000,
     )
     startGame()
   }, [])
@@ -120,10 +146,7 @@ const Act5S = ({ navigation }) => {
         console.warn('❌ Fallaste. Enviando datos:', body)
         submitProgress(body)
         startGame()
-        mostrarMensaje(
-          'Selecciona kits de limpieza y arrástralos al lugar correspondiente.',
-          5000
-        )
+        mostrarMensaje(description, 5000)
         setErrores(0)
         setEstampillasAmarillas(0)
         setEstampillasAzules(0)
@@ -140,7 +163,7 @@ const Act5S = ({ navigation }) => {
     // En caso de acierto
 
     const nuevosKits = kits.map(kit =>
-      kit.id === item.id ? { ...kit, usado: true } : kit
+      kit.id === item.id ? { ...kit, usado: true } : kit,
     )
     setKits(nuevosKits)
 
@@ -184,7 +207,11 @@ const Act5S = ({ navigation }) => {
         <BlurView intensity={100} style={StyleSheet.absoluteFill}>
           <TouchableOpacity
             style={StyleSheet.absoluteFill}
-            onPress={() => navigation.navigate(RP.phases)}
+            onPress={() => {
+              Speech.stop()
+              timeoutsRef.current.forEach(clearTimeout)
+              navigation.navigate(RP.phases)
+            }}
           >
             <Animatable.View
               animation='zoomIn'
@@ -305,6 +332,16 @@ const Act5S = ({ navigation }) => {
                       )}
                     </>
                   )}
+                  <TouchableOpacity
+                    style={styles.bocinaImg}
+                    onPress={() => speak(description)}
+                  >
+                    <Animatable.Image
+                      {...animaciones.bocina}
+                      style={styles.bocinaImg}
+                      source={require('../../../../assets/bocina2.png')}
+                    />
+                  </TouchableOpacity>
                 </ImageBackground>
                 {/* Zonas de kist de limpieza */}
                 <View style={styles.kitPanel}>

@@ -20,12 +20,21 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const Act4S = ({ navigation }) => {
@@ -42,21 +51,15 @@ const Act4S = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.selection, 4)
-  const { loading, submitProgress, data } = useProgress()
-
-  useEffect(() => {
-    Speech.speak('Te presento a la familia de juanita', {
-      language: 'es-ES',
-      voice: 'es-es-x-ana#female_2-local',
-      rate: 1.5,
-      pitch: 1,
-      volume: 1,
-    })
-  }, [])
+  const { submitProgress, data } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(description)
 
   const enunciados = [
     { id: 'padre', text: 'Selecciona al Papá' },
@@ -73,9 +76,7 @@ const Act4S = ({ navigation }) => {
       style: {
         position: 'absolute',
         left: 100,
-        top: 2,
-        width: 60,
-        height: 30,
+        top: 20,
       },
     },
     {
@@ -83,10 +84,8 @@ const Act4S = ({ navigation }) => {
       name: 'Mamá',
       style: {
         position: 'absolute',
-        left: 15,
-        top: 20,
-        width: 60,
-        height: 30,
+        left: 18,
+        top: 50,
       },
     },
     {
@@ -94,10 +93,8 @@ const Act4S = ({ navigation }) => {
       name: 'Abuelo Juan',
       style: {
         position: 'absolute',
-        left: 140,
+        left: 120,
         top: 110,
-        width: 80,
-        height: 50,
       },
     },
     {
@@ -105,10 +102,8 @@ const Act4S = ({ navigation }) => {
       name: 'Tía Aura',
       style: {
         position: 'absolute',
-        left: 230,
-        top: 10,
-        width: 80,
-        height: 30,
+        left: 200,
+        top: 40,
       },
     },
     {
@@ -116,10 +111,8 @@ const Act4S = ({ navigation }) => {
       name: 'Tio Alex',
       style: {
         position: 'absolute',
-        left: 320,
-        top: 0,
-        width: 80,
-        height: 30,
+        left: 270,
+        top: 30,
       },
     },
     {
@@ -129,8 +122,6 @@ const Act4S = ({ navigation }) => {
         position: 'absolute',
         left: 10,
         top: 210,
-        width: 80,
-        height: 30,
       },
     },
     {
@@ -138,10 +129,8 @@ const Act4S = ({ navigation }) => {
       name: 'Bebe Juan',
       style: {
         position: 'absolute',
-        left: 310,
+        left: 260,
         top: 130,
-        width: 50,
-        height: 50,
       },
     },
     {
@@ -149,10 +138,8 @@ const Act4S = ({ navigation }) => {
       name: 'Juanita',
       style: {
         position: 'absolute',
-        left: 90,
-        top: 250,
-        width: 70,
-        height: 30,
+        left: 80,
+        top: 230,
       },
     },
     {
@@ -160,10 +147,8 @@ const Act4S = ({ navigation }) => {
       name: 'Abuela Sara',
       style: {
         position: 'absolute',
-        left: 185,
-        top: 190,
-        width: 80,
-        height: 50,
+        left: 160,
+        top: 160,
       },
     },
     {
@@ -171,10 +156,8 @@ const Act4S = ({ navigation }) => {
       name: 'Prima Cecilia',
       style: {
         position: 'absolute',
-        left: 260,
-        top: 280,
-        width: 60,
-        height: 50,
+        left: 210,
+        top: 260,
       },
     },
     {
@@ -182,21 +165,15 @@ const Act4S = ({ navigation }) => {
       name: 'Primo Sergio',
       style: {
         position: 'absolute',
-        left: 360,
+        left: 300,
         top: 180,
-        width: 80,
-        height: 50,
       },
     },
   ]
 
   const handleSpeakCommand = enunciado => {
     setSelectedEnunciado(enunciado.id)
-    Speech.speak(enunciado.text, {
-      language: 'es-ES',
-      rate: 1.0,
-      pitch: 1,
-    })
+    speak(enunciado.text)
   }
 
   const handleSelectMember = member => {
@@ -302,7 +279,6 @@ const Act4S = ({ navigation }) => {
               </TouchableOpacity>
             ))}
           </View>
-
           <View style={styles.enunciadosContainer}>
             {enunciados.map(enunciado => (
               <View key={enunciado.id} style={styles.enunciadoRow}>
@@ -320,13 +296,23 @@ const Act4S = ({ navigation }) => {
                 </TouchableOpacity>
                 <MaterialDesignIcons
                   name='volume-high'
-                  size={24}
+                  size={30}
                   color='#37A7D3'
                   style={styles.bocinaIcon}
                 />
               </View>
             ))}
           </View>
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina.png')}
+            />
+          </TouchableOpacity>
           {showCongratulations && (
             <BlurView intensity={180} style={StyleSheet.absoluteFill}>
               <TouchableOpacity
@@ -356,7 +342,7 @@ const Act4S = ({ navigation }) => {
             </BlurView>
           )}
         </View>
-        <BlurView intensity={200} style={styles.blurPuntaje}>
+        <View style={styles.viewPuntaje}>
           <View>
             <TouchableOpacity
               onPress={() => {
@@ -372,7 +358,7 @@ const Act4S = ({ navigation }) => {
           <View style={{ flexDirection: 'row', marginTop: 5 }}>
             <View>
               <Animatable.Image
-                {...(estampillaAmarilla > 0 ? animaciones : {})}
+                {...(estampillaAmarilla > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: estampillaAmarilla > 0 ? 1 : 0.3 },
@@ -388,7 +374,7 @@ const Act4S = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(estampillaAzul > 0 ? animaciones : {})}
+                {...(estampillaAzul > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: estampillaAzul > 0 ? 1 : 0.3 },
@@ -404,7 +390,7 @@ const Act4S = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(estampillaMorada > 0 ? animaciones : {})}
+                {...(estampillaMorada > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: estampillaMorada > 0 ? 1 : 0.3 },
@@ -422,7 +408,7 @@ const Act4S = ({ navigation }) => {
             textStyle={styles.errorText}
             errorText={`${errorCount}/${numberOfAttempts}`}
           />
-        </BlurView>
+        </View>
       </View>
     </ImageBackground>
   )

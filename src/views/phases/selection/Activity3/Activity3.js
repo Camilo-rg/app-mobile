@@ -3,7 +3,6 @@ import { View, Image, Text, ImageBackground, TouchableOpacity } from 'react-nati
 import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
-import * as Speech from 'expo-speech'
 import { imagenes } from '../../../../components/assets'
 import { RP } from '../../../../utils/constants/routes.constants'
 import * as NavigationBar from 'expo-navigation-bar'
@@ -12,6 +11,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const objetosAprendizaje = [
   {
@@ -53,6 +53,12 @@ const animaciones = {
     easing: 'linear',
     iterationCount: 'infinite',
   },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const NIVELES_ESTAMPILLAS = {
@@ -78,15 +84,19 @@ const Act3S = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.selection, 3)
-  const { loading, submitProgress, data } = useProgress()
+  const { submitProgress } = useProgress()
+  const { speak } = useSpeech(null)
 
   const estampillasAmarillas = nivelesCompletados[0] ? 1 : 0
   const estampillasAzules = nivelesCompletados[1] ? 1 : 0
   const estampillasMoradas = nivelesCompletados[3] ? 1 : 0
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
 
   const generarNivelAleatorio = () => {
     const objetoAleatorio =
@@ -130,14 +140,7 @@ const Act3S = ({ navigation }) => {
 
   const mostrarMensaje = (mensaje, time) => {
     setTextMessage(mensaje)
-    Speech.speak(mensaje, {
-      language: 'es-ES',
-      voice: 'es-es-x-ana#female_2-local',
-      rate: 1,
-      pitch: 1,
-      volume: 5,
-    })
-
+    speak(mensaje)
     setTimeout(() => {
       setTextMessage('')
     }, time)
@@ -264,10 +267,25 @@ const Act3S = ({ navigation }) => {
             <Text style={styles.bocinaText}>{textMessage}</Text>
           </View>
         )}
-
         <View style={styles.contenedorActividad}>
           {!showCelebration ? (
             <>
+              <TouchableOpacity
+                style={styles.description}
+                onPress={() => speak(description)}
+              >
+                <Text style={styles.txtdescription}>{description}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.touBocina}
+                onPress={() => speak(description)}
+              >
+                <Animatable.Image
+                  {...animaciones.bocina}
+                  style={styles.bocinaImg}
+                  source={require('../../../../assets/bocina.png')}
+                />
+              </TouchableOpacity>
               <Text style={styles.instructions2}>{titleMessage}</Text>
               {nivelActual &&
                 nivelActual.options.map(option => (
@@ -306,7 +324,6 @@ const Act3S = ({ navigation }) => {
             </View>
           )}
         </View>
-
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <TouchableOpacity
             onPress={() => {

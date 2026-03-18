@@ -261,6 +261,14 @@ const styles = StyleSheet.create({
     color: '#d32f2f',
     marginTop: -25,
   },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    top: 5,
+    right: '2%',
+    resizeMode: 'contain',
+  },
 })
 
 export default styles

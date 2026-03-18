@@ -30,7 +30,20 @@ const Phases = ({ navigation }) => {
 
   const payload = data.payload ?? []
 
-  const rows = [[payload[0], payload[4]], [payload[1]], [payload[2], payload[3]]]
+  const phases = {
+    association: null,
+    classification: null,
+    denomination: null,
+    selection: null,
+    generalization: null,
+  }
+  payload.forEach(item => (phases[item.namePhase] = item))
+
+  const rows = [
+    [phases.association, phases.selection],
+    [phases.classification],
+    [phases.denomination, phases.generalization],
+  ]
 
   const renderPhases = loading ? (
     <Loading loading={loading} />

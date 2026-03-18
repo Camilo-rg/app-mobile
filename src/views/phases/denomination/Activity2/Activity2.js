@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const celebracion = require('../../../../components/Celebration.json')
 const arrayMainObject = [
@@ -52,14 +53,21 @@ const arrayMainObject = [
   },
 ]
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 const Act2D = ({ navigation }) => {
-  // Constante de cantidad de errores permitidos
-  const errors = 3
+  const pointCorrectRef = useRef(1)
   const [pointCorrect, setPointCorrect] = useState(1)
   const [pointIncorrect, setPointIncorrect] = useState(0)
   const [stampYellow, setStampYellow] = useState(0)
@@ -77,9 +85,14 @@ const Act2D = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.denomination, 2)
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(null)
   const { submitProgress } = useProgress()
 
   useEffect(() => {
@@ -95,13 +108,9 @@ const Act2D = ({ navigation }) => {
       Speech.stop()
     }
   }, [])
-
-  // Función para el comando de voz en español
-  const speak = async text => {
-    return new Promise(resolve => {
-      Speech.speak(text, { language: 'es', onDone: resolve })
-    })
-  }
+  useEffect(() => {
+    pointCorrectRef.current = pointCorrect
+  }, [pointCorrect])
 
   // Función para cargar algo randmon
   const randomLoad = arr => arr[Math.floor(Math.random() * arr.length)]
@@ -243,15 +252,14 @@ const Act2D = ({ navigation }) => {
       console.warn('❌ Intento fallido en denominación 2. Enviando progreso:', body)
       submitProgress(body)
 
-      const point = pointCorrect <= 1 ? 1 : pointCorrect - 1
+      const currentPoint = pointCorrectRef.current
+      const point = currentPoint <= 1 ? 1 : currentPoint - 1
       setPointIncorrect(0)
       setPointCorrect(point)
-      if (point === 2) {
+      if (point === 1) {
         setStampYellow(0)
-      } else if (point === 4) {
+      } else if (point === 3) {
         setStampBlue(0)
-      } else if (point === 5) {
-        setStampPurple(0)
       }
 
       const updatedUsedObjects = [...usedObjects]
@@ -349,6 +357,16 @@ const Act2D = ({ navigation }) => {
               </View>
             </View>
           </View>
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina3.png')}
+            />
+          </TouchableOpacity>
         </View>
         <View style={styles.viewPuntaje}>
           <View>

@@ -20,6 +20,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useProgress } from '../../../../hooks/useProgress'
 import { useActivity } from '../../../../hooks/useActivity'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 const bear = require('../../../../assets/ActImg/bear.png')
 const sueter = require('../../../../assets/ActImg/sueter.png')
@@ -40,35 +41,47 @@ const girlcold = require('../../../../assets/ActImg//girlcold.png')
 const kid = require('../../../../assets/ActImg//kid.png')
 const familia = require('../../../../assets/ActImg//familia2.png')
 const fondo = require('../../../../assets/Actfondos/wallpaper3.png')
+const instru1 = 'Decide el objeto correcto para cada situación.'
 
-const InteractiveImage = ({ level, textData }) => {
+const InteractiveImage = ({ level, textData, onSpeakText, isSpeaking }) => {
   return (
     <View style={styles.imageContainer}>
       <Image source={textData[level][0].image} style={styles.image} />
-
       <View style={styles.textWithIconContainer}>
         <Text style={styles.textData}>{textData[level][0].text}</Text>
-
         <TouchableOpacity
-          style={styles.soundButton}
-          onPress={() => Speech.speak(textData[level][0].text)}
+          style={[styles.soundButton, isSpeaking && { opacity: 0.4 }]}
+          onPress={() => onSpeakText(textData[level][0].text)}
+          disabled={isSpeaking}
         >
-          <Text style={styles.soundIcon}>🔊</Text>
+          <Animatable.Text {...animaciones.bocina} style={styles.soundIcon}>
+            🔊
+          </Animatable.Text>
         </TouchableOpacity>
       </View>
     </View>
   )
 }
+
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const Act1S = ({ navigation }) => {
   const [level, setLevel] = useState(1)
   const [errors, setErrors] = useState(0)
+  const [isSpeaking, setIsSpeaking] = useState(false)
   const [incorrectSelection, setIncorrectSelection] = useState(null)
   const [correctSelection, setCorrectSelection] = useState(null)
   const [showCelebration, setShowCelebration] = useState(false)
@@ -91,6 +104,7 @@ const Act1S = ({ navigation }) => {
     _id: _idActivity,
   } = getActivity(PHASES.selection, 1)
   const { submitProgress } = useProgress()
+  const { speak } = useSpeech(null)
 
   const totalScore = yellowStampScore + blueStampScore + purpleStampScore
 
@@ -138,7 +152,13 @@ const Act1S = ({ navigation }) => {
   }, [showCelebration])
 
   useEffect(() => {
-    iniciarActividad()
+    Speech.speak(instru1, {
+      language: 'es-ES',
+      rate: 1.0,
+      pitch: 1.0,
+      onDone: () => speak(textData[1][0].text),
+    })
+    return () => Speech.stop()
   }, [])
 
   const textData = {
@@ -173,13 +193,19 @@ const Act1S = ({ navigation }) => {
     ],
   }
 
-  const iniciarActividad = () => {
-    Speech.speak(textData[level][0].text, {
+  const speakWithLock = text => {
+    if (isSpeaking) return
+    setIsSpeaking(true)
+    Speech.speak(text, {
       language: 'es-ES',
+      rate: 1.0,
       pitch: 1.0,
-      volume: 1.0,
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false), // por si se interrumpe
+      onError: () => setIsSpeaking(false), // por si falla
     })
   }
+
   const handleSelection = (isCorrect, index) => {
     if (isCorrect) {
       setCorrectSelection(index)
@@ -206,11 +232,7 @@ const Act1S = ({ navigation }) => {
           setLevel(level + 1)
           setIncorrectSelection(null)
           if (textData[level + 1]) {
-            Speech.speak(textData[level + 1][0].text, {
-              language: 'es-ES',
-              pitch: 1.0,
-              volume: 1.0,
-            })
+            speak(textData[level + 1][0].text)
           }
         }, 300)
       } else {
@@ -248,11 +270,7 @@ const Act1S = ({ navigation }) => {
         setCorrectSelection(null)
         Alert.alert('Intenta de nuevo!', 'Vuelve al nivel anterior.')
         if (level - 1 >= 1 && textData[level - 1]) {
-          Speech.speak(textData[level - 1][0].text, {
-            language: 'es-ES',
-            pitch: 1.0,
-            volume: 1.0,
-          })
+          speak(textData[level - 1][0].text)
         }
       }
     }
@@ -269,7 +287,12 @@ const Act1S = ({ navigation }) => {
           <Text style={styles.header}>
             Decide y escoge el objeto que consideres correcto.
           </Text>
-          <InteractiveImage level={level} textData={textData} />
+          <InteractiveImage
+            level={level}
+            textData={textData}
+            onSpeakText={speakWithLock}
+            isSpeaking={isSpeaking}
+          />
           <View style={styles.optionsContainer}>
             {levelsData[level].map((option, index) => (
               <TouchableOpacity
@@ -332,7 +355,7 @@ const Act1S = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(yellowStampScore > 0 ? animaciones : {})}
+                {...(yellowStampScore > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: yellowStampScore > 0 ? 1 : 0.3 },
@@ -348,7 +371,7 @@ const Act1S = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(blueStampScore > 0 ? animaciones : {})}
+                {...(blueStampScore > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: blueStampScore > 0 ? 1 : 0.3 },
@@ -364,7 +387,7 @@ const Act1S = ({ navigation }) => {
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Animatable.Image
-                {...(purpleStampScore > 0 ? animaciones : {})}
+                {...(purpleStampScore > 0 ? animaciones.rotar : {})}
                 style={[
                   styles.estampillas,
                   { opacity: purpleStampScore > 0 ? 1 : 0.3 },

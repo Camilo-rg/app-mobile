@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
     flex: 0.78,
     borderRadius: 30,
     alignContent: 'space-between',
+    position: 'relative',
   },
   blurPuntaje: {
     flex: 0.2,
@@ -183,8 +184,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     Width: '100%',
     height: '100%',
-    /* borderWidth: 2,
-    borderColor: 'red', */
   },
   modalContent: {
     width: '50%',
@@ -231,6 +230,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     textShadowOffset: { width: 0.5, height: 0.8 },
     textShadowRadius: 1,
+    width: '100%',
   },
   borderStyle: {
     width: '60%',
@@ -270,6 +270,21 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     resizeMode: 'contain',
+  },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    left: '2%',
+    resizeMode: 'contain',
+  },
+  instructions2: {
+    fontSize: 20,
+    fontWeight: 'semibold',
+    position: 'absolute',
+    bottom: 5,
+    left: '25%',
   },
 })
 

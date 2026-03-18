@@ -125,7 +125,7 @@ const Act3A = ({ navigation }) => {
             <BlurView intensity={180} style={StyleSheet.absoluteFill}>
               <LottieView source={celebracion} autoPlay loop style={styles.lottie} />
               <Animatable.Text
-                animation={'zoominDown'}
+                animation={'zoomInDown'}
                 duration={900}
                 iterationCount={1}
                 style={styles.floatingText}

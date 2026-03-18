@@ -23,7 +23,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon.js'
 import { useActivity } from '../../../../hooks/useActivity.js'
 import { useProgress } from '../../../../hooks/useProgress.js'
 import { PHASES } from '../../../../utils/constants/phases.constants.js'
-import { ApiProvider } from '@reduxjs/toolkit/query/react'
+import { useSpeech } from '../../../../hooks/useSpeech.js'
 
 // Frutas
 const frutasInitialList = [
@@ -48,6 +48,12 @@ const animaciones = {
     easing: 'ease-in-out',
     iterationCount: 'infinite',
   },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 // region ACT3C
@@ -66,14 +72,16 @@ const Act3C = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.classification, 3)
-  const { submitProgress, data } = useProgress()
-
-  console.log('Data: ', data)
-
+  const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
   const bolsasLlenas = useRef(0)
+  const { speak } = useSpeech(null)
 
   const puntaje =
     (estampillaAmarilla ? 1 : 0) +
@@ -81,13 +89,12 @@ const Act3C = ({ navigation }) => {
     (estampillaMorada ? 1 : 0)
 
   useEffect(() => {
-    mostrarMensaje('Arrastra la fruta a su costal correspondiente.', 5000)
+    mostrarMensaje('Arrastra la fruta a su costal correspondiente.', 3000)
   }, [])
 
   //region VOZ
   const mostrarMensaje = async (mensaje, time) => {
     setTextMessage(mensaje)
-
     Speech.speak(mensaje, {
       language: 'es-ES',
       rate: 1.0,
@@ -172,9 +179,9 @@ const Act3C = ({ navigation }) => {
           endedAt: new Date().toISOString(),
           score: puntaje,
         }
+        speak('Volvamos a intentarlo, tu puedes!')
         console.warn(`❌ Fallaste en nivel ${nivel}. Enviando datos:`, body)
         submitProgress(body)
-        console.log('Vuelve a intentarlo.')
         setTimeout(() => {
           iniciarJuego()
         }, 500)
@@ -273,8 +280,6 @@ const Act3C = ({ navigation }) => {
               key={`nivel-${nivel}-${errores}`}
               style={styles.contenedorActividad}
             >
-              {/* Contenedor de frutas */}
-
               <ImageBackground
                 style={styles.contenedorFrutas}
                 source={imagenes.mesa}
@@ -323,6 +328,16 @@ const Act3C = ({ navigation }) => {
                   </Droppable>
                 ))}
               </View>
+              <TouchableOpacity
+                style={styles.bocinaImg}
+                onPress={() => mostrarMensaje(description, 3000)}
+              >
+                <Animatable.Image
+                  {...animaciones.bocina}
+                  style={styles.bocinaImg}
+                  source={require('../../../../assets/bocina2.png')}
+                />
+              </TouchableOpacity>
             </DragDropContextProvider>
 
             {/* Puntuación */}

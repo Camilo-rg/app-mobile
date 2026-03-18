@@ -67,6 +67,12 @@ const animaciones = {
     easing: 'ease-in-out',
     iterationCount: 'infinite',
   },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 // region COMPONENTE
@@ -93,16 +99,14 @@ const Act4C = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.classification, 4)
-  const { submitProgress, data } = useProgress()
-
-  useEffect(() => {
-    if (data) {
-      console.log('Respuesta del backend:', data)
-    }
-  }, [data])
+  const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
 
   useEffect(() => {
     mostrarMensaje('Coloca las revistas en el revistero que corresponda.', 5000)
@@ -528,6 +532,16 @@ const Act4C = ({ navigation }) => {
                   })}
                 </View>
               </ImageBackground>
+              <TouchableOpacity
+                style={styles.bocinaImg}
+                onPress={() => mostrarMensaje(description, 2000)}
+              >
+                <Animatable.Image
+                  {...animaciones.bocina}
+                  style={styles.bocinaImg}
+                  source={require('../../../../assets/bocina3.png')}
+                />
+              </TouchableOpacity>
             </DragDropContextProvider>
 
             {/* Puntuación */}

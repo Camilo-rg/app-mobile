@@ -162,6 +162,14 @@ const styles = StyleSheet.create({
     borderColor: '#FF0000',
     borderRadius: 10,
   },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    left: '2%',
+    resizeMode: 'contain',
+  },
 })
 
 export default styles

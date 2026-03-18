@@ -23,6 +23,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { useSpeech } from '../../../../hooks/useSpeech'
 
 // Vestidos
 const vestidosInitialList = [
@@ -112,6 +113,12 @@ const animaciones = {
     easing: 'ease-in-out',
     iterationCount: 'infinite',
   },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 const NotaAnimada = memo(({ mensaje, style }) => (
@@ -154,7 +161,7 @@ const NotaAnimada = memo(({ mensaje, style }) => (
   </Animatable.View>
 ))
 
-// region COMPONENTE
+// region ACT4D
 const Act4D = ({ navigation }) => {
   const [nivelSuperado, setNivelSuperado] = useState(false)
   const [vestidos, setVestidos] = useState(vestidosInitialList)
@@ -165,11 +172,10 @@ const Act4D = ({ navigation }) => {
     zapato: null,
     bolso: null,
   })
-
+  const [isSpeaking, setIsSpeaking] = useState(false)
   const [notaVisible, setNotaVisible] = useState(false)
   const [mensajeActual, setMensajeActual] = useState('')
   const [posicionNota, setPosicionNota] = useState({ x: 0, y: 0 })
-
   const [puntaje, setPuntaje] = useState(0)
   const [errores, setErrores] = useState(0)
   const [showCelebration, setShowCelebration] = useState(false)
@@ -194,11 +200,15 @@ const Act4D = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
-    description,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.denomination, 4)
   const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
+  const { speak } = useSpeech(null)
 
   const handleLayout = event => {
     const { x, y, width, height } = event.nativeEvent.layout
@@ -241,6 +251,8 @@ const Act4D = ({ navigation }) => {
     const idPrendaEsperada = `${tipo}-${mensaje.split(' ').slice(-1)[0]}`
     setNotaActual(idPrendaEsperada)
     setNotaVisible(true)
+    Speech.stop()
+    speak(mensaje)
   }
 
   const getRandomMessage = categoria => {
@@ -253,12 +265,6 @@ const Act4D = ({ navigation }) => {
     return mensajes[Math.floor(Math.random() * mensajes.length)]
   }
 
-  const speak = async text => {
-    return new Promise(resolve => {
-      Speech.speak(text, { language: 'es', onDone: resolve })
-    })
-  }
-
   useEffect(() => {
     setMensajesPorCategoria(generarMensajesAleatorios())
     mostrarMensaje(
@@ -269,8 +275,13 @@ const Act4D = ({ navigation }) => {
 
   //region VOZ
   const mostrarMensaje = useCallback((mensaje, time) => {
+    setTextMessage(mensaje)
+    setIsSpeaking(true)
     Speech.speak(mensaje, {
       language: 'es',
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
     })
     setTimeout(() => {
       setTextMessage('')
@@ -669,6 +680,17 @@ const Act4D = ({ navigation }) => {
                     />
                   </View>
                 )}
+                <TouchableOpacity
+                  style={[styles.bocinaImg, { opacity: isSpeaking ? 0.5 : 1 }]}
+                  onPress={() => mostrarMensaje(description, 3500)}
+                  disabled={isSpeaking}
+                >
+                  <Animatable.Image
+                    {...animaciones.bocina}
+                    style={styles.bocinaImg}
+                    source={require('../../../../assets/bocina2.png')}
+                  />
+                </TouchableOpacity>
               </ImageBackground>
             </DragDropContextProvider>
 

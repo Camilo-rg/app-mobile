@@ -8,8 +8,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     position: 'absolute', // Asegura que el texto se posicione sobre la animación
     top: '40%', // Ajusta según lo necesites
-    //left: '50%', // Centra horizontalmente
-    //transform: [{ translateX: -100 }], // Ajusta para centrar el texto con un valor de desplazamiento
     zIndex: 10, // Asegura que el texto esté por encima de la animación
     width: '100%',
   },
@@ -17,6 +15,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row', // Alinea el texto y el ícono horizontalmente
     alignItems: 'center', // Alinea el texto y el ícono verticalmente en el centro
     marginTop: 0, // Añade un poco de espacio arriba
+
+    width: '100%',
+    paddingHorizontal: 50,
   },
   container: {
     flex: 1,
@@ -43,6 +44,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     marginRight: 10, // Añade espacio entre el texto y el ícono
+    flex: 0.5,
+    flexWrap: 'wrap',
   },
   header: {
     fontSize: 20,
@@ -53,10 +56,11 @@ const styles = StyleSheet.create({
   soundButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: -5,
+    marginTop: -15,
+    padding: 8,
   },
   soundIcon: {
-    fontSize: 20, // Asegúrate de que el ícono sea más grande
+    fontSize: 32, // Asegúrate de que el ícono sea más grande
   },
   imageContainer: {
     alignItems: 'center',

@@ -79,6 +79,12 @@ const animaciones = {
     easing: 'ease-in-out',
     iterationCount: 'infinite',
   },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
 
 // region COMPONENTE
@@ -101,16 +107,17 @@ const Act3D = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.denomination, 3)
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
   const { submitProgress } = useProgress()
 
   useEffect(() => {
-    mostrarMensaje(
-      'Arrastra la característica dentro de la canasta de frutas que corresponda esa característica.',
-      6000,
-    )
+    mostrarMensaje(description, 5000)
     iniciarJuego()
   }, [])
 
@@ -405,6 +412,16 @@ const Act3D = ({ navigation }) => {
                   </Droppable>
                 ))}
               </View>
+              <TouchableOpacity
+                style={styles.bocinaImg}
+                onPress={() => mostrarMensaje(description, 5000)}
+              >
+                <Animatable.Image
+                  {...animaciones.bocina}
+                  style={styles.bocinaImg}
+                  source={require('../../../../assets/bocina2.png')}
+                />
+              </TouchableOpacity>
             </DragDropContextProvider>
 
             {/* Puntuación */}

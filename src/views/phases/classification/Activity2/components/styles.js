@@ -27,6 +27,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 30,
     alignContent: 'space-between',
+    position: 'relative',
   },
   blurPuntaje: {
     flex: 0.2,
@@ -144,6 +145,14 @@ const styles = StyleSheet.create({
   fruitOnBlender: {
     width: 50,
     height: 50,
+    resizeMode: 'contain',
+  },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    right: '2%',
     resizeMode: 'contain',
   },
 })
