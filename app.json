@@ -4,10 +4,7 @@
       [
         "expo-font",
         {
-          "fonts": [
-            "./src/assets/fonts/akaju.otf",
-            "./src/assets/fonts/ocean.ttf"
-          ]
+          "fonts": ["./src/assets/fonts/akaju.otf", "./src/assets/fonts/ocean.ttf"]
         }
       ],
       [
@@ -31,7 +28,8 @@
             "buildToolsVersion": "35.0.0"
           }
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "newArchEnabled": false,
     "name": "Aprendiendo Inocente",

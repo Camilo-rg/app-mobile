@@ -38,7 +38,7 @@ const Act4G = ({ navigation }) => {
     title,
     numberOfAttempts,
     _id: _idActivity,
-  } = getActivity(PHASES.denomination, 4)
+  } = getActivity(PHASES.generalization, 4)
   const { submitProgress } = useProgress()
 
   const resetGame = () => {

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Image, ImageBackground, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Image, ImageBackground, TouchableOpacity, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
 import { animaciones, imagenes } from './assets'
@@ -30,6 +30,12 @@ const Parte2 = props => {
   const [jesusItem, setJesusItem] = useState(jesus)
   const [triggerJesus, setTriggerJesus] = useState(false)
   const [triggerPaula, setTriggerPaula] = useState(false)
+  const paulaItemRef = useRef(paula)
+  const jesusItemRef = useRef(jesus)
+  const mostrarMensajeRef = useRef(props.mostrarMensaje)
+  const aumentarErroresRef = useRef(props.aumentarErrores)
+  const aumentarEstampillasAzulesRef = useRef(props.aumentarEstampillasAzules)
+  const setNivelSuperadoRef = useRef(props.setNivelSuperado)
 
   useEffect(() => {
     props.mostrarMensaje(MENSAJE_INICIAL, 4000)
@@ -37,6 +43,20 @@ const Parte2 = props => {
       props.mostrarMensaje(MENSAJE_INICIAL_2, 3500)
     }, 4100)
   }, [])
+
+  useEffect(() => {
+    mostrarMensajeRef.current = props.mostrarMensaje
+    aumentarErroresRef.current = props.aumentarErrores
+    aumentarEstampillasAzulesRef.current = props.aumentarEstampillasAzules
+    setNivelSuperadoRef.current = props.setNivelSuperado
+  })
+
+  useEffect(() => {
+    paulaItemRef.current = paulaItem
+  }, [paulaItem])
+  useEffect(() => {
+    jesusItemRef.current = jesusItem
+  }, [jesusItem])
 
   const handleDropFail = (item, droppableId) => {
     const [personaje] = droppableId
@@ -47,36 +67,31 @@ const Parte2 = props => {
     props.aumentarErrores()
   }
 
-  const handleDrop = useCallback(
-    (item, droppableId) => {
-      const [personaje] = droppableId
-
-      setPatinItems(prevItems =>
-        prevItems.map(patin =>
-          patin.nombre === item.nombre ? { ...patin, disponible: false } : patin
-        )
-      )
-
-      if (personaje === 'paula') {
-        setPaulaItem(null)
-        if (jesusItem === null) {
-          props.mostrarMensaje(MENSAJE_COMPLETADO, 2000)
-          props.aumentarEstampillasAzules()
-          const timer = setTimeout(() => props.setNivelSuperado(), 2000)
-          return () => clearTimeout(timer)
-        }
-      } else if (personaje === 'jesus') {
-        setJesusItem(null)
-        if (paulaItem === null) {
-          props.mostrarMensaje(MENSAJE_COMPLETADO, 2000)
-          props.aumentarEstampillasAzules()
-          const timer = setTimeout(() => props.setNivelSuperado(), 2000)
-          return () => clearTimeout(timer)
-        }
+  const handleDrop = useCallback((item, droppableId) => {
+    const [personaje] = droppableId
+    setPatinItems(prevItems =>
+      prevItems.map(patin =>
+        patin.nombre === item.nombre ? { ...patin, disponible: false } : patin,
+      ),
+    )
+    if (personaje === 'paula') {
+      setPaulaItem(null)
+      paulaItemRef.current = null
+      if (jesusItemRef.current === null) {
+        mostrarMensajeRef.current(MENSAJE_COMPLETADO, 2000)
+        aumentarEstampillasAzulesRef.current()
+        setTimeout(() => setNivelSuperadoRef.current(), 2000)
       }
-    },
-    [jesusItem, paulaItem, props]
-  )
+    } else if (personaje === 'jesus') {
+      setJesusItem(null)
+      jesusItemRef.current = null
+      if (paulaItemRef.current === null) {
+        mostrarMensajeRef.current(MENSAJE_COMPLETADO, 2000)
+        aumentarEstampillasAzulesRef.current()
+        setTimeout(() => setNivelSuperadoRef.current(), 2000)
+      }
+    }
+  }, [])
 
   return (
     <DragDropContextProvider style={{ height: '100%', width: '100%' }}>
@@ -135,7 +150,7 @@ const Parte2 = props => {
                   }}
                 />
               </View>
-            )
+            ),
           )}
         </View>
 
@@ -220,6 +235,16 @@ const Parte2 = props => {
             </View>
           )}
         </View>
+        <TouchableOpacity
+          style={styles.bocinaImg}
+          onPress={() => props.mostrarMensaje(MENSAJE_INICIAL_2, 3000)}
+        >
+          <Animatable.Image
+            {...animaciones.bocina}
+            style={styles.bocinaImg}
+            source={require('../../../../../assets/bocina3.png')}
+          />
+        </TouchableOpacity>
       </ImageBackground>
     </DragDropContextProvider>
   )

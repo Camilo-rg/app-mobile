@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useMemo } from 'react'
 import {
   View,
   StyleSheet,
@@ -19,6 +19,7 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { Asset } from 'expo-asset'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -38,11 +39,6 @@ const speak = message => {
       onError: error => reject(error),
     })
   })
-}
-
-const playSound = async soundFile => {
-  const { sound } = await Audio.Sound.createAsync(soundFile)
-  await sound.playAsync()
 }
 
 const CelebrationPage = ({ navigation }) => {
@@ -76,12 +72,61 @@ const BuildGeneralizationSoundGame = ({
   const [correctAnimal, setCorrectAnimal] = useState({})
   const [isDisabled, setIsDisabled] = useState(true)
   const [soundPlayed, setSoundPlayed] = useState(false)
+  const soundRef = useRef(null)
+  const isDisabledRef = useRef(true)
 
-  const giveWelcomeMessage = async () => {
+  useEffect(() => {
+    Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+      playsInSilentModeIOS: true,
+      shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
+      staysActiveInBackground: false,
+    }).catch(e => console.error('Error audio session:', e))
+    return () => {
+      soundRef.current?.unloadAsync().catch(() => {})
+      Speech.stop()
+    }
+  }, [])
+  useEffect(() => {
+    isDisabledRef.current = isDisabled
+  }, [isDisabled])
+
+  const resolveAndPlay = async soundModule => {
+    if (soundRef.current) {
+      await soundRef.current.unloadAsync().catch(() => {})
+      soundRef.current = null
+    }
+    const asset = Asset.fromModule(soundModule)
+    await asset.downloadAsync()
+
+    console.log('🔊 URI usado:', asset.localUri ?? asset.uri)
+
+    const { sound: newSound } = await Audio.Sound.createAsync(
+      { uri: asset.localUri ?? asset.uri },
+      { shouldPlay: true },
+      async status => {
+        if (status.didJustFinish) {
+          await newSound.unloadAsync().catch(() => {})
+          soundRef.current = null
+        }
+        if (status.error) console.error('❌ Status error:', status.error)
+      },
+    )
+    soundRef.current = newSound
+    setSoundPlayed(true)
+  }
+
+  const giveWelcomeMessage = async soundFile => {
     await speak(
       '¡Bienvenido al Juego de Sonidos Animales! Escucha el sonido y selecciona el animal correcto.',
     )
-    handlePlaySound()
+    if (!soundFile) return
+    try {
+      await resolveAndPlay(soundFile)
+    } catch (error) {
+      console.error('Error en giveWelcomeMessage sound:', error)
+    }
   }
 
   const randomImageSelection = () => {
@@ -93,9 +138,13 @@ const BuildGeneralizationSoundGame = ({
 
   const handlePlaySound = async sound => {
     Speech.stop()
-    if (isDisabled) return
-    await playSound(sound)
-    setSoundPlayed(true)
+    if (isDisabledRef.current) return
+    if (!sound) return
+    try {
+      await resolveAndPlay(sound)
+    } catch (error) {
+      console.error('Error al reproducir sonido:', error)
+    }
   }
 
   const selectAnimalToBeCorrect = animals => {
@@ -118,9 +167,10 @@ const BuildGeneralizationSoundGame = ({
   const build = () => {
     setSoundPlayed(false)
     const selection = randomImageSelection()
-    const correctAnimal = selectAnimalToBeCorrect(selection)
-    if (EnableWelcome) giveWelcomeMessage()
+    const correctAnimalSelected = selectAnimalToBeCorrect(selection)
     setIsDisabled(false)
+    isDisabledRef.current = false
+    if (EnableWelcome) giveWelcomeMessage(correctAnimalSelected.sound)
   }
 
   useEffect(() => {
@@ -346,12 +396,20 @@ const BuildGeneralizationLineGame = ({
 }
 
 const animaciones = {
-  animation: 'rotate',
-  duration: 3000,
-  easing: 'linear',
-  iterationCount: 'infinite',
+  rotar: {
+    animation: 'rotate',
+    duration: 3000,
+    easing: 'linear',
+    iterationCount: 'infinite',
+  },
+  bocina: {
+    animation: 'tada',
+    duration: 1500,
+    easing: 'ease-in-out',
+    iterationCount: 'infinite',
+  },
 }
-
+//region ACT2G
 const Act2G = ({ navigation }) => {
   const [index, setIndex] = useState(0)
   const [shakeKey, setShakeKey] = useState(0)
@@ -367,10 +425,14 @@ const Act2G = ({ navigation }) => {
   const { getActivity } = useActivity()
   const {
     title,
+    description: rawDescription,
     numberOfAttempts,
     _id: _idActivity,
   } = getActivity(PHASES.generalization, 2)
   const { submitProgress } = useProgress()
+  const description = Array.isArray(rawDescription)
+    ? rawDescription[0]
+    : rawDescription
 
   const handlePushKey = () => {
     setShakeKey(shakeKey + 1)
@@ -522,58 +584,61 @@ const Act2G = ({ navigation }) => {
     setIsUpdating(false)
   }
 
-  const config = {
-    animals: [
-      {
-        id: 1,
-        image: require('../../../../assets/ActImg/cat2.png'),
-        sound: require('../../../../assets/sounds/cat.mp3'),
-        foodImage: require('../../../../assets/ActImg/cat-food.png'),
-      },
-      {
-        id: 2,
-        image: require('../../../../assets/ActImg//cow.png'),
-        sound: require('../../../../assets/sounds/cow.mp3'),
-        foodImage: require('../../../../assets/ActImg/cow-food.png'),
-      },
-      {
-        id: 3,
-        image: require('../../../../assets/ActImg/dog2.png'),
-        sound: require('../../../../assets/sounds/dog.mp3'),
-        foodImage: require('../../../../assets/ActImg/dog-food.png'),
-      },
-      {
-        id: 4,
-        image: require('../../../../assets/ActImg/duck.png'),
-        sound: require('../../../../assets/sounds/pato.mp3'),
-        foodImage: require('../../../../assets/ActImg/duck-food.png'),
-      },
-      {
-        id: 5,
-        image: require('../../../../assets/ActImg/goat.png'),
-        sound: require('../../../../assets/sounds/oveja.mp3'),
-        foodImage: require('../../../../assets/ActImg/goat-food.png'),
-      },
-      {
-        id: 6,
-        image: require('../../../../assets/ActImg/hen.png'),
-        sound: require('../../../../assets/sounds/hen.mp3'),
-        foodImage: require('../../../../assets/ActImg/hen-food.png'),
-      },
-      {
-        id: 7,
-        image: require('../../../../assets/ActImg/pig.png'),
-        sound: require('../../../../assets/sounds/cerdo.mp3'),
-        foodImage: require('../../../../assets/ActImg/pig-food.png'),
-      },
-      {
-        id: 8,
-        image: require('../../../../assets/ActImg/turkey.png'),
-        sound: require('../../../../assets/sounds/pavo.mp3'),
-        foodImage: require('../../../../assets/ActImg/turkey-food.png'),
-      },
-    ],
-  }
+  const config = useMemo(
+    () => ({
+      animals: [
+        {
+          id: 1,
+          image: require('../../../../assets/ActImg/cat2.png'),
+          sound: require('../../../../assets/sounds/cat.m4a'),
+          foodImage: require('../../../../assets/ActImg/cat-food.png'),
+        },
+        {
+          id: 2,
+          image: require('../../../../assets/ActImg//cow.png'),
+          sound: require('../../../../assets/sounds/cow.m4a'),
+          foodImage: require('../../../../assets/ActImg/cow-food.png'),
+        },
+        {
+          id: 3,
+          image: require('../../../../assets/ActImg/dog2.png'),
+          sound: require('../../../../assets/sounds/dog.m4a'),
+          foodImage: require('../../../../assets/ActImg/dog-food.png'),
+        },
+        {
+          id: 4,
+          image: require('../../../../assets/ActImg/duck.png'),
+          sound: require('../../../../assets/sounds/pato.m4a'),
+          foodImage: require('../../../../assets/ActImg/duck-food.png'),
+        },
+        {
+          id: 5,
+          image: require('../../../../assets/ActImg/goat.png'),
+          sound: require('../../../../assets/sounds/oveja.m4a'),
+          foodImage: require('../../../../assets/ActImg/goat-food.png'),
+        },
+        {
+          id: 6,
+          image: require('../../../../assets/ActImg/hen.png'),
+          sound: require('../../../../assets/sounds/hen.m4a'),
+          foodImage: require('../../../../assets/ActImg/hen-food.png'),
+        },
+        {
+          id: 7,
+          image: require('../../../../assets/ActImg/pig.png'),
+          sound: require('../../../../assets/sounds/cerdo.m4a'),
+          foodImage: require('../../../../assets/ActImg/pig-food.png'),
+        },
+        {
+          id: 8,
+          image: require('../../../../assets/ActImg/turkey.png'),
+          sound: require('../../../../assets/sounds/pavo.m4a'),
+          foodImage: require('../../../../assets/ActImg/turkey-food.png'),
+        },
+      ],
+    }),
+    [],
+  )
 
   const levels = [
     <BuildGeneralizationSoundGame
@@ -617,7 +682,7 @@ const Act2G = ({ navigation }) => {
       Max={6}
       CorrectAnimalId={actualAnimalToFeedId}
     />,
-    <CelebrationPage navigation={navigation} />,
+    <CelebrationPage key={'celebration'} navigation={navigation} />,
   ]
 
   const estampillasImages = {
@@ -644,6 +709,16 @@ const Act2G = ({ navigation }) => {
           style={styles.contenedorActividad}
         >
           {!isUpdating && levels[index]}
+          <TouchableOpacity
+            style={styles.bocinaImg}
+            onPress={() => speak(description)}
+          >
+            <Animatable.Image
+              {...animaciones.bocina}
+              style={styles.bocinaImg}
+              source={require('../../../../assets/bocina2.png')}
+            />
+          </TouchableOpacity>
         </Animatable.View>
         <BlurView intensity={200} style={styles.blurPuntaje}>
           <TouchableOpacity
@@ -662,7 +737,7 @@ const Act2G = ({ navigation }) => {
             <View key={color} style={{ flexDirection: 'row' }}>
               <View>
                 <Animatable.Image
-                  {...(insigniesScore[i] > 0 ? animaciones : {})}
+                  {...(insigniesScore[i] > 0 ? animaciones.rotar : {})}
                   style={[
                     styles.estampillas,
                     { opacity: insigniesScore[i] > 0 ? 1 : 0.3 },

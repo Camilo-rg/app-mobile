@@ -27,7 +27,6 @@ export const DragDropContextProvider = ({ children, style }) => {
     setDropZones(prev => {
       const index = prev.findIndex(z => z.id === zone.id)
       if (index >= 0) {
-        // ✅ Actualizar zona existente sin crear array nuevo si no cambió
         if (JSON.stringify(prev[index]) === JSON.stringify(zone)) {
           return prev
         }
@@ -57,7 +56,7 @@ export const DragDropContextProvider = ({ children, style }) => {
       registerDropZone,
       removeDropZone,
     }),
-    [draggedItem, dropZones, startDrag, endDrag, registerDropZone, removeDropZone]
+    [draggedItem, dropZones, startDrag, endDrag, registerDropZone, removeDropZone],
   )
 
   return (
@@ -87,25 +86,31 @@ export const Droppable = ({ id, droppableId = [], children, style }) => {
         layoutRef.current.y === newLayout.y &&
         layoutRef.current.width === newLayout.width &&
         layoutRef.current.height === newLayout.height
-      ) {
+      )
         return
-      }
 
       layoutRef.current = newLayout
-      setLayout(newLayout)
+      registerDropZone({ id, droppableId, layout: newLayout })
     })
-  }, [])
+  }, [id, JSON.stringify(droppableId), registerDropZone])
 
   useEffect(() => {
-    updateLayout()
-    const zoneData = { id, droppableId, layout: layoutRef.current }
-    registerDropZone(zoneData)
-
-    return () => removeDropZone(id)
-  }, [id, JSON.stringify(droppableId), registerDropZone, removeDropZone])
+    registerDropZone({ id, droppableId, layout: layoutRef.current })
+    const t = setTimeout(() => updateLayout(), 50)
+    return () => {
+      clearTimeout(t)
+      removeDropZone(id)
+    }
+  }, [
+    id,
+    JSON.stringify(droppableId),
+    registerDropZone,
+    removeDropZone,
+    updateLayout,
+  ])
 
   return (
-    <View ref={viewRef} onLayout={updateLayout} style={style} collapsable={false}>
+    <View ref={viewRef} onLayout={updateLayout} style={style}>
       {children}
     </View>
   )
@@ -128,7 +133,7 @@ export const Draggable = ({
 
   const onGestureEvent = Animated.event(
     [{ nativeEvent: { translationX: translateX, translationY: translateY } }],
-    { useNativeDriver: true }
+    { useNativeDriver: true },
   )
 
   const onHandlerStateChange = useCallback(
@@ -145,49 +150,43 @@ export const Draggable = ({
           startDrag(item)
         }
       } else if (state === 5) {
-        // Estado: END (se soltó)
         isDraggingRef.current = false
         endDrag()
 
-        const finalX = initialPosition.current.x + translationX
-        const finalY = initialPosition.current.y + translationY
-        const centerX = finalX + initialPosition.current.width / 2
-        const centerY = finalY + initialPosition.current.height / 2
+        const { absoluteX, absoluteY } = nativeEvent
 
-        // ✅ Optimización: Buscar zona coincidente UNA SOLA VEZ
-        let foundMatch = false
-        for (const zone of dropZones) {
-          if (
-            centerX >= zone.layout.x &&
-            centerX <= zone.layout.x + zone.layout.width &&
-            centerY >= zone.layout.y &&
-            centerY <= zone.layout.y + zone.layout.height
-          ) {
-            if (zone.droppableId?.includes(targetId)) {
-              onDrop?.(item, zone.droppableId, zone.id)
-            } else {
-              onDropFail?.(item, zone.droppableId, zone.id)
-            }
-            foundMatch = true
-            break // ✅ Salir del loop apenas encontramos match
-          }
-        }
-
-        // ✅ Resetear animación de forma sincrónica
         Animated.timing(translateX, {
           toValue: 0,
-          duration: 150, // ✅ Reducido de 200ms
+          duration: 150,
           useNativeDriver: true,
         }).start()
 
         Animated.timing(translateY, {
           toValue: 0,
-          duration: 150, // ✅ Reducido de 200ms
+          duration: 150,
           useNativeDriver: true,
         }).start()
+
+        setTimeout(() => {
+          for (const zone of dropZones) {
+            if (
+              absoluteX >= zone.layout.x &&
+              absoluteX <= zone.layout.x + zone.layout.width &&
+              absoluteY >= zone.layout.y &&
+              absoluteY <= zone.layout.y + zone.layout.height
+            ) {
+              if (zone.droppableId?.includes(targetId)) {
+                onDrop?.(item, zone.droppableId, zone.id)
+              } else {
+                onDropFail?.(item, zone.droppableId, zone.id)
+              }
+              break
+            }
+          }
+        }, 0)
       }
     },
-    [item, targetId, dropZones, onDrop, onDropFail, startDrag, endDrag]
+    [item, targetId, dropZones, onDrop, onDropFail, startDrag, endDrag],
   )
 
   return (

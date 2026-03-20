@@ -139,6 +139,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: 'center',
     fontWeight: 'bold',
+    maxWidth: '50%',
   },
   errorIcon: {
     width: 42,

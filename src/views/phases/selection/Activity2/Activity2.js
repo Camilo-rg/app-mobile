@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   StyleSheet,
   Text,
@@ -18,6 +18,28 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
+import { Asset } from 'expo-asset'
+import { SOUNDS_INFO } from '../../../../assets/sounds'
+
+const IMAGES_INFO = [
+  { id: 1, image: require('../../../../assets/ActImg/elephant.png') },
+  { id: 2, image: require('../../../../assets/ActImg/tiger.png') },
+  { id: 3, image: require('../../../../assets/ActImg/taxi.png') },
+  { id: 4, image: require('../../../../assets/ActImg/truck.png') },
+  { id: 5, image: require('../../../../assets/ActImg/dog.png') },
+  { id: 6, image: require('../../../../assets/ActImg/cat.png') },
+  { id: 7, image: require('../../../../assets/ActImg/bird.png') },
+]
+
+/* const SOUNDS_INFO = [
+  { id: 1, sound: require('../../../../assets/sounds/elephant.m4a') },
+  { id: 2, sound: require('../../../../assets/sounds/tiger.m4a') },
+  { id: 3, sound: require('../../../../assets/sounds/car.m4a') },
+  { id: 4, sound: require('../../../../assets/sounds/truck.m4a') },
+  { id: 5, sound: require('../../../../assets/sounds/dog.m4a') },
+  { id: 6, sound: require('../../../../assets/sounds/cat.m4a') },
+  { id: 7, sound: require('../../../../assets/sounds/bird.m4a') },
+] */
 
 const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => {
   const [sound, setSound] = useState(null)
@@ -25,16 +47,19 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
   const [isDisabled, setIsDisabled] = useState(true)
   const [images, setImages] = useState([])
   const [correctId, setCorrectId] = useState(0)
+  const correctIdRef = useRef(0)
   const isMountedRef = useRef(true)
   const timeoutRef = useRef(null)
   const soundRef = useRef(null)
   const isInitializingRef = useRef(false)
-  const lastCorrectIdRef = useRef(0)
 
   const instru1 = 'Escucha con cuidado y seleciona la imagen que corresponde'
 
   useEffect(() => {
-    console.log('🔵 Mount effect ejecutado')
+    correctIdRef.current = correctId
+  }, [correctId])
+
+  useEffect(() => {
     isMountedRef.current = true
 
     Audio.setAudioModeAsync({
@@ -44,19 +69,16 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
       playThroughEarpieceAndroid: false,
       staysActiveInBackground: false,
     })
+      .then(() => {
+        console.log('✅ Audio session configurada')
+      })
+      .catch(e => console.error('Error configurando audio:', e))
 
     return () => {
-      console.log('🔴 Cleanup general ejecutado')
       isMountedRef.current = false
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current)
-        timeoutRef.current = null
-      }
-      if (soundRef.current) {
-        soundRef.current.unloadAsync().catch(error => {
-          console.error('Error al limpiar audio:', error)
-        })
-      }
+      isInitializingRef.current = false
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      soundRef.current?.unloadAsync().catch(() => {})
       Speech.stop()
     }
   }, [])
@@ -80,30 +102,35 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
         reject(new Error('Compo unmounted'))
         return
       }
+
+      // Seguridad: Resolver la promesa si onDone no se dispara en 6 segundos
+      const fallbackTimeout = setTimeout(() => {
+        console.log('⚠️ Fallback de bienvenida activado (onDone no disparó)')
+        resolve()
+      }, 6000)
+
       console.log('🎤 Reproduciendo mensaje de bienvenida')
       Speech.speak(instru1, {
         language: 'es-ES',
         pitch: 1.0,
         rate: 1.0,
         onDone: () => {
+          clearTimeout(fallbackTimeout)
           if (isMountedRef.current) {
             console.log('✅ Bienvenida completada')
             resolve()
-          } else {
-            reject(new Error('Compo desmontado durante speech'))
           }
         },
-        onError: error => reject(error),
+        onError: error => {
+          clearTimeout(fallbackTimeout)
+          reject(error)
+        },
       })
     })
   }, [])
 
   const playSound = useCallback(async () => {
-    if (!isMountedRef.current) {
-      console.log('Componente desmontado, cancelando reproducción de sonido')
-      return
-    }
-
+    if (!isMountedRef.current) return
     try {
       if (soundRef.current) {
         await soundRef.current.unloadAsync()
@@ -112,24 +139,46 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
         setSound(null)
       }
 
-      console.log('config.sounds:', config.sounds)
-      console.log('correctId:', correctId)
-
       if (!Array.isArray(config.sounds)) {
         console.error('config.sounds no es un array válido')
         return
       }
 
-      const soundObj = config.sounds.find(s => s.id === correctId)
-
-      if (!soundObj || !soundObj.sound) {
-        console.error('Sound not found for the correct ID:', correctId)
+      const soundObj = SOUNDS_INFO.find(s => s.id === correctIdRef.current)
+      if (!soundObj?.sound) {
+        console.error('❌ Sound not found para ID:', correctIdRef.current)
         return
       }
+      console.log('🔊 Intentando cargar sonido ID:', correctIdRef.current)
+      console.log('🔊 Módulo require:', soundObj.sound)
+      const asset = Asset.fromModule(soundObj.sound)
+      await asset.downloadAsync()
 
-      console.log('Intentando reproducir sonido:', soundObj.sound)
+      console.log('📁 asset.localUri:', asset.localUri)
+      console.log('🌐 asset.uri:', asset.uri)
+      console.log('✅ URI final usado:', asset.localUri ?? asset.uri)
 
-      const { sound: newSound } = await Audio.Sound.createAsync(soundObj.sound)
+      if (!isMountedRef.current) return
+
+      const { sound: newSound } = await Audio.Sound.createAsync(
+        { uri: asset.localUri ?? asset.uri },
+        { shouldPlay: true },
+        async status => {
+          if (status.isLoaded) {
+            if (status.isPlaying) {
+              console.log('▶️ Reproduciendo:', asset.uri)
+            }
+            if (status.didJustFinish) {
+              console.log('⏹️ Terminó:', asset.uri)
+              await newSound.unloadAsync().catch(() => {})
+              if (isMountedRef.current) soundRef.current = null
+            }
+          }
+          if (status.error) {
+            console.error('❌ Error en status del sonido:', status.error)
+          }
+        },
+      )
 
       if (!isMountedRef.current) {
         await newSound.unloadAsync()
@@ -138,60 +187,36 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
 
       soundRef.current = newSound
       setSound(newSound)
-      await newSound.playAsync()
-      console.log('✅ Sonido reproducido exitosamente')
     } catch (error) {
-      console.error('Error al reproducir el sonido:', error)
-      if (isMountedRef.current) {
-        setIsDisabled(false)
-      }
+      console.error('❌ Error en playSound ID:', correctIdRef.current)
+      console.error('❌ Detalle:', error?.message ?? error)
+      if (isMountedRef.current) setIsDisabled(false)
     }
-  }, [config.sounds, correctId])
+  }, [])
 
   const initialSounds = useCallback(async () => {
-    if (isInitializingRef.current) {
-      console.log('⚠️ initialSounds ya está en ejecución, saltando...')
-      return
-    }
+    if (isInitializingRef.current) return
     isInitializingRef.current = true
-    console.log('🚀 Iniciando initialSounds para correctId:', correctId)
     try {
       if (giveWelcomeEnable) {
         await giveWelcome()
-        if (!isMountedRef.current) {
-          console.log('Componente desmontado después de giveWelcome')
-          return
-        }
+        if (!isMountedRef.current) return
       }
-      console.log('⏳ Esperando antes de reproducir sonido...')
       await new Promise((resolve, reject) => {
         timeoutRef.current = setTimeout(
           () => {
-            if (isMountedRef.current) {
-              resolve()
-            } else {
-              reject(new Error('Component unmounted during timeout'))
-            }
+            isMountedRef.current ? resolve() : reject(new Error('unmounted'))
           },
           giveWelcomeEnable ? 2000 : 4000,
         )
       })
-      if (!isMountedRef.current) {
-        console.log('Componente desmontado antes de playSound')
-        return
-      }
+      if (!isMountedRef.current) return
       await playSound()
-      if (isMountedRef.current) {
-        setIsDisabled(false)
-      }
-      console.log('✅ initialSounds completado exitosamente')
+      if (isMountedRef.current) setIsDisabled(false)
     } catch (error) {
       console.error('❌ Error en initialSounds:', error)
-      if (isMountedRef.current) {
-        setIsDisabled(false)
-      }
+      if (isMountedRef.current) setIsDisabled(false)
     } finally {
-      // ✅ Liberar la bandera cuando termine
       isInitializingRef.current = false
     }
   }, [giveWelcomeEnable, giveWelcome, playSound])
@@ -318,6 +343,7 @@ const Act2S = ({ navigation }) => {
   const handleShakeRef = useRef(null)
   const [shakeKey, setShakeKey] = useState(0)
   const [startedAt, setStartedAt] = useState(new Date().toISOString())
+  const handleImageSelectionRef = useRef(null)
   const { getActivity } = useActivity()
   const {
     title,
@@ -345,6 +371,14 @@ const Act2S = ({ navigation }) => {
     })
   }
 
+  const config = useMemo(
+    () => ({
+      imagesInfo: IMAGES_INFO,
+      sounds: SOUNDS_INFO,
+      onSelect: (...args) => handleImageSelectionRef.current?.(...args),
+    }),
+    [],
+  )
   const giveCorrectMessage = () => {
     return new Promise((resolve, reject) => {
       const correctMessages = [
@@ -456,36 +490,18 @@ const Act2S = ({ navigation }) => {
     })
   }
 
-  const handleImageSelection = (selectedImage, correctId) => {
-    stopTalking()
-    if (selectedImage.id !== correctId) {
-      incorrect()
-      return
-    }
-    correct()
-  }
-
-  const config = {
-    imagesInfo: [
-      { id: 1, image: require('../../../../assets/ActImg/elephant.png') },
-      { id: 2, image: require('../../../../assets/ActImg/tiger.png') },
-      { id: 3, image: require('../../../../assets/ActImg/taxi.png') },
-      { id: 4, image: require('../../../../assets/ActImg/truck.png') },
-      { id: 5, image: require('../../../../assets/ActImg/dog.png') },
-      { id: 6, image: require('../../../../assets/ActImg/cat.png') },
-      { id: 7, image: require('../../../../assets/ActImg/bird.png') },
-    ],
-    sounds: [
-      { id: 1, sound: require('../../../../assets/sounds/elephant.mp3') },
-      { id: 2, sound: require('../../../../assets/sounds/tiger.mp3') },
-      { id: 3, sound: require('../../../../assets/sounds/car.mp3') },
-      { id: 4, sound: require('../../../../assets/sounds/truck.mp3') },
-      { id: 5, sound: require('../../../../assets/sounds/dog.mp3') },
-      { id: 6, sound: require('../../../../assets/sounds/cat.mp3') },
-      { id: 7, sound: require('../../../../assets/sounds/bird.mp3') },
-    ],
-    onSelect: handleImageSelection,
-  }
+  const handleImageSelection = useCallback(
+    (selectedImage, correctId) => {
+      stopTalking()
+      if (selectedImage.id !== correctId) {
+        incorrect()
+        return
+      }
+      correct()
+    },
+    [incorrect, correct],
+  )
+  handleImageSelectionRef.current = handleImageSelection
 
   const estampillasImages = {
     amarillo: require('../../../../assets/estampillas/estampillaAmarilla.png'),

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   View,
   Text,
@@ -20,79 +20,80 @@ import { useProgress } from '../../../../hooks/useProgress'
 import { useActivity } from '../../../../hooks/useActivity'
 import { PHASES } from '../../../../utils/constants/phases.constants'
 import { useSpeech } from '../../../../hooks/useSpeech'
+import { Asset } from 'expo-asset'
 
 const celebracion = require('../../../../components/Celebration.json')
 
 const allAnimals = [
   {
     name: 'Perro',
-    sound: require('../../../../assets/sounds/perro.mp3'),
+    sound: require('../../../../assets/sounds/perro.m4a'),
     characteristics: ['Ladra', 'Tiene collar'],
     image: require('../../../../assets/ActImg/perro.png'),
   },
   {
     name: 'Cerdo',
-    sound: require('../../../../assets/sounds/cerdo.mp3'),
+    sound: require('../../../../assets/sounds/cerdo.m4a'),
     characteristics: ['Es rosado', 'Come mucho'],
     image: require('../../../../assets/ActImg/cerdo.png'),
   },
   {
     name: 'Vaca',
-    sound: require('../../../../assets/sounds/vaca.mp3'),
+    sound: require('../../../../assets/sounds/vaca.m4a'),
     characteristics: ['Da leche', 'Tiene Manchitas de color negro'],
     image: require('../../../../assets/ActImg/vaca.png'),
   },
   {
     name: 'Gallo',
-    sound: require('../../../../assets/sounds/gallo.mp3'),
+    sound: require('../../../../assets/sounds/gallo.m4a'),
     characteristics: ['Canta al amanecer', 'Tiene cresta'],
     image: require('../../../../assets/ActImg/gallo.png'),
   },
   {
     name: 'Oveja',
-    sound: require('../../../../assets/sounds/oveja.mp3'),
+    sound: require('../../../../assets/sounds/oveja.m4a'),
     characteristics: ['Tiene lana'],
     image: require('../../../../assets/ActImg/oveja.png'),
   },
   {
     name: 'Pato',
-    sound: require('../../../../assets/sounds/pato.mp3'),
+    sound: require('../../../../assets/sounds/pato.m4a'),
     characteristics: ['Le gusta nadar'],
     image: require('../../../../assets/ActImg/pato.png'),
   },
   {
     name: 'Caballo',
-    sound: require('../../../../assets/sounds/caballo.mp3'),
+    sound: require('../../../../assets/sounds/caballo.m4a'),
     characteristics: ['Tiene melena'],
     image: require('../../../../assets/ActImg/caballo.png'),
   },
   {
     name: 'Gato',
-    sound: require('../../../../assets/sounds/gato.mp3'),
+    sound: require('../../../../assets/sounds/gato.m4a'),
     characteristics: ['Caza ratones'],
     image: require('../../../../assets/ActImg/gato.png'),
   },
   {
     name: 'Burro',
-    sound: require('../../../../assets/sounds/burro.mp3'),
+    sound: require('../../../../assets/sounds/burro.m4a'),
     characteristics: ['Su pelaje es de color gris'],
     image: require('../../../../assets/ActImg/burro.png'),
   },
   {
     name: 'Pavo',
-    sound: require('../../../../assets/sounds/pavo.mp3'),
+    sound: require('../../../../assets/sounds/pavo.m4a'),
     characteristics: ['Tiene plumas de color negro y café'],
     image: require('../../../../assets/ActImg/pavo.png'),
   },
   {
     name: 'Paloma',
-    sound: require('../../../../assets/sounds/paloma.mp3'),
+    sound: require('../../../../assets/sounds/paloma.m4a'),
     characteristics: ['Puede volar'],
     image: require('../../../../assets/ActImg/paloma.png'),
   },
   {
     name: 'Gallina',
-    sound: require('../../../../assets/sounds/gallina.mp3'),
+    sound: require('../../../../assets/sounds/gallina.m4a'),
     characteristics: ['Pone huevos'],
     image: require('../../../../assets/ActImg/gallina.png'),
   },
@@ -127,6 +128,7 @@ const Act1D = ({ navigation }) => {
   const [modalState, setModalState] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
   const [arrowModal, setArrowModal] = useState(false)
+  const soundRef = useRef(null)
   const [stamps, setStamps] = useState({
     yellow: false,
     blue: false,
@@ -146,6 +148,23 @@ const Act1D = ({ navigation }) => {
     ? rawDescription[0]
     : rawDescription
   const { speak } = useSpeech(null)
+
+  useEffect(() => {
+    Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+      playsInSilentModeIOS: true,
+      shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
+      staysActiveInBackground: false,
+    }).catch(e => console.error('Error configurando audio:', e))
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      soundRef.current?.unloadAsync().catch(() => {})
+      Speech.stop()
+    }
+  }, [])
 
   useEffect(() => {
     loadLevelAnimals()
@@ -194,39 +213,68 @@ const Act1D = ({ navigation }) => {
 
   const playSound = async animal => {
     const actionType = Math.floor(Math.random() * 3)
-    let playbackObject
-
-    // Desactivar selección mientras se reproduce el sonido
     setIsPlaying(true)
-
-    if (actionType === 0) {
-      playbackObject = await Audio.Sound.createAsync(animal.sound)
-      await playbackObject.sound.playAsync()
-
-      // Habilita seccion de animales al terminar el sonido
-      playbackObject.sound.setOnPlaybackStatusUpdate(status => {
-        if (status.didJustFinish) {
-          setIsAnimalSelectionAllowed(true)
-          setIsPlaying(false)
-        }
-      })
-    } else if (actionType === 1) {
-      const characteristic =
-        animal.characteristics[
-          Math.floor(Math.random() * animal.characteristics.length)
-        ]
-      await speak(characteristic)
-      console.log('SONIDO', characteristic)
-      setIsAnimalSelectionAllowed(true)
-      setIsPlaying(false)
-    } else {
-      await speak(animal.name)
-      console.log('SONIDO', animal.name)
-      setIsAnimalSelectionAllowed(true)
-      setIsPlaying(false)
-    }
-    // Configurar el sonido actual
     setCurrentAnimal(animal)
+    // Seguridad: Si el sonido se queda trabado, liberar después de 5 segundos
+    const safetyTimeout = setTimeout(() => {
+      console.log('⚠️ Seguridad: Desbloqueando isPlaying por timeout')
+      setIsPlaying(false)
+      setIsAnimalSelectionAllowed(true)
+    }, 5000)
+
+    try {
+      if (soundRef.current) {
+        await soundRef.current.unloadAsync().catch(() => {})
+        soundRef.current = null
+      }
+      if (actionType === 0) {
+        const asset = Asset.fromModule(animal.sound)
+        await asset.downloadAsync()
+
+        console.log(
+          '🔊 Reproduciendo:',
+          animal.name,
+          '| URI:',
+          asset.localUri ?? asset.uri,
+        )
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: asset.localUri ?? asset.uri },
+          { shouldPlay: true },
+          async status => {
+            if (status.didJustFinish) {
+              clearTimeout(safetyTimeout)
+              setIsAnimalSelectionAllowed(true)
+              setIsPlaying(false)
+              await sound.unloadAsync().catch(() => {})
+              soundRef.current = null
+            }
+            if (status.error) {
+              console.error('❌ Error status:', animal.name, status.error)
+            }
+          },
+        )
+        soundRef.current = sound
+      } else if (actionType === 1) {
+        const characteristic =
+          animal.characteristics[
+            Math.floor(Math.random() * animal.characteristics.length)
+          ]
+        await speak(characteristic)
+        clearTimeout(safetyTimeout)
+        setIsAnimalSelectionAllowed(true)
+        setIsPlaying(false)
+      } else {
+        await speak(animal.name)
+        clearTimeout(safetyTimeout)
+        setIsAnimalSelectionAllowed(true)
+        setIsPlaying(false)
+      }
+    } catch (error) {
+      console.error('❌ Error en playSound:', animal.name, error?.message ?? error)
+      clearTimeout(safetyTimeout)
+      setIsPlaying(false)
+      setIsAnimalSelectionAllowed(true)
+    }
   }
 
   const handleAnimalSelection = selectedAnimal => {

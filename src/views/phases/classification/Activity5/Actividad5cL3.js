@@ -116,6 +116,7 @@ const Act5cL3 = ({ navigation }) => {
       image: require('../../../../assets/act5Img/sacerdote.png'),
     },
   ])
+  const [placedItems, setPlacedItems] = useState({})
   const [showCelebration, setShowCelebration] = useState(false)
   const [attempts, setAttempts] = useState(0)
   const [correctPlacements, setCorrectPlacements] = useState(0)
@@ -135,7 +136,7 @@ const Act5cL3 = ({ navigation }) => {
   const churchRef = useRef(null)
 
   useEffect(() => {
-    if (correctPlacements === items.length) {
+    if (correctPlacements === items.length && items.length > 0) {
       const newPurpleStamps = currentPurpleStamps + 1
       setCurrentPurpleStamps(newPurpleStamps)
       const finalScore = 3
@@ -155,6 +156,7 @@ const Act5cL3 = ({ navigation }) => {
       shuffleItems()
       setAttempts(0)
       setCorrectPlacements(0)
+      setPlacedItems({})
     } else if (attempts >= 6) {
       const body = {
         _idActivity,
@@ -171,6 +173,7 @@ const Act5cL3 = ({ navigation }) => {
       shuffleItems()
       setAttempts(0)
       setCorrectPlacements(0)
+      setPlacedItems({})
     }
   }, [correctPlacements, attempts, items.length, purpleStamps])
 
@@ -194,14 +197,17 @@ const Act5cL3 = ({ navigation }) => {
     })
   }
 
-  const isCorrectPlace = (x, y, targetId) => {
+  const isCorrectPlace = (x, y, item) => {
+    const targetId = item.target
     const targetScenario = scenariosRef.current[targetId]
     if (targetScenario?.coords) {
       const { x: sx, y: sy, width, height } = targetScenario.coords
-      const isCorrect = x >= sx && x <= sx + width && y >= sy && y <= sy + height
+      // Expand hit area slightly (20px) for better UX
+      const isCorrect = x >= sx - 20 && x <= sx + width + 20 && y >= sy - 20 && y <= sy + height + 20
 
       if (isCorrect) {
         setCorrectPlacements(prev => prev + 1)
+        setPlacedItems(prev => ({ ...prev, [item.id]: true }))
         return true
       }
     }
@@ -244,7 +250,9 @@ const Act5cL3 = ({ navigation }) => {
     refs.forEach(({ ref, id }) => {
       if (ref.current) {
         ref.current.measure((x, y, width, height, pageX, pageY) => {
-          scenariosRef.current[id].coords = { x: pageX, y: pageY, width, height }
+          if (width > 0) {
+            scenariosRef.current[id].coords = { x: pageX, y: pageY, width, height }
+          }
         })
       }
     })
@@ -261,7 +269,8 @@ const Act5cL3 = ({ navigation }) => {
           { useNativeDriver: false },
         ),
         onPanResponderRelease: (e, gesture) => {
-          const isCorrect = isCorrectPlace(gesture.moveX, gesture.moveY, item.target)
+          const { pageX, pageY } = e.nativeEvent
+          const isCorrect = isCorrectPlace(pageX, pageY, item)
           if (!isCorrect) {
             Animated.spring(itemRefs[item.id], {
               toValue: { x: 0, y: 0 },
@@ -311,30 +320,33 @@ const Act5cL3 = ({ navigation }) => {
                     width: '100%',
                   }}
                 >
-                  {items.map(item => (
-                    <Animated.View
-                      key={item.id}
-                      {...panResponders[item.id].panHandlers}
-                      style={[
-                        styles.draggableItem,
-                        {
-                          transform: [
-                            { translateX: itemRefs[item.id].x },
-                            { translateY: itemRefs[item.id].y },
-                          ],
-                        },
-                      ]}
-                    >
-                      <Image
-                        source={item.image}
-                        style={{
-                          width: 60,
-                          height: 80,
-                          resizeMode: 'contain',
-                        }}
-                      />
-                    </Animated.View>
-                  ))}
+                  {items.map(item => {
+                    if (placedItems[item.id]) return null
+                    return (
+                      <Animated.View
+                        key={item.id}
+                        {...panResponders[item.id].panHandlers}
+                        style={[
+                          styles.draggableItem,
+                          {
+                            transform: [
+                              { translateX: itemRefs[item.id].x },
+                              { translateY: itemRefs[item.id].y },
+                            ],
+                          },
+                        ]}
+                      >
+                        <Image
+                          source={item.image}
+                          style={{
+                            width: 60,
+                            height: 80,
+                            resizeMode: 'contain',
+                          }}
+                        />
+                      </Animated.View>
+                    )
+                  })}
                 </View>
                 <View
                   style={{
@@ -350,26 +362,26 @@ const Act5cL3 = ({ navigation }) => {
                   />
                 </View>
               </View>
-              <View style={styles.contenedorLugares}>
-                <View ref={hospitalRef} style={{ flex: 1 }}>
+              <View style={styles.contenedorLugares} onLayout={measureScenarios}>
+                <View ref={hospitalRef} collapsable={false} style={{ flex: 1 }}>
                   <Image
                     source={require('../../../../assets/act5Img/hospital.png')}
                     style={styles.imageDrop}
                   />
                 </View>
-                <View ref={classroomRef} style={{ flex: 1 }}>
+                <View ref={classroomRef} collapsable={false} style={{ flex: 1 }}>
                   <Image
                     source={require('../../../../assets/act5Img/school.png')}
                     style={styles.imageDrop}
                   />
                 </View>
-                <View ref={kitchenRef} style={{ flex: 1 }}>
+                <View ref={kitchenRef} collapsable={false} style={{ flex: 1 }}>
                   <Image
                     source={require('../../../../assets/act5Img/kitchen.png')}
                     style={styles.imageDrop}
                   />
                 </View>
-                <View ref={churchRef} style={{ flex: 1 }}>
+                <View ref={churchRef} collapsable={false} style={{ flex: 1 }}>
                   <Image
                     source={require('../../../../assets/act5Img/iglesia.png')}
                     style={styles.imageDrop}

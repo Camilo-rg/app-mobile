@@ -190,12 +190,16 @@ const Act5S = ({ navigation }) => {
       }
       console.warn('🎉 Juego completado. Enviando progreso:', body)
       submitProgress(body)
+
       setTimeout(() => {
-        setKits([])
-        setNivelSuperado(true)
-        setShowCelebration(true)
-        mostrarMensaje('¡Gracias por limpiar el baño!', 2000)
-      }, 2000)
+        setTimeout(() => {
+          if (isMountedRef.current) {
+            setNivelSuperado(true)
+            setShowCelebration(true)
+            mostrarMensaje('¡Gracias por limpiar el baño!', 2000)
+          }
+        }, 500)
+      }, 0)
     }
   }
 
@@ -213,11 +217,7 @@ const Act5S = ({ navigation }) => {
               navigation.navigate(RP.phases)
             }}
           >
-            <Animatable.View
-              animation='zoomIn'
-              duration={1500}
-              style={styles.congratulationsContainer}
-            >
+            <View style={styles.congratulationsContainer}>
               <LottieView
                 source={celebracion}
                 autoPlay
@@ -231,7 +231,7 @@ const Act5S = ({ navigation }) => {
               >
                 🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉
               </Animatable.Text>
-            </Animatable.View>
+            </View>
           </TouchableOpacity>
         </BlurView>
       ) : (
@@ -256,7 +256,7 @@ const Act5S = ({ navigation }) => {
                   resizeMode='stretch'
                   onLayout={handleLayout}
                 >
-                  {containerLayout && (
+                  {containerLayout && kits.length >= 4 && (
                     <>
                       {!kits[0].usado && (
                         <Droppable

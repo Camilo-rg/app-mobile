@@ -396,7 +396,6 @@ const Act1G = ({ navigation }) => {
   const description = Array.isArray(rawDescription)
     ? rawDescription[0]
     : rawDescription
-
   const handlePushKey = () => {
     setPushKey(pushKey + 1)
   }

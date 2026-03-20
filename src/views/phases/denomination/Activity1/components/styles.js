@@ -165,6 +165,7 @@ const styles = StyleSheet.create({
     right: 20,
     gap: 5,
     bottom: 40,
+    zIndex: 10,
   },
   soundIcon: {
     display: 'flex',

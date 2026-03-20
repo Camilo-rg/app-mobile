@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Image, ImageBackground, View } from 'react-native'
+import { Image, ImageBackground, TouchableOpacity, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
 import { animaciones, imagenes } from './assets'
@@ -43,7 +43,7 @@ const Parte3 = props => {
         return nuevosItems
       })
     },
-    [props]
+    [props],
   )
 
   return (
@@ -125,6 +125,16 @@ const Parte3 = props => {
             }}
           />
         </View>
+        <TouchableOpacity
+          style={styles.bocinaImg}
+          onPress={() => props.mostrarMensaje(MENSAJE_INICIAL_2, 3000)}
+        >
+          <Animatable.Image
+            {...animaciones.bocina}
+            style={styles.bocinaImg}
+            source={require('../../../../../assets/bocina3.png')}
+          />
+        </TouchableOpacity>
       </ImageBackground>
     </DragDropContextProvider>
   )

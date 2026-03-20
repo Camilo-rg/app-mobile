@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Image, ImageBackground, Text, View } from 'react-native'
+import { Image, ImageBackground, Text, TouchableOpacity, View } from 'react-native'
 import * as Animatable from 'react-native-animatable'
 import { DragDropContextProvider, Draggable, Droppable } from './dragAndDrope'
 import { animaciones, imagenes } from './assets'
@@ -68,7 +68,7 @@ const Parte1 = props => {
       if (nombre === 'jesus') setTriggerJesus(true)
       props.aumentarErrores()
     },
-    [props.aumentarErrores]
+    [props.aumentarErrores],
   )
   const handleDrop = useCallback(
     (item, droppableId) => {
@@ -81,7 +81,7 @@ const Parte1 = props => {
 
       // Filtrar del menú
       setMenuItems(prevMenu =>
-        prevMenu.map(combo => combo.filter(i => i?.nombre !== item.nombre))
+        prevMenu.map(combo => combo.filter(i => i?.nombre !== item.nombre)),
       )
 
       console.log('⏱️ [3] setState calls fired')
@@ -96,7 +96,7 @@ const Parte1 = props => {
         }, 2000)
       }
     },
-    [props]
+    [props],
   )
 
   return (
@@ -313,6 +313,16 @@ const Parte1 = props => {
             }}
           />
         </View>
+        <TouchableOpacity
+          style={styles.bocinaImg}
+          onPress={() => props.mostrarMensaje(MENSAJE_INICIAL_2, 3000)}
+        >
+          <Animatable.Image
+            {...animaciones.bocina}
+            style={styles.bocinaImg}
+            source={require('../../../../../assets/bocina3.png')}
+          />
+        </TouchableOpacity>
       </ImageBackground>
     </DragDropContextProvider>
   )

@@ -120,6 +120,14 @@ const styles = StyleSheet.create({
     aspectRatio: 0.4,
     resizeMode: 'contain',
   },
+  bocinaImg: {
+    width: 60,
+    height: 60,
+    position: 'absolute',
+    bottom: 5,
+    left: '2%',
+    resizeMode: 'contain',
+  },
 
   //region PARTE 1
   juego1: {
