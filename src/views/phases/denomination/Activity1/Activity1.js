@@ -20,7 +20,6 @@ import { useProgress } from '../../../../hooks/useProgress'
 import { useActivity } from '../../../../hooks/useActivity'
 import { PHASES } from '../../../../utils/constants/phases.constants'
 import { useSpeech } from '../../../../hooks/useSpeech'
-import { Asset } from 'expo-asset'
 
 const celebracion = require('../../../../components/Celebration.json')
 
@@ -228,20 +227,13 @@ const Act1D = ({ navigation }) => {
         soundRef.current = null
       }
       if (actionType === 0) {
-        const asset = Asset.fromModule(animal.sound)
-        await asset.downloadAsync()
+        console.log('🔊 Intentando reproducir sonido para:', animal.name)
 
-        console.log(
-          '🔊 Reproduciendo:',
-          animal.name,
-          '| URI:',
-          asset.localUri ?? asset.uri,
-        )
         const { sound } = await Audio.Sound.createAsync(
-          { uri: asset.localUri ?? asset.uri },
+          animal.sound,
           { shouldPlay: true },
           async status => {
-            if (status.didJustFinish) {
+            if (status.isLoaded && status.didJustFinish) {
               clearTimeout(safetyTimeout)
               setIsAnimalSelectionAllowed(true)
               setIsPlaying(false)
@@ -249,7 +241,7 @@ const Act1D = ({ navigation }) => {
               soundRef.current = null
             }
             if (status.error) {
-              console.error('❌ Error status:', animal.name, status.error)
+              console.error('❌ Error playback status:', animal.name, status.error)
             }
           },
         )

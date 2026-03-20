@@ -18,8 +18,6 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
-import { Asset } from 'expo-asset'
-import { SOUNDS_INFO } from '../../../../assets/sounds'
 
 const IMAGES_INFO = [
   { id: 1, image: require('../../../../assets/ActImg/elephant.png') },
@@ -31,7 +29,7 @@ const IMAGES_INFO = [
   { id: 7, image: require('../../../../assets/ActImg/bird.png') },
 ]
 
-/* const SOUNDS_INFO = [
+const SOUNDS_INFO = [
   { id: 1, sound: require('../../../../assets/sounds/elephant.m4a') },
   { id: 2, sound: require('../../../../assets/sounds/tiger.m4a') },
   { id: 3, sound: require('../../../../assets/sounds/car.m4a') },
@@ -39,7 +37,7 @@ const IMAGES_INFO = [
   { id: 5, sound: require('../../../../assets/sounds/dog.m4a') },
   { id: 6, sound: require('../../../../assets/sounds/cat.m4a') },
   { id: 7, sound: require('../../../../assets/sounds/bird.m4a') },
-] */
+]
 
 const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => {
   const [sound, setSound] = useState(null)
@@ -151,25 +149,19 @@ const BuildSelectionGame = ({ config, levelInfo, giveWelcomeEnable = true }) => 
       }
       console.log('🔊 Intentando cargar sonido ID:', correctIdRef.current)
       console.log('🔊 Módulo require:', soundObj.sound)
-      const asset = Asset.fromModule(soundObj.sound)
-      await asset.downloadAsync()
-
-      console.log('📁 asset.localUri:', asset.localUri)
-      console.log('🌐 asset.uri:', asset.uri)
-      console.log('✅ URI final usado:', asset.localUri ?? asset.uri)
 
       if (!isMountedRef.current) return
 
       const { sound: newSound } = await Audio.Sound.createAsync(
-        { uri: asset.localUri ?? asset.uri },
+        soundObj.sound,
         { shouldPlay: true },
         async status => {
           if (status.isLoaded) {
             if (status.isPlaying) {
-              console.log('▶️ Reproduciendo:', asset.uri)
+              console.log('▶️ Reproduciendo:', soundObj.sound)
             }
             if (status.didJustFinish) {
-              console.log('⏹️ Terminó:', asset.uri)
+              console.log('⏹️ Terminó:', soundObj.sound)
               await newSound.unloadAsync().catch(() => {})
               if (isMountedRef.current) soundRef.current = null
             }

@@ -19,7 +19,6 @@ import { ErrorIcon } from '../../../../components/ErrorIcon/ErrorIcon'
 import { useActivity } from '../../../../hooks/useActivity'
 import { useProgress } from '../../../../hooks/useProgress'
 import { PHASES } from '../../../../utils/constants/phases.constants'
-import { Asset } from 'expo-asset'
 
 const getRandom = range => {
   return Math.floor(Math.random() * range)
@@ -97,16 +96,14 @@ const BuildGeneralizationSoundGame = ({
       await soundRef.current.unloadAsync().catch(() => {})
       soundRef.current = null
     }
-    const asset = Asset.fromModule(soundModule)
-    await asset.downloadAsync()
 
-    console.log('🔊 URI usado:', asset.localUri ?? asset.uri)
+    console.log('🔊 Intentando reproducir módulo:', soundModule)
 
     const { sound: newSound } = await Audio.Sound.createAsync(
-      { uri: asset.localUri ?? asset.uri },
+      soundModule,
       { shouldPlay: true },
       async status => {
-        if (status.didJustFinish) {
+        if (status.isLoaded && status.didJustFinish) {
           await newSound.unloadAsync().catch(() => {})
           soundRef.current = null
         }

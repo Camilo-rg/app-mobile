@@ -155,35 +155,45 @@ export const Draggable = ({
 
         const { absoluteX, absoluteY } = nativeEvent
 
-        Animated.timing(translateX, {
-          toValue: 0,
-          duration: 150,
-          useNativeDriver: true,
-        }).start()
+        // ✅ Determinar ANTES de animar si el drop es correcto
+        let matchedZone = null
+        let isCorrectDrop = false
 
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 150,
-          useNativeDriver: true,
-        }).start()
-
-        setTimeout(() => {
-          for (const zone of dropZones) {
-            if (
-              absoluteX >= zone.layout.x &&
-              absoluteX <= zone.layout.x + zone.layout.width &&
-              absoluteY >= zone.layout.y &&
-              absoluteY <= zone.layout.y + zone.layout.height
-            ) {
-              if (zone.droppableId?.includes(targetId)) {
-                onDrop?.(item, zone.droppableId, zone.id)
-              } else {
-                onDropFail?.(item, zone.droppableId, zone.id)
-              }
-              break
-            }
+        for (const zone of dropZones) {
+          if (
+            absoluteX >= zone.layout.x &&
+            absoluteX <= zone.layout.x + zone.layout.width &&
+            absoluteY >= zone.layout.y &&
+            absoluteY <= zone.layout.y + zone.layout.height
+          ) {
+            matchedZone = zone
+            isCorrectDrop = zone.droppableId?.includes(targetId) ?? false
+            break
           }
-        }, 0)
+        }
+
+        if (isCorrectDrop) {
+          setTimeout(() => {
+            onDrop?.(item, matchedZone.droppableId, matchedZone.id)
+          }, 0)
+        } else {
+          Animated.parallel([
+            Animated.timing(translateX, {
+              toValue: 0,
+              duration: 150,
+              useNativeDriver: true,
+            }),
+            Animated.timing(translateY, {
+              toValue: 0,
+              duration: 150,
+              useNativeDriver: true,
+            }),
+          ]).start(() => {
+            if (matchedZone) {
+              onDropFail?.(item, matchedZone.droppableId, matchedZone.id)
+            }
+          })
+        }
       }
     },
     [item, targetId, dropZones, onDrop, onDropFail, startDrag, endDrag],

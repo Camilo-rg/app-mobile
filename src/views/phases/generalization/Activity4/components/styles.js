@@ -148,13 +148,11 @@ const styles = StyleSheet.create({
   },
   iconoComida: {
     width: '40%',
-    height: undefined,
     resizeMode: 'contain',
     aspectRatio: 1,
   },
   iconoBebida: {
     width: '40%',
-    height: undefined,
     resizeMode: 'contain',
     aspectRatio: 0.7,
   },
@@ -178,7 +176,7 @@ const styles = StyleSheet.create({
   iconoPatin: {
     position: 'absolute',
     width: '70%',
-    height: 'auto',
+    height: '70%',
     marginTop: '10%',
     marginHorizontal: '10%',
     resizeMode: 'contain',
