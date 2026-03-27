@@ -49,11 +49,8 @@ export const StepOne = ({
           style={styles.input}
           placeholder='Juán Pérez García'
           onChangeText={handleChange('name')}
-          onBlur={onBlur('name')}
         />
-        {errors.name && touched.name && (
-          <ErrorMessages style={styles.error} message={errors.name} />
-        )}
+        {errors.name && <ErrorMessages style={styles.error} message={errors.name} />}
         <SelectItems
           keyTranslation='text'
           title='gender'

@@ -155,10 +155,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   objetosContainer: {
-    //justifyContent: 'center',
     flexWrap: 'wrap',
     flex: 0.6,
     flexDirection: 'row',
+    alignContent: 'flex-start',
+    padding: '2%',
   },
   categoriasContainer: {
     borderWidth: 3,
@@ -173,9 +174,23 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.14,
     shadowRadius: 8,
     elevation: 5,
+    padding: '2%',
+  },
+  categoriaFila: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    flex: 1,
+  },
+  categoriaFilaCentro: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    flex: 1,
   },
   txtCategoria: {
-    //height: '15%',
     fontSize: 30,
     paddingTop: '2%',
     fontFamily: 'ocean',
@@ -183,7 +198,6 @@ const styles = StyleSheet.create({
   },
   categoria: {
     width: '35%',
-    position: 'absolute',
     aspectRatio: 1,
     borderRadius: 20,
     backgroundColor: 'rgba(152, 248, 252, 0.7)',
@@ -206,11 +220,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.92)',
     alignItems: 'center',
     justifyContent: 'center',
-    // sombra candy
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 7,
+    maxWidth: 110,
+    maxHeight: 110,
   },
 })
 

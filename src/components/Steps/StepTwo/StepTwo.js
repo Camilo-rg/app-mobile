@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import Loading from '../../Loading/Loading'
+import { Loading } from '../../Loading/Loading'
 import SelectItems from '../../SelectItems'
 
 import api from '../../../api'

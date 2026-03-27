@@ -1,162 +1,185 @@
 import * as Yup from 'yup'
 
-import { formatMessage } from '../../../utils/functions/translations'
-
-const requiredField = formatMessage({
-  id: 'text.itemRequiredObj',
-  objVars: {
-    item: formatMessage({ id: 'text.name' }),
-    required: formatMessage({ id: 'text.required' }),
-  },
-})
-
-export const SignPlayerSchema = [
-  Yup.object({
-    avatar: Yup.object()
-      .shape({
-        uri: Yup.string().required(formatMessage({ id: 'text.avatarUriRequired' })),
-        type: Yup.string(),
-        name: Yup.string(),
-      })
-      .required(formatMessage({ id: 'text.avatarRequired' })),
-    name: Yup.string()
-      .required(requiredField)
-      .min(2, 'Name must be at least 2 characters long')
-      .max(20, 'Name must be at least 2 characters long'),
-    birthDate: Yup.date()
-      .required('Birthdate is required')
-      .transform((value, originalValue) => {
-        const parsedDate = new Date(originalValue)
-        return isNaN(parsedDate) ? new Date(null) : parsedDate
-      })
-      .test('valid-date', 'Invalid date format', value => !isNaN(value))
-      .max(new Date(2020, 1, 1), 'Birthdate must be after January 1, 2020'),
-  }),
-
-  Yup.object({
-    socioeconomicStratum: Yup.string().required('Socioeconomic Stratum is required'),
-    typeSchool: Yup.string().required('Type of School is required'),
-    educationLevel: Yup.string().required('Education Level is required'),
-  }),
-
-  Yup.object({
-    familyHistory: Yup.string()
-      .required('Family History is required')
-      .min(10, 'Family History must be at least 10 characters long')
-      .max(100, 'Name must be at least 2 characters long'),
-    comorbidity: Yup.boolean().nullable(),
-    intelligenceTest: Yup.object().shape({
-      yes: Yup.boolean(),
-      description: Yup.string()
+export const createSignUpSchema = formatMessage => {
+  const requiredField = formatMessage({
+    id: 'text.itemRequiredObj',
+    objVars: {
+      item: formatMessage({ id: 'text.name' }),
+      required: formatMessage({ id: 'text.required' }),
+    },
+  })
+  return [
+    Yup.object({
+      avatar: Yup.object()
+        .shape({
+          uri: Yup.string().required(
+            formatMessage({ id: 'text.avatarUriRequired' }),
+          ),
+          type: Yup.string(),
+          name: Yup.string(),
+        })
+        .required(formatMessage({ id: 'text.avatarRequired' })),
+      name: Yup.string()
+        .required(requiredField)
+        .min(
+          3,
+          formatMessage({
+            id: 'text.minLengthObj',
+            objVars: { field: formatMessage({ id: 'text.name' }), min: 3 },
+          }),
+        )
+        .max(
+          60,
+          formatMessage({
+            id: 'text.maxLengthObj',
+            objVars: { field: formatMessage({ id: 'text.name' }), max: 60 },
+          }),
+        ),
+      birthDate: Yup.date()
+        .required(
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: { field: formatMessage({ id: 'text.birthDate' }) },
+          }),
+        )
+        .transform((value, originalValue) => {
+          const parsedDate = new Date(originalValue)
+          return isNaN(parsedDate) ? new Date(null) : parsedDate
+        })
         .test(
+          'valid-date',
+          formatMessage({ id: 'text.numberField' }),
+          value => !isNaN(value),
+        )
+        .max(
+          new Date(2020, 1, 1),
+          formatMessage({
+            id: 'text.maxLengthObj',
+            objVars: { field: formatMessage({ id: 'text.birthDate' }), max: '2020' },
+          }),
+        ),
+    }),
+
+    Yup.object({
+      socioeconomicStratum: Yup.string().required(
+        formatMessage({
+          id: 'text.requiredFieldObj',
+          objVars: { field: formatMessage({ id: 'text.socioeconomicStratum' }) },
+        }),
+      ),
+      typeSchool: Yup.string().required(
+        formatMessage({
+          id: 'text.requiredFieldObj',
+          objVars: { field: formatMessage({ id: 'text.typeSchool' }) },
+        }),
+      ),
+      educationLevel: Yup.string().required(
+        formatMessage({
+          id: 'text.requiredFieldObj',
+          objVars: { field: formatMessage({ id: 'text.educationLevel' }) },
+        }),
+      ),
+    }),
+
+    Yup.object({
+      familyHistory: Yup.string()
+        .required(
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: { field: formatMessage({ id: 'text.familyHistory' }) },
+          }),
+        )
+        .min(
+          10,
+          formatMessage({
+            id: 'text.minLengthObj',
+            objVars: { field: formatMessage({ id: 'text.familyHistory' }), min: 10 },
+          }),
+        )
+        .max(
+          100,
+          formatMessage({
+            id: 'text.maxLengthObj',
+            objVars: {
+              field: formatMessage({ id: 'text.familyHistory' }),
+              max: 100,
+            },
+          }),
+        ),
+      comorbidity: Yup.boolean().nullable(),
+      intelligenceTest: Yup.object().shape({
+        yes: Yup.boolean(),
+        description: Yup.string()
+          .test(
+            'description-required-if-yes',
+            formatMessage({
+              id: 'text.requiredFieldObj',
+              objVars: { field: formatMessage({ id: 'text.intelligenceTest' }) },
+            }),
+            function (value) {
+              return !this.parent.yes || (value && value.length > 0)
+            },
+          )
+          .test(
+            'description-min-length',
+            formatMessage({
+              id: 'text.minLengthObj',
+              objVars: {
+                field: formatMessage({ id: 'text.intelligenceTest' }),
+                min: 10,
+              },
+            }),
+            function (value) {
+              return !this.parent.yes || (value && value.length >= 10)
+            },
+          )
+          .test(
+            'description-max-length',
+            formatMessage({
+              id: 'text.maxLengthObj',
+              objVars: {
+                field: formatMessage({ id: 'text.intelligenceTest' }),
+                max: 100,
+              },
+            }),
+            function (value) {
+              return !this.parent.yes || (value && value.length <= 100)
+            },
+          ),
+      }),
+      presentsPsychiatricDiagnosis: Yup.object().shape({
+        yes: Yup.boolean(),
+        description: Yup.string().test(
           'description-required-if-yes',
-          'Description is required',
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: {
+              field: formatMessage({ id: 'text.presentsPsychiatricDiagnosis' }),
+            },
+          }),
           function (value) {
             return !this.parent.yes || (value && value.length > 0)
-          }
-        )
-        .test(
-          'description-min-length',
-          'Description must be at least 10 characters long',
-          function (value) {
-            return !this.parent.yes || (value && value.length >= 10)
-          }
-        )
-        .test(
-          'description-max-length',
-          'Description must be at most 100 characters long',
-          function (value) {
-            return !this.parent.yes || (value && value.length <= 100)
-          }
+          },
         ),
-    }),
-    presentsPsychiatricDiagnosis: Yup.object().shape({
-      yes: Yup.boolean(),
-      description: Yup.string().test(
-        'description-required-if-yes',
-        'Description is required',
-        function (value) {
-          return !this.parent.yes || (value && value.length > 0)
-        }
-      ),
-    }),
-    presentsNeurologicalDiagnosis: Yup.object().shape({
-      yes: Yup.boolean(),
-      description: Yup.string().test(
-        'description-required-if-yes',
-        'Description is required',
-        function (value) {
-          return !this.parent.yes || (value && value.length > 0)
-        }
-      ),
-    }),
-  }),
-]
-
-/*[
-     // Step 1: Personal Info
-    Yup.object({
-        avatar: Yup.string()
-            .required('Avatar is required')
-            .matches(
-                /^data:image\/(png|jpg|jpeg);base64,/,
-                'Avatar must be a valid image'
-            ),
-        name: Yup.string()
-            .required('Name is required')
-            .min(2, 'Name must be at least 2 characters long'),
-        birthdate: Yup.date()
-            .required('Birthdate is required')
-            .min(new Date(2000, 0, 1), 'Birthdate must be after January 1, 2000'),
-    }),
-
-    // Step 2: Medical History
-    Yup.object().shape({
-        socioeconomicStratum: Yup.string().required(
-            'Socioeconomic Stratum is required'
+      }),
+      presentsNeurologicalDiagnosis: Yup.object().shape({
+        yes: Yup.boolean(),
+        description: Yup.string().test(
+          'description-required-if-yes',
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: {
+              field: formatMessage({ id: 'text.presentsNeurologicalDiagnosis' }),
+            },
+          }),
+          function (value) {
+            return !this.parent.yes || (value && value.length > 0)
+          },
         ),
-        typeSchool: Yup.string().required('Type of School is required'),
-        educationLevel: Yup.string().required('Education Level is required'),
+      }),
     }),
-
-    // Step 3: Neurological & Medications
-    Yup.object({
-        familyHistory: Yup.string().required('Family History is required'),
-        comorbidity: Yup.boolean().nullable(),
-        intelligenceTest: Yup.object({
-            yes: Yup.boolean(),
-            description: Yup.string().when('yes', {
-                is: true,
-                then: Yup.string().required('Description is required'),
-                otherwise: Yup.string().nullable(),
-            }),
-        }).nullable(),
-        presentsPsychiatricDiagnosis: Yup.object({
-            yes: Yup.boolean(),
-            description: Yup.string().when('yes', {
-                is: true,
-                then: Yup.string().required('Description is required'),
-                otherwise: Yup.string().nullable(),
-            }),
-        }).nullable(),
-        presentsNeurologicalDiagnosis: Yup.object({
-            yes: Yup.boolean(),
-            description: Yup.string().when('yes', {
-                is: true,
-                then: Yup.string().required('Description is required'),
-                otherwise: Yup.string().nullable(),
-            }),
-        }).nullable(),
-          useMedications: Yup.object({
-            yes: Yup.boolean(),
-            description: Yup.string().when('yes', {
-                is: true,
-                then: Yup.string().required('Description is required'),
-                otherwise: Yup.string().nullable(),
-            }),
-        }),
-    }),
-] */
+  ]
+}
 
 export const initialValues = {
   avatar: null,

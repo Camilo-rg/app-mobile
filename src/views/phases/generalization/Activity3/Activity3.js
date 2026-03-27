@@ -372,9 +372,9 @@ const Act3G = ({ navigation }) => {
                     {
                       position: 'absolute',
                       top: containerLayout.height * 0.02,
-                      right: containerLayout.width * 0.02,
-                      width: containerLayout.width * 0.15,
-                      height: containerLayout.height * 0.12,
+                      right: containerLayout.width * 0.01,
+                      width: containerLayout.width * 0.17,
+                      height: containerLayout.height * 0.17,
                       zIndex: 10,
                     },
                   ]}
@@ -391,7 +391,7 @@ const Act3G = ({ navigation }) => {
                     style={[
                       {
                         position: 'absolute',
-                        top: containerLayout.height * 0.14, // Debajo de la bocina
+                        top: containerLayout.height * 0.18, // Debajo de la bocina
                         right: containerLayout.width * 0.02, // Centrada con la bocina
                         width: containerLayout.width * 0.15,
                         height: containerLayout.height * 0.2,

@@ -60,13 +60,10 @@ export const DragDropContextProvider = ({ children, style }) => {
   )
 
   return (
-    //porque se quito el containerref y se mueve todo dentro del context? revisar ia
     <View ref={containerRef} style={style}>
-      <GestureHandlerRootView style={{ flex: 1, flexDirection: 'row' }}>
-        <DragDropContext.Provider value={contextValue}>
-          {children}
-        </DragDropContext.Provider>
-      </GestureHandlerRootView>
+      <DragDropContext.Provider value={contextValue}>
+        {children}
+      </DragDropContext.Provider>
     </View>
   )
 }

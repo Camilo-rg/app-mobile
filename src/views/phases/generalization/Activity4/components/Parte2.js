@@ -8,12 +8,12 @@ import AnimedImage from './AnimedImage'
 
 // Patines disponibles
 const patines = [
-  { nombre: 'patin1', imagen: imagenes.patin1, disponible: true },
-  { nombre: 'patin2', imagen: imagenes.patin2, disponible: true },
-  { nombre: 'patin3', imagen: imagenes.patin3, disponible: true },
-  { nombre: 'patin4', imagen: imagenes.patin4, disponible: true },
-  { nombre: 'patin5', imagen: imagenes.patin5, disponible: true },
-  { nombre: 'patin6', imagen: imagenes.patin6, disponible: true },
+  { nombre: 'patin1', imagen: imagenes.patin1 },
+  { nombre: 'patin2', imagen: imagenes.patin2 },
+  { nombre: 'patin3', imagen: imagenes.patin3 },
+  { nombre: 'patin4', imagen: imagenes.patin4 },
+  { nombre: 'patin5', imagen: imagenes.patin5 },
+  { nombre: 'patin6', imagen: imagenes.patin6 },
 ]
 
 // Patines deseados por cada personaje
@@ -49,7 +49,12 @@ const Parte2 = props => {
     aumentarErroresRef.current = props.aumentarErrores
     aumentarEstampillasAzulesRef.current = props.aumentarEstampillasAzules
     setNivelSuperadoRef.current = props.setNivelSuperado
-  })
+  }, [
+    props.mostrarMensaje,
+    props.aumentarErrores,
+    props.aumentarEstampillasAzules,
+    props.setNivelSuperado,
+  ])
 
   useEffect(() => {
     paulaItemRef.current = paulaItem
@@ -70,9 +75,7 @@ const Parte2 = props => {
   const handleDrop = useCallback((item, droppableId) => {
     const [personaje] = droppableId
     setPatinItems(prevItems =>
-      prevItems.map(patin =>
-        patin.nombre === item.nombre ? { ...patin, disponible: false } : patin,
-      ),
+      prevItems.filter(patin => patin.nombre !== item.nombre),
     )
     if (personaje === 'paula') {
       setPaulaItem(null)
@@ -102,56 +105,31 @@ const Parte2 = props => {
       >
         {/* Lista de patines (arrastrables) */}
         <View style={styles.patinesContainer}>
-          {patinItems.map(item =>
-            item.disponible ? (
-              <Draggable
-                key={item.nombre}
-                item={{ nombre: item.nombre }}
-                targetId={item.nombre}
-                onDrop={handleDrop}
-                onDropFail={handleDropFail}
+          {patinItems.map(item => (
+            <Draggable
+              key={item.nombre}
+              item={item}
+              targetId={item.nombre}
+              onDrop={handleDrop}
+              onDropFail={handleDropFail}
+              style={{
+                resizeMode: 'contain',
+                aspectRatio: 1,
+                width: '45%',
+                zIndex: 1,
+              }}
+            >
+              <Animatable.Image
+                {...animaciones.pulso}
+                source={item.imagen}
                 style={{
+                  width: '100%',
+                  height: '100%',
                   resizeMode: 'contain',
-                  aspectRatio: 1,
-                  width: '45%',
-                  zIndex: 1,
                 }}
-              >
-                <Animatable.Image
-                  {...animaciones.pulso}
-                  source={item.imagen}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    resizeMode: 'contain',
-                  }}
-                />
-              </Draggable>
-            ) : (
-              <View
-                key={item.nombre}
-                style={{
-                  position: 'absolute',
-                  resizeMode: 'contain',
-                  aspectRatio: 1,
-                  width: '50%',
-                  left: `${item.cordX}%`,
-                  top: `${item.cordY}%`,
-                  zIndex: 1,
-                }}
-              >
-                <Animatable.Image
-                  {...animaciones.pulso}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    resizeMode: 'contain',
-                    opacity: 0,
-                  }}
-                />
-              </View>
-            ),
-          )}
+              />
+            </Draggable>
+          ))}
         </View>
 
         {/* Personaje Paula */}

@@ -15,7 +15,7 @@ import { useMutation } from '../../../hooks/useMutation'
 import { RP } from '../../../utils/constants/routes.constants'
 import { formatForm } from '../../../utils/functions/formatForm'
 import { headerShows } from '../../../utils/functions/headerShows'
-import { SignPlayerSchema, initialValues } from './sign.validation'
+import { createSignUpSchema, initialValues } from './sign.validation'
 import { HTTP_STATUS_CODE } from '../../../utils/constants/http.constants'
 import {
   errorMessage,
@@ -48,7 +48,7 @@ export const SignUpPlayer = ({ navigation }) => {
 
   const [mutation] = useMutation(
     { functionFetch: api.player.signUpPlayer },
-    { onCompleted, onError }
+    { onCompleted, onError },
   )
 
   const especialCases = values => (values.yes ? { ...values } : { yes: false })
@@ -78,9 +78,11 @@ export const SignUpPlayer = ({ navigation }) => {
     }
   }
 
+  const schema = createSignUpSchema(formatMessage)
+
   const form = useFormik({
     initialValues,
-    validationSchema: SignPlayerSchema[steps.currentStep],
+    validationSchema: schema[steps.currentStep],
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: value => handleOnSubmit(value),
@@ -90,10 +92,10 @@ export const SignUpPlayer = ({ navigation }) => {
 
   const onNext = () =>
     steps.nextStep(
-      SignPlayerSchema[steps.currentStep],
+      schema[steps.currentStep],
       form.values,
       form.setErrors,
-      form.setTouched
+      form.setTouched,
     )
 
   const onFinish = () => (steps.isLastStep ? form.handleSubmit() : onNext())

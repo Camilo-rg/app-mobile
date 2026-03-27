@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native'
 
-import Loading from '../../../components/Loading/Loading'
+import { Loading } from '../../../components/Loading/Loading'
 import { ChildCard } from '../../../components/ChildCard/ChildCard'
 import { AddButton } from '../../../components/Button/AddButton/AddButton'
 import { ImgBackground } from '../../../components/ImgBackground/ImgBackground'

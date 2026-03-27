@@ -519,7 +519,9 @@ const Act2A = ({ navigation }) => {
       <View style={styles.innerContainer}>
         <View style={styles.contenedorActividad}>
           <View style={styles.viewInstru2}>
-            <Text style={styles.instruction2}>{instru1}</Text>
+            <Text style={styles.instruction2} adjustsFontSizeToFit>
+              {instru1}
+            </Text>
             <TouchableOpacity onPress={() => speak(instru1)}>
               <Image
                 source={require('../../../../assets/bocina.png')}

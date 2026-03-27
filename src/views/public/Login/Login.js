@@ -24,7 +24,6 @@ import {
 
 import { styles } from './styles'
 import useAuth from '../../../hooks/useAuth'
-import { AUTH } from '../../../utils/constants/redux.constants'
 import { Loading } from '../../../components/Loading/Loading'
 
 const Login = () => {
@@ -43,7 +42,11 @@ const Login = () => {
       errorNotification(error)
     }
   }
-  const handleFinish = values => dispatch(login({ ...values }))
+
+  const handleFinish = values => {
+    const processData = { ...values, username: values.username.trim() }
+    return dispatch(login(processData))
+  }
 
   const { handleChange, values, errors, handleSubmit } = useFormik({
     initialValues: { username: '', password: '' },

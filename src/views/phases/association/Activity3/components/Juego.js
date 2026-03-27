@@ -217,14 +217,13 @@ const Juego = props => {
     setObjetosLista(newItems)
   }
 
-  const renderDroppable = (id, source, posStyle) => (
+  const renderDroppable = (id, source) => (
     <Droppable
       key={id}
       id={id}
       droppableId={id}
       style={{
         ...styles.categoria,
-        ...posStyle,
         // ── NUEVO: borde candy por categoría ──────────────────
         borderWidth: 3,
         borderColor: CATEGORIA_COLOR[id] ?? CANDY.pink,
@@ -286,20 +285,17 @@ const Juego = props => {
             />
           </TouchableOpacity>
           <View style={styles.categoriasContainer}>
-            {renderDroppable('numeros', imagenes.numero1, { left: '5%', top: '5%' })}
-            {renderDroppable('vehiculos', imagenes.vehiculo1, {
-              left: '55%',
-              top: '5%',
-            })}
-            {renderDroppable('caras', imagenes.cara1, { left: '30%', top: '35%' })}
-            {renderDroppable('lugares', imagenes.lugar1, {
-              left: '5%',
-              bottom: '5%',
-            })}
-            {renderDroppable('sentidos', imagenes.sentido1, {
-              left: '55%',
-              bottom: '5%',
-            })}
+            <View style={styles.categoriaFila}>
+              {renderDroppable('numeros', imagenes.numero1)}
+              {renderDroppable('vehiculos', imagenes.vehiculo1)}
+            </View>
+            <View style={styles.categoriaFilaCentro}>
+              {renderDroppable('caras', imagenes.cara1)}
+            </View>
+            <View style={styles.categoriaFila}>
+              {renderDroppable('lugares', imagenes.lugar1)}
+              {renderDroppable('sentidos', imagenes.sentido1)}
+            </View>
           </View>
         </View>
         <View style={styles.objetosContainer}>

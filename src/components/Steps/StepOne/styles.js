@@ -16,6 +16,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
+    marginTop: 10,
     fontSize: 16,
     color: '#333',
     fontWeight: 600,

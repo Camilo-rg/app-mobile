@@ -28,6 +28,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 30,
     alignContent: 'space-between',
+    overflow: 'hidden',
   },
   blurPuntaje: {
     flex: 0.2,
@@ -60,6 +61,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 10,
+    flex: 0.2,
   },
   instruction2: {
     fontSize: 20,

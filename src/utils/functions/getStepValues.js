@@ -5,7 +5,7 @@ export const getStepValues = (step, values) => {
         avatar: values?.avatar,
         name: values?.name,
         gender: values?.gender,
-        birthDate: values?.birthdate,
+        birthDate: values?.birthDate,
       }
     case 1:
       return {

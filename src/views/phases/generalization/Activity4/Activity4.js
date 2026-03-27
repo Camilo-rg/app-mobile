@@ -11,6 +11,7 @@ import { BlurView } from 'expo-blur'
 import * as Animatable from 'react-native-animatable'
 import LottieView from 'lottie-react-native'
 import * as Speech from 'expo-speech'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import styles from './components/styles'
 import { imagenes, celebracion, animaciones } from './components/assets'
 import Parte1 from './components/Parte1'
@@ -32,6 +33,7 @@ const Act4G = ({ navigation }) => {
   const [nivel, setNivel] = useState(0)
   const puntaje = estampillasAmarillas + estampillasAzules + estampillasMoradas
   const puntajeRef = useRef(0)
+  const mensajeEnColaRef = useRef(false)
   const [startedAt, setStartedAt] = useState(new Date().toISOString())
   const { getActivity } = useActivity()
   const {
@@ -40,6 +42,9 @@ const Act4G = ({ navigation }) => {
     _id: _idActivity,
   } = getActivity(PHASES.generalization, 4)
   const { submitProgress } = useProgress()
+
+  const speechTimerRef = useRef(null)
+  const textTimerRef = useRef(null)
 
   const resetGame = () => {
     setErrores(0)
@@ -52,6 +57,15 @@ const Act4G = ({ navigation }) => {
   useEffect(() => {
     puntajeRef.current = puntaje
   }, [puntaje])
+
+  // Limpiar timers al desmontar
+  useEffect(() => {
+    return () => {
+      clearTimeout(speechTimerRef.current)
+      clearTimeout(textTimerRef.current)
+      Speech.stop()
+    }
+  }, [])
 
   const handleFinalWin = useCallback(() => {
     const body = {
@@ -71,8 +85,16 @@ const Act4G = ({ navigation }) => {
   }, [_idActivity, errores, startedAt, submitProgress])
 
   useEffect(() => {
-    if (errores > 0 && errores % 4 === 0)
+    if (errores > 0 && errores % 4 === 0 && !mensajeEnColaRef.current) {
+      mensajeEnColaRef.current = true
       mostrarMensaje('¡Intentemos de nuevo!', 2000)
+      setTimeout(() => {
+        mensajeEnColaRef.current = false
+      }, 2500)
+    }
+  }, [errores])
+
+  useEffect(() => {
     if (errores >= numberOfAttempts) {
       const body = {
         _idActivity,
@@ -89,13 +111,18 @@ const Act4G = ({ navigation }) => {
       submitProgress(body)
       resetGame()
     }
-  }, [errores, mostrarMensaje, resetGame])
+  }, [errores])
 
   //region VOZ
   const mostrarMensaje = useCallback((mensaje, time) => {
-    setTextMessage(mensaje)
+    // Cancelar timers previos
+    clearTimeout(speechTimerRef.current)
+    clearTimeout(textTimerRef.current)
+
     Speech.stop()
-    setTimeout(() => {
+    setTextMessage(mensaje)
+
+    speechTimerRef.current = setTimeout(() => {
       try {
         Speech.speak(mensaje, {
           language: 'es-ES',
@@ -111,127 +138,129 @@ const Act4G = ({ navigation }) => {
       } catch (error) {
         console.warn('Speech speak error:', error)
       }
-    })
+    }, 100)
 
-    const timer = setTimeout(() => {
+    textTimerRef.current = setTimeout(() => {
       setTextMessage('')
     }, time)
-    return () => clearTimeout(timer)
   }, [])
 
   // region PANTALLA
   return (
-    <ImageBackground source={imagenes.fondo} style={styles.pantalla}>
-      {nivel >= 3 ? (
-        <TouchableOpacity
-          style={StyleSheet.absoluteFill}
-          onPress={() => navigation.navigate(RP.generalization.five)}
-        >
-          <View style={styles.celebrationContainer}>
-            <LottieView
-              source={celebracion}
-              autoPlay
-              loop
-              style={styles.celebrationAnimation}
-            />
-            <Text style={styles.congratsText}>¡Felicidades!</Text>
-            <Text style={styles.subText}>¡Lo lograste!</Text>
-          </View>
-        </TouchableOpacity>
-      ) : (
-        <>
-          <View style={{ marginLeft: 40, alignSelf: 'flex-start', width: '100%' }}>
-            <Text style={styles.instructions1}>{title}</Text>
-          </View>
-          <View style={styles.innerContainer}>
-            {textMessage && (
-              <View style={styles.contenedorBocina}>
-                <Image style={styles.bocina} source={imagenes.bocina} />
-                <Text style={styles.bocinaText}>{textMessage}</Text>
-              </View>
-            )}
-            <View style={styles.contenedorActividad}>
-              {nivel === 0 && errores < numberOfAttempts && (
-                <Parte1
-                  aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasAmarillas={() =>
-                    setEstampillasAmarillas(estampillasAmarillas + 1)
-                  }
-                  setNivelSuperado={() => setNivel(nivel + 1)}
-                  mostrarMensaje={mostrarMensaje}
-                />
-              )}
-              {nivel === 1 && (
-                <Parte2
-                  aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasAzules={() =>
-                    setEstampillasAzules(estampillasAzules + 1)
-                  }
-                  setNivelSuperado={() => setNivel(nivel + 1)}
-                  mostrarMensaje={mostrarMensaje}
-                />
-              )}
-              {nivel === 2 && (
-                <Parte3
-                  aumentarErrores={() => setErrores(errores + 1)}
-                  aumentarEstampillasMoradas={() =>
-                    setEstampillasMoradas(estampillasMoradas + 1)
-                  }
-                  setNivelSuperado={handleFinalWin}
-                  mostrarMensaje={mostrarMensaje}
-                />
-              )}
-            </View>
-            <BlurView intensity={200} style={styles.blurPuntaje}>
-              <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate(RP.generalization.five)
-                }}
-              >
-                <View>
-                  <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
-                </View>
-              </TouchableOpacity>
-              <View style={styles.viewScore}>
-                <Text style={{ fontSize: 40 }}>{puntaje}</Text>
-              </View>
-
-              {/* ESTAMPILLAS */}
-              {[
-                { color: 'Amarilla', estampillas: estampillasAmarillas },
-                { color: 'Azul', estampillas: estampillasAzules },
-                { color: 'Morada', estampillas: estampillasMoradas },
-              ].map(({ color, estampillas }) => (
-                <View style={{ flexDirection: 'row' }} key={color}>
-                  <View>
-                    <Animatable.Image
-                      {...(estampillas > 0 ? animaciones.rotar : {})}
-                      style={[
-                        styles.estampillas,
-                        {
-                          opacity: estampillas > 0 ? 1 : 0.3,
-                        },
-                      ]}
-                      source={imagenes[`estampilla${color}`]}
-                    />
-                  </View>
-                  <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
-                    <Text style={styles.txtPuntajeInterno}> x </Text>
-                    <Text style={styles.txtPuntajeInterno}>{estampillas}</Text>
-                  </View>
-                </View>
-              ))}
-              <ErrorIcon
-                style={styles.errorIcon}
-                textStyle={styles.errorText}
-                errorText={`${errores}/${numberOfAttempts}`}
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ImageBackground source={imagenes.fondo} style={styles.pantalla}>
+        {nivel >= 3 ? (
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            onPress={() => navigation.navigate(RP.generalization.five)}
+          >
+            <View style={styles.celebrationContainer}>
+              <LottieView
+                source={celebracion}
+                autoPlay
+                loop
+                style={styles.celebrationAnimation}
               />
-            </BlurView>
-          </View>
-        </>
-      )}
-    </ImageBackground>
+              <Text style={styles.congratsText}>¡Felicidades!</Text>
+              <Text style={styles.subText}>¡Lo lograste!</Text>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <>
+            <View style={{ marginLeft: 40, alignSelf: 'flex-start', width: '100%' }}>
+              <Text style={styles.instructions1}>{title}</Text>
+            </View>
+            <View style={styles.innerContainer}>
+              {textMessage && (
+                <View style={styles.contenedorBocina}>
+                  <Image style={styles.bocina} source={imagenes.bocina} />
+                  <Text style={styles.bocinaText}>{textMessage}</Text>
+                </View>
+              )}
+              <View style={styles.contenedorActividad}>
+                {nivel === 0 && errores < numberOfAttempts && (
+                  <Parte1
+                    aumentarErrores={() => setErrores(errores + 1)}
+                    aumentarEstampillasAmarillas={() =>
+                      setEstampillasAmarillas(estampillasAmarillas + 1)
+                    }
+                    setNivelSuperado={() => setNivel(nivel + 1)}
+                    mostrarMensaje={mostrarMensaje}
+                  />
+                )}
+                {nivel === 1 && (
+                  <Parte2
+                    aumentarErrores={() => setErrores(errores + 1)}
+                    aumentarEstampillasAzules={() =>
+                      setEstampillasAzules(estampillasAzules + 1)
+                    }
+                    setNivelSuperado={() => setNivel(nivel + 1)}
+                    mostrarMensaje={mostrarMensaje}
+                  />
+                )}
+                {nivel === 2 && (
+                  <Parte3
+                    aumentarErrores={() => setErrores(errores + 1)}
+                    aumentarEstampillasMoradas={() =>
+                      setEstampillasMoradas(estampillasMoradas + 1)
+                    }
+                    setNivelSuperado={handleFinalWin}
+                    mostrarMensaje={mostrarMensaje}
+                  />
+                )}
+              </View>
+              <BlurView intensity={200} style={styles.blurPuntaje}>
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate(RP.generalization.five)
+                  }}
+                >
+                  <View>
+                    <Text style={[styles.txtpuntaje]}>PUNTAJE</Text>
+                  </View>
+                </TouchableOpacity>
+                <View style={styles.viewScore}>
+                  <Text style={{ fontSize: 40 }}>{puntaje}</Text>
+                </View>
+
+                {/* ESTAMPILLAS */}
+                {[
+                  { color: 'Amarilla', estampillas: estampillasAmarillas },
+                  { color: 'Azul', estampillas: estampillasAzules },
+                  { color: 'Morada', estampillas: estampillasMoradas },
+                ].map(({ color, estampillas }) => (
+                  <View style={{ flexDirection: 'row' }} key={color}>
+                    <View>
+                      <Animatable.Image
+                        {...(estampillas > 0 ? animaciones.rotar : {})}
+                        style={[
+                          styles.estampillas,
+                          {
+                            opacity: estampillas > 0 ? 1 : 0.3,
+                          },
+                        ]}
+                        source={imagenes[`estampilla${color}`]}
+                      />
+                    </View>
+                    <View style={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
+                      <Text style={styles.txtPuntajeInterno}> x </Text>
+                      <Text style={styles.txtPuntajeInterno}>{estampillas}</Text>
+                    </View>
+                  </View>
+                ))}
+                <ErrorIcon
+                  style={styles.errorIcon}
+                  textStyle={styles.errorText}
+                  errorText={`${errores}/${numberOfAttempts}`}
+                />
+              </BlurView>
+            </View>
+          </>
+        )}
+      </ImageBackground>
+    </GestureHandlerRootView>
   )
 }
 
 export default Act4G
+
