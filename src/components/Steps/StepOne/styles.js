@@ -28,7 +28,8 @@ export const styles = StyleSheet.create({
     height: 40,
     borderColor: '#ddd',
     backgroundColor: '#fff',
-    textAlign: 'center',
+    textAlign: 'left',
+    paddingHorizontal: 14,
     width: '100%',
   },
   dateContainer: {

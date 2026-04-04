@@ -1,5 +1,5 @@
-import { CheckBox, Text } from 'react-native-elements'
-import { TextInput, View, Animated } from 'react-native'
+import { CheckBox } from 'react-native-elements'
+import { TextInput, View, Animated, Text } from 'react-native'
 
 import { ErrorMessages } from '../../ErrorMessage'
 import CustomCheckbox from '../../CustomCheckBox/CustomCheckBox'
@@ -9,7 +9,14 @@ import { checkboxFields } from '../../../utils/functions/checkBoxField'
 
 import { styles } from './styles'
 
-export const StepThree = ({ values, handleChange, handleBlur, errors, touched }) => {
+export const StepThree = ({
+  values,
+  handleChange,
+  handleBlur,
+  errors,
+  touched,
+  setFieldValue,
+}) => {
   const { formatMessage } = useIntl()
   const checks = checkboxFields({ formatMessage })
   const stepThree = (
@@ -51,14 +58,16 @@ export const StepThree = ({ values, handleChange, handleBlur, errors, touched })
         <CustomCheckbox
           key={index}
           title={item.title}
-          isChecked={values[item.field]?.yes}
-          description={values[item.field]?.description}
-          name={`${item.field}.yes`}
+          name={item.field}
+          values={values}
           descriptionName={item.descriptionName}
-          error={errors[item.field]}
-          touched={touched[item.field]}
-          handleBlur={handleBlur}
           handleChange={handleChange}
+          handleBlur={handleBlur}
+          setFieldValue={setFieldValue}
+          touched={touched?.[item.field]}
+          isChecked={values[item.field]?.yes}
+          description={values[item.field]?.description ?? ''}
+          errors={errors?.[item.field]}
         />
       ))}
     </View>

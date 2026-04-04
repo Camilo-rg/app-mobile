@@ -8,6 +8,7 @@ import { useQuery } from '../../../hooks/useQuery'
 import { DataStep2 } from '../../../views/private/SignUpPlayer/mock'
 
 import { styles } from './styles'
+import MunicipalityAutocomplete from '../../MunicipalityAutocomplete/MunicipalityAutocomplete'
 
 export const StepTwo = ({
   values,
@@ -19,7 +20,7 @@ export const StepTwo = ({
   const { data: municipalities, loading } = useQuery({
     functionFetch: api.location.getMunicipalities,
   })
-
+  //console.log('Municipio ejemplo:', municipalities?.payload?.[0])
   if (loading) return <Loading loading={loading} />
 
   const renderStepTwo = styles => {
@@ -33,6 +34,8 @@ export const StepTwo = ({
           setFieldValue={setFieldValue}
           data={municipalities?.payload}
           setFieldTouched={setFieldTouched}
+          hasError={touched['municipality'] && errors['municipality']}
+          errorMessage={errors['municipality']}
         />
 
         {DataStep2?.map(({ name, data }) => {

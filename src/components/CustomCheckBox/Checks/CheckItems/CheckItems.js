@@ -1,6 +1,7 @@
 import { View } from 'react-native-animatable'
 import { ErrorMessages } from '../../../ErrorMessage'
-import { TextInput } from 'react-native-gesture-handler'
+import { TextInput } from 'react-native'
+//import { TextInput } from 'react-native-gesture-handler'
 
 import { styles } from './style'
 

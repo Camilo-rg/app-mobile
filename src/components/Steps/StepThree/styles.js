@@ -17,6 +17,8 @@ export const styles = StyleSheet.create({
     height: 45,
     borderColor: '#ddd',
     backgroundColor: '#fff',
+    textAlign: 'left',
+    paddingHorizontal: 14,
   },
   check: {
     borderRadius: 30,

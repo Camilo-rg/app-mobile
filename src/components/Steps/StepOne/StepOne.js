@@ -37,6 +37,7 @@ export const StepOne = ({
         value={values.avatar}
         handleChange={newImage => {
           setFieldValue('avatar', newImage)
+          setFieldTouched('avatar', true)
         }}
       />
       {errors.avatar && (
@@ -49,6 +50,7 @@ export const StepOne = ({
           style={styles.input}
           placeholder='Juán Pérez García'
           onChangeText={handleChange('name')}
+          onBlur={onBlur('name')}
         />
         {errors.name && <ErrorMessages style={styles.error} message={errors.name} />}
         <SelectItems
@@ -59,16 +61,17 @@ export const StepOne = ({
           setFieldTouched={setFieldTouched}
           name='gender'
           value={values.gender}
+          hasError={errors.gender && touched.gender && errors.gender}
         />
-        {errors.gender && touched.gender && (
-          <ErrorMessages style={styles.error} message={errors.gender} />
-        )}
         <Dates
           value={values.birthDate}
-          handleChange={date => handleChange('birthDate')(date)}
+          handleChange={date => {
+            setFieldValue('birthDate', date)
+            setFieldTouched('birthDate', true)
+          }}
           styles={styles}
         />
-        {errors.birthDate && (
+        {errors.birthDate && touched.birthDate && (
           <ErrorMessages style={styles.error} message={errors.birthDate} />
         )}
       </View>

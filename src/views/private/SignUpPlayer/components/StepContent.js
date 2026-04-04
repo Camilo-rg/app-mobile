@@ -58,6 +58,7 @@ export const StepContent = ({
             touched={stepTouched}
             handleChange={handleChange}
             handleBlur={handleBlur}
+            setFieldValue={setFieldValue}
           />
         )
 

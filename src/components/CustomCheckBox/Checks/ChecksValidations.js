@@ -8,16 +8,16 @@ const ChecksValidations = props => {
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <CheckBox
         title={titleT}
-        checked={isChecked}
-        onPress={handleOnPress}
+        checked={isChecked === true}
+        onPress={() => handleOnPress(true)}
         checkedColor='green'
         checkedIcon='check'
         size={20}
       />
       <CheckBox
-        checked={!isChecked}
+        checked={isChecked === false}
         title={titleF}
-        onPress={handleOnPress}
+        onPress={() => handleOnPress(false)}
         checkedColor='red'
         checkedIcon='check'
         size={20}

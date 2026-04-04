@@ -35,32 +35,27 @@ export const createSignUpSchema = formatMessage => {
             objVars: { field: formatMessage({ id: 'text.name' }), max: 60 },
           }),
         ),
-      birthDate: Yup.date()
-        .required(
-          formatMessage({
-            id: 'text.requiredFieldObj',
-            objVars: { field: formatMessage({ id: 'text.birthDate' }) },
-          }),
-        )
-        .transform((value, originalValue) => {
-          const parsedDate = new Date(originalValue)
-          return isNaN(parsedDate) ? new Date(null) : parsedDate
-        })
-        .test(
-          'valid-date',
-          formatMessage({ id: 'text.numberField' }),
-          value => !isNaN(value),
-        )
-        .max(
-          new Date(2020, 1, 1),
-          formatMessage({
-            id: 'text.maxLengthObj',
-            objVars: { field: formatMessage({ id: 'text.birthDate' }), max: '2020' },
-          }),
-        ),
+      gender: Yup.string().required(
+        formatMessage({
+          id: 'text.requiredFieldObj',
+          objVars: { field: formatMessage({ id: 'text.gender' }) },
+        }),
+      ),
+      birthDate: Yup.string().required(
+        formatMessage({
+          id: 'text.requiredFieldObj',
+          objVars: { field: formatMessage({ id: 'text.birthDate' }) },
+        }),
+      ),
     }),
 
     Yup.object({
+      municipality: Yup.string().required(
+        formatMessage({
+          id: 'text.requiredFieldObj',
+          objVars: { field: formatMessage({ id: 'text.municipality' }) },
+        }),
+      ),
       socioeconomicStratum: Yup.string().required(
         formatMessage({
           id: 'text.requiredFieldObj',
@@ -177,6 +172,39 @@ export const createSignUpSchema = formatMessage => {
           },
         ),
       }),
+      useMedications: Yup.object().shape({
+        yes: Yup.boolean(),
+        whichOnes: Yup.string().test(
+          'whichOnes-required-if-yes',
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: { field: formatMessage({ id: 'text.whichOnes' }) },
+          }),
+          function (value) {
+            return !this.parent.yes || (value && value.length > 0)
+          },
+        ),
+        dosage: Yup.string().test(
+          'dosage-required-if-yes',
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: { field: formatMessage({ id: 'text.dosage' }) },
+          }),
+          function (value) {
+            return !this.parent.yes || (value && value.length > 0)
+          },
+        ),
+        timeUsing: Yup.string().test(
+          'timeUsing-required-if-yes',
+          formatMessage({
+            id: 'text.requiredFieldObj',
+            objVars: { field: formatMessage({ id: 'text.timeUsing' }) },
+          }),
+          function (value) {
+            return !this.parent.yes || (value && value.length > 0)
+          },
+        ),
+      }),
     }),
   ]
 }
@@ -205,7 +233,7 @@ export const initialValues = {
     description: '',
   },
   useMedications: {
-    yes: true,
+    yes: false,
     whichOnes: '',
     dosage: '',
     timeUsing: '',

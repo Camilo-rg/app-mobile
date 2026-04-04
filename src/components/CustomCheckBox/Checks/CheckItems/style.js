@@ -6,6 +6,8 @@ export const styles = StyleSheet.create({
     height: 45,
     borderRadius: 30,
     backgroundColor: '#fff',
+    textAlign: 'left',
+    paddingHorizontal: 14,
   },
   errorInput: {
     borderColor: 'red',

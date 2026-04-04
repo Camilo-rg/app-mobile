@@ -1,5 +1,5 @@
-import { View } from 'react-native'
-import { Text } from 'react-native-elements'
+import { View, Text } from 'react-native'
+//import { Text } from 'react-native-elements'
 
 import { styles } from './Styles'
 import ChecksValidations from './Checks/ChecksValidations'
@@ -15,14 +15,22 @@ const CustomCheckbox = ({ ...props }) => {
     touched,
     name,
     descriptionName,
+    setFieldValue,
+    values,
+    errors,
   } = props
-  const handleOnPress = () =>
-    handleChange({
-      target: {
-        name,
-        value: !isChecked,
-      },
-    })
+  const handleOnPress = value => {
+    if (setFieldValue) {
+      setFieldValue(`${name}.yes`, value)
+    } else {
+      handleChange({
+        target: {
+          name: `${name}.yes`,
+          value,
+        },
+      })
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -37,26 +45,39 @@ const CustomCheckbox = ({ ...props }) => {
       {isChecked ? (
         Array.isArray(descriptionName) ? (
           descriptionName.map((item, index) => {
+            const fieldPath = item.description.split('.')
+            const val = fieldPath.reduce((obj, key) => obj?.[key], values)
+            const errorKey = fieldPath[fieldPath.length - 1]
             return (
               <CheckItems
                 key={index}
                 title={item.title}
-                touched={touched}
-                handleBlur={handleBlur}
-                handleChange={handleChange}
                 descriptionName={item.description}
-                value={item.value}
+                handleChange={
+                  setFieldValue
+                    ? name => text => setFieldValue(name, text)
+                    : handleChange
+                }
+                handleBlur={handleBlur}
+                touched={touched?.[errorKey]}
+                error={errors?.[errorKey]}
+                value={val ?? ''}
               />
             )
           })
         ) : (
           <CheckItems
             title={title}
-            touched={touched}
+            touched={touched?.description}
             handleBlur={handleBlur}
-            description={description}
+            value={description ?? ''}
             descriptionName={descriptionName}
-            handleChange={handleChange}
+            handleChange={
+              setFieldValue
+                ? name => text => setFieldValue(name, text)
+                : handleChange
+            }
+            error={errors?.description}
           />
         )
       ) : null}

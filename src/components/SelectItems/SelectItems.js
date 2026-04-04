@@ -29,7 +29,7 @@ export const SelectItems = ({
 
   const handleValueChange = value => {
     setFieldValue(name, value)
-    setFieldTouched(name, false)
+    setFieldTouched(name, true)
   }
 
   return (

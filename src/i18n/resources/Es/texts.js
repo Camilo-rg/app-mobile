@@ -55,6 +55,7 @@ export const Texts = {
   denomination: 'Denominación',
   generalization: 'Generalización',
   activities: 'Actividades',
+  municipality: 'Municipio',
   socioeconomicStratum: 'Estrato Socioeconómico',
   familyHistory: 'Historia Familiar',
   typeSchool: 'Tipo de Escuela',

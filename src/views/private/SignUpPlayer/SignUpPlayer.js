@@ -36,6 +36,8 @@ export const SignUpPlayer = ({ navigation }) => {
   }, */
   const onCompleted = ({ data }) => {
     const { statusCode, message } = data
+    console.log('StatusCode: ', statusCode)
+    console.log('201 => ', HTTP_STATUS_CODE.CREATED)
     if (statusCode === HTTP_STATUS_CODE.CREATED) {
       refetch()
       successMessage(message)
@@ -74,6 +76,7 @@ export const SignUpPlayer = ({ navigation }) => {
       })
       return mutation(newValue)
     } catch (error) {
+      console.log('Error: ', error)
       errorMessage(error)
     }
   }
@@ -97,8 +100,12 @@ export const SignUpPlayer = ({ navigation }) => {
       form.setErrors,
       form.setTouched,
     )
-
-  const onFinish = () => (steps.isLastStep ? form.handleSubmit() : onNext())
+  //(steps.isLastStep ? form.handleSubmit() : onNext())
+  const onFinish = () => {
+    console.log('Step: ', steps)
+    console.log('FORM: ', form.handleSubmit())
+    return steps.isLastStep ? form.handleSubmit() : onNext()
+  }
 
   return (
     <ImgBackground title={formatMessage({ id: 'title.signPlayer' })}>
