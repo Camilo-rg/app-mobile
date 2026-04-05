@@ -7,30 +7,42 @@ export const ButtonsNavigation = ({
   isFirstStep,
   onFinish,
   isLastStep,
-}) => (
-  <View style={styles.navigation}>
-    <TouchableOpacity onPress={prevStep}>
-      <MaterialDesignIcons
-        name='chevron-left'
-        size={48}
-        color={isFirstStep ? 'gray' : 'green'}
-        disable={isFirstStep}
-      />
-    </TouchableOpacity>
-    <TouchableOpacity onPress={onFinish}>
-      {isLastStep ? (
+  isSubmitLoading,
+}) => {
+  const handleOnFinish = () => {
+    if (isSubmitLoading) return
+    return onFinish()
+  }
+
+  return (
+    <View style={styles.navigation}>
+      <TouchableOpacity onPress={prevStep} disabled={isFirstStep}>
         <MaterialDesignIcons
-          name='check-outline'
-          color='black'
-          style={styles.icon}
+          name='chevron-left'
+          size={48}
+          color={isFirstStep ? 'gray' : 'green'}
+          disable={isFirstStep}
         />
-      ) : (
-        <MaterialDesignIcons
-          name='chevron-right'
-          color='black'
-          style={styles.icon}
-        />
-      )}
-    </TouchableOpacity>
-  </View>
-)
+      </TouchableOpacity>
+      <TouchableOpacity
+        disabled={isSubmitLoading}
+        activeOpacity={isSubmitLoading ? 1 : 0.2}
+        onPress={handleOnFinish}
+      >
+        {isLastStep ? (
+          <MaterialDesignIcons
+            name='check-outline'
+            color='black'
+            style={[styles.icon, isSubmitLoading && styles.iconDisabled]}
+          />
+        ) : (
+          <MaterialDesignIcons
+            name='chevron-right'
+            color='black'
+            style={styles.icon}
+          />
+        )}
+      </TouchableOpacity>
+    </View>
+  )
+}

@@ -1,5 +1,5 @@
 import { useFormik } from 'formik'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 
 import Steps from '../../../components/Steps'
@@ -25,10 +25,10 @@ import {
 import { styles } from './styles'
 
 export const SignUpPlayer = ({ navigation }) => {
+  const steps = useStep()
   const { refetch } = usePlayers()
   const { formatMessage } = useIntl()
-
-  const steps = useStep()
+  const [isFinishing, setIsFinishing] = useState(false)
 
   /*llega data, variables 
     {"data": {"message": "Se ha creado exitosamente el jugador!", "payload": {}, 
@@ -36,21 +36,23 @@ export const SignUpPlayer = ({ navigation }) => {
   }, */
   const onCompleted = ({ data }) => {
     const { statusCode, message } = data
-    console.log('StatusCode: ', statusCode)
-    console.log('201 => ', HTTP_STATUS_CODE.CREATED)
     if (statusCode === HTTP_STATUS_CODE.CREATED) {
       refetch()
       successMessage(message)
       return navigation.navigate(RP.listPlayers)
     }
+    setIsFinishing(false)
     return errorMessage(message)
   }
 
-  const onError = err => console.error('Error submitting form:', err)
+  const onMutationError = err => {
+    setIsFinishing(false)
+    console.error('Error submitting form:', err)
+  }
 
-  const [mutation] = useMutation(
+  const [mutation, { loading: mutationLoading }] = useMutation(
     { functionFetch: api.player.signUpPlayer },
-    { onCompleted, onError },
+    { onCompleted, onError: onMutationError },
   )
 
   const especialCases = values => (values.yes ? { ...values } : { yes: false })
@@ -78,6 +80,7 @@ export const SignUpPlayer = ({ navigation }) => {
     } catch (error) {
       console.log('Error: ', error)
       errorMessage(error)
+      throw error
     }
   }
 
@@ -100,19 +103,38 @@ export const SignUpPlayer = ({ navigation }) => {
       form.setErrors,
       form.setTouched,
     )
-  //(steps.isLastStep ? form.handleSubmit() : onNext())
-  const onFinish = () => {
-    console.log('Step: ', steps)
-    console.log('FORM: ', form.handleSubmit())
-    return steps.isLastStep ? form.handleSubmit() : onNext()
+  const onFinish = async () => {
+    if (!steps.isLastStep) return onNext()
+
+    if (isFinishing || mutationLoading) return
+
+    setIsFinishing(true)
+
+    try {
+      await form.submitForm()
+    } catch {
+      setIsFinishing(false)
+    }
   }
+
+  const isSubmitLoading = steps.isLastStep && (isFinishing || mutationLoading)
 
   return (
     <ImgBackground title={formatMessage({ id: 'title.signPlayer' })}>
       <Steps steps={steps.steps} currentStep={steps.currentStep} />
       <View style={styles.content}>
-        <StepContent styles={styles} {...form} currentStep={steps.currentStep} />
-        <ButtonsNavigation styles={styles} {...steps} onFinish={onFinish} />
+        <StepContent
+          styles={styles}
+          {...form}
+          currentStep={steps.currentStep}
+          isSubmitLoading={isSubmitLoading}
+        />
+        <ButtonsNavigation
+          styles={styles}
+          {...steps}
+          onFinish={onFinish}
+          isSubmitLoading={isSubmitLoading}
+        />
       </View>
     </ImgBackground>
   )

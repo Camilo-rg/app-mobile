@@ -3,15 +3,20 @@ import DateTimePicker from '@react-native-community/datetimepicker'
 
 import useIntl from '../../hooks/useIntl'
 import { useDate } from '../../hooks/useDate'
+import {
+  getMaximumDate,
+  getMinimumDate,
+  getDateFromValue,
+} from '../../utils/functions/dates'
 
 export const Dates = ({ value, styles, handleChange }) => {
   const { formatMessage } = useIntl(DateTimePicker)
 
-  const initialDate = value
-    ? new Date(value.split('/').reverse().join('-'))
-    : new Date(2020, 0, 1)
+  const maximumDate = getMaximumDate()
 
-  const minimumDate = new Date(2018, 12)
+  const minimumDate = getMinimumDate()
+
+  const initialDate = getDateFromValue(value)
 
   const { date, showPicker, handleDateChange, openPicker } = useDate(initialDate, {
     handleChange,
@@ -31,8 +36,8 @@ export const Dates = ({ value, styles, handleChange }) => {
           value={date}
           display='spinner'
           minimumDate={minimumDate}
+          maximumDate={maximumDate}
           onChange={handleDateChange}
-          placeholderText={minimumDate}
         />
       )}
     </View>

@@ -1,8 +1,9 @@
-import { Text } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { StepOne, StepThree, StepTwo } from '../../../../components/Steps'
 
 import { getStepValues } from '../../../../utils/functions/getStepValues'
+import { Loading } from '../../../../components/Loading/Loading'
 
 export const StepContent = ({
   styles,
@@ -14,6 +15,7 @@ export const StepContent = ({
   setFieldTouched,
   currentStep,
   values,
+  isSubmitLoading,
 }) => {
   const renderStepContent = () => {
     const stepValues = getStepValues(currentStep, values)
@@ -67,5 +69,10 @@ export const StepContent = ({
     }
   }
 
-  return <>{renderStepContent()}</>
+  return (
+    <View style={styles.stepContentWrap}>
+      {renderStepContent()}
+      {isSubmitLoading ? <Loading /> : null}
+    </View>
+  )
 }
